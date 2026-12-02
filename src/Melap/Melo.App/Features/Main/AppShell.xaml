@@ -1,11 +1,7 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-       xmlns:home="clr-namespace:Melo.App.Features.Home"
-       x:Class="Melo.App.AppShell"
-       Title="Melo">
-
-    <ShellContent ContentTemplate="{DataTemplate home:HomePage}" />
-
+       xmlns:profiles="clr-namespace:Melo.App.Features.Profiles"
+       x:Class="Melo.App.Features.Main.AppShell">
+	<ShellContent ContentTemplate="{DataTemplate profiles:ProfilesPage}" />
 </Shell>
-
