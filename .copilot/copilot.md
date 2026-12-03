@@ -25,6 +25,15 @@ de cada sección al trabajar en ella:
 - `WhenActivated` recibe `MultipleDisposable`, **no** `CompositeDisposable`.
 - **No añadir** el paquete `System.Reactive` a ningún proyecto.
 
+## Controles
+
+- Usa los controles propios existentes en lugar de sus equivalentes de MAUI,
+  tanto en XAML como en C#. Para etiquetas, campos de entrada y botones, usa
+  `LabelControl`, `EntryControl` y `ButtonControl`.
+- No es necesario crear un control propio para cada control de MAUI. Los
+  controles propios compartidos por toda la aplicación van en `Melo.App.Controls`;
+  los específicos de una feature van dentro de esa feature.
+
 ## Tests
 
 - Los tests de `Melo.Logic` viven en `Melo.Logic.Tests`. Los tests de servicios

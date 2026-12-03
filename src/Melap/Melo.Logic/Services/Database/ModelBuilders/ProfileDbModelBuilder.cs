@@ -1,0 +1,15 @@
+namespace Melo.Logic.Services.Database.ModelBuilders;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Models;
+
+public class ProfileDbModelBuilder : IEntityTypeConfiguration<ProfileDb>
+{
+	public void Configure(EntityTypeBuilder<ProfileDb> builder)
+	{
+		builder.HasKey(profile => profile.Id);
+		builder.Property(profile => profile.Id).ValueGeneratedOnAdd();
+		builder.Property(profile => profile.Name).IsRequired();
+	}
+}

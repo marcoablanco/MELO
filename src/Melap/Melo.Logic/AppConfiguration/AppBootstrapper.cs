@@ -2,31 +2,27 @@ namespace Melo.Logic.AppConfiguration;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Repositories;
-using Services;
+using Services.Database;
 using System.Diagnostics.CodeAnalysis;
 
 [ExcludeFromCodeCoverage]
 public static class AppBootstrapper
 {
-	public static IServiceCollection InitAppLogic(this IServiceCollection services)
+	public static IServiceCollection InitAppLogic(this IServiceCollection services, string dbPath)
 	{
 		return services
-			.RegisterDatabase()
+			.RegisterDatabase(dbPath)
 			.RegisterServices();
 	}
 
-	private static IServiceCollection RegisterDatabase(this IServiceCollection services)
+	private static IServiceCollection RegisterDatabase(this IServiceCollection services, string dbPath)
 	{
-		return services.AddDbContext<MeloDb>((sp, options) =>
-		{
-			var settings = sp.GetRequiredService<DatabaseSettings>();
-			options.UseSqlite($"Data Source={settings.DbPath}");
-		});
+		var connectionString = new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = dbPath }.ToString();
+		return services.AddDbContextFactory<ContextDb>(options => options.UseSqlite(connectionString));
 	}
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
 	{
-		return services.AddSingleton<IPlayerSearchService, PlayerSearchService>();
+		return services.AddSingleton<IDatabaseService, DatabaseService>();
 	}
 }

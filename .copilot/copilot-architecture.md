@@ -1,5 +1,12 @@
 # Arquitectura y responsabilidades
 
+## Inyección de dependencias
+
+- Recibe `IServiceProvider` en el constructor y resuelve las dependencias con
+  `GetRequiredService<T>()`, en lugar de añadir un parámetro por servicio.
+- Conserva las dependencias resueltas en campos; no uses `GetService<T>()` para
+  dependencias obligatorias.
+
 ## Presentación: `Melo.App`
 
 - **XAML**: composición y apariencia estática de la pantalla; no contiene

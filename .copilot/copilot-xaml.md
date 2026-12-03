@@ -30,9 +30,9 @@ corresponden al code-behind, según la
   alterar su orden.
 
 ```xml
-<Button x:Name="SearchButton" AutomationId="SearchButton"
-        FontSize="18"
-        Margin="5,10,5,0" HorizontalOptions="Center" VerticalOptions="Center" />
+<controls:ButtonControl x:Name="SearchButton" AutomationId="SearchButton"
+                        FontSize="18"
+                        Margin="5,10,5,0" HorizontalOptions="Center" VerticalOptions="Center" />
 ```
 
 ## Orden de los atributos
@@ -55,11 +55,11 @@ un grupo. Sitúalas donde resulten más fáciles de leer en cada contexto; no
 fuerces una clasificación rígida si dificulta la lectura.
 
 ```xml
-<Label x:Name="TitleLabel" AutomationId="TitleLabel" Style="{StaticResource HeaderLabelStyle}"
-       Grid.Row="1" Grid.ColumnSpan="2"
-       TextColor="{StaticResource HeaderTextColor}"
-       FontAttributes="Bold" FontSize="20"
-       Margin="12,8" HorizontalOptions="Start" VerticalOptions="Center" />
+<controls:LabelControl x:Name="TitleLabel" AutomationId="TitleLabel" Style="{StaticResource HeaderLabelStyle}"
+                       Grid.Row="1" Grid.ColumnSpan="2"
+                       TextColor="{StaticResource HeaderTextColor}"
+                       FontAttributes="Bold" FontSize="20"
+                       Margin="12,8" HorizontalOptions="Start" VerticalOptions="Center" />
 ```
 
 ## Propiedades expresadas como elementos
@@ -72,12 +72,13 @@ propiedades que contienen su contenido visual, como `Content`, `Children` o
 ```xml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:Melo.App.Controls"
              x:Class="Melo.App.Features.Example.ExamplePage">
 	<ContentPage.Resources>
 		<Color x:Key="HeaderTextColor">Black</Color>
 	</ContentPage.Resources>
 	<ContentPage.Content>
-		<Label TextColor="{StaticResource HeaderTextColor}" />
+		<controls:LabelControl TextColor="{StaticResource HeaderTextColor}" />
 	</ContentPage.Content>
 </ContentPage>
 ```
