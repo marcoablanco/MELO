@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:splash="clr-namespace:Melo.App.Features.ExtendedSplash"
+       xmlns:profiles="clr-namespace:Melo.App.Features.Profiles"
+       xmlns:selectProfile="clr-namespace:Melo.App.Features.Profiles.SelectActiveProfile"
+       xmlns:dashboard="clr-namespace:Melo.App.Features.Dashboard"
        x:Class="Melo.App.Features.Main.AppShell"
        FlyoutBehavior="Disabled">
-	<ShellContent x:Name="SplashContent"
-	              Route="ExtendedSplash" Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
-	<ShellContent x:Name="ProfileContent" Shell.TabBarIsVisible="False" />
-	<ShellContent x:Name="SelectActiveProfileContent" Shell.TabBarIsVisible="False" />
-	<ShellContent x:Name="DashboardContent" Shell.TabBarIsVisible="False" />
+	<ShellContent Route="ExtendedSplash" ContentTemplate="{DataTemplate splash:ExtendedSplashPage}"
+	              Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
+	<ShellContent Route="ProfilePage" ContentTemplate="{DataTemplate profiles:ProfilePage}"
+	              Shell.TabBarIsVisible="False" />
+	<ShellContent Route="SelectActiveProfilePage" ContentTemplate="{DataTemplate selectProfile:SelectActiveProfilePage}"
+	              Shell.TabBarIsVisible="False" />
+	<ShellContent Route="DashboardPage" ContentTemplate="{DataTemplate dashboard:DashboardPage}"
+	              Shell.TabBarIsVisible="False" />
 </Shell>

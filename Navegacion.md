@@ -81,6 +81,6 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
 - La actualización manual se realiza desde el detalle de cada torneo, no
   desde el Dashboard.
 
-La aplicación utiliza `AppShell`, con el menú lateral y la barra de pestañas
-desactivados. La navegación a Perfil, Selección y Dashboard usa rutas
-absolutas.
+La navegación principal se realiza mediante accesos desde Dashboard y el
+botón atrás, sin menú lateral ni barra de pestañas. El splash no muestra la
+barra de navegación.
