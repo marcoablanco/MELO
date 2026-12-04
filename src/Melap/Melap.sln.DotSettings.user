@@ -6,12 +6,18 @@
 	
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FText/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FProfileDetail_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FProfilesResources/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FProfilesResources/@EntryIndexRemoved">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectActiveProfile_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectMainProfile_002FStrings_002FText/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectMainProfile_002FStrings_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectProfileForPlayer_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FSelectMainProfile_002FStrings_002FText/@EntryIndexedValue">False</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FSelectMainProfile_002FStrings_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FSettings_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FTournaments_002FPlayerTournamentDetail_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FTournaments_002FTournamentDetail_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FTournaments_002FTournamentSearch_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/Initialized/@EntryValue">True</s:Boolean></wpf:ResourceDictionary>

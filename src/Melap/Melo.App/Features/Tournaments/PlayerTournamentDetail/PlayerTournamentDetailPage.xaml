@@ -1,0 +1,11 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 xmlns:feature="clr-namespace:Melo.App.Features.Tournaments.PlayerTournamentDetail"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings"
+				 x:Class="Melo.App.Features.Tournaments.PlayerTournamentDetail.PlayerTournamentDetailPage"
+				 x:TypeArguments="feature:PlayerTournamentDetailViewModel"
+				 Title="{x:Static strings:Text.Title}">
+	<LabelControl Text="{Static strings:Text.Placeholder}"
+				  Margin="24"
+				  HorizontalOptions="Center" VerticalOptions="Center" />
+</BaseContentPage>

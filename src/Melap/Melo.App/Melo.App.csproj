@@ -69,11 +69,20 @@
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Text.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
+		<EmbeddedResource Update="Features\Profiles\ProfileDetail\Strings\Text.resx;Features\Profiles\SelectProfileForPlayer\Strings\Text.resx;Features\Settings\Strings\Text.resx;Features\Tournaments\TournamentSearch\Strings\Text.resx;Features\Tournaments\TournamentDetail\Strings\Text.resx;Features\Tournaments\PlayerTournamentDetail\Strings\Text.resx">
+			<Generator>ResXFileCodeGenerator</Generator>
+			<LastGenOutput>Text.Designer.cs</LastGenOutput>
+		</EmbeddedResource>
 	</ItemGroup>
 
 
 	<ItemGroup>
 		<Compile Update="Features\ExtendedSplash\Strings\Text.Designer.cs">
+			<DesignTime>True</DesignTime>
+			<AutoGen>True</AutoGen>
+			<DependentUpon>Text.resx</DependentUpon>
+		</Compile>
+		<Compile Update="Features\Profiles\ProfileDetail\Strings\Text.Designer.cs;Features\Profiles\SelectProfileForPlayer\Strings\Text.Designer.cs;Features\Settings\Strings\Text.Designer.cs;Features\Tournaments\TournamentSearch\Strings\Text.Designer.cs;Features\Tournaments\TournamentDetail\Strings\Text.Designer.cs;Features\Tournaments\PlayerTournamentDetail\Strings\Text.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Text.resx</DependentUpon>

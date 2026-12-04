@@ -5,6 +5,12 @@ using Melo.App.Features.ExtendedSplash;
 using Melo.App.Features.Profiles;
 using Melo.App.Features.Dashboard;
 using Melo.App.Features.Profiles.SelectActiveProfile;
+using Melo.App.Features.Profiles.ProfileDetail;
+using Melo.App.Features.Profiles.SelectProfileForPlayer;
+using Melo.App.Features.Settings;
+using Melo.App.Features.Tournaments.PlayerTournamentDetail;
+using Melo.App.Features.Tournaments.TournamentDetail;
+using Melo.App.Features.Tournaments.TournamentSearch;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
 using Melo.App.Services.MainThread;
@@ -39,10 +45,26 @@ public static class AppBootstrapper
 			.AddTransient<ProfileViewModel>()
 			.AddTransient<SelectActiveProfilePage>()
 			.AddTransient<SelectActiveProfileViewModel>()
+			.AddTransient<ProfileDetailPage>()
+			.AddTransient<ProfileDetailViewModel>()
+			.AddTransient<SelectProfileForPlayerPage>()
+			.AddTransient<SelectProfileForPlayerViewModel>()
 
 			// Dashboard
 			.AddTransient<DashboardPage>()
-			.AddTransient<DashboardViewModel>();
+			.AddTransient<DashboardViewModel>()
+
+			// Settings
+			.AddTransient<SettingsPage>()
+			.AddTransient<SettingsViewModel>()
+
+			// Tournaments
+			.AddTransient<TournamentSearchPage>()
+			.AddTransient<TournamentSearchViewModel>()
+			.AddTransient<TournamentDetailPage>()
+			.AddTransient<TournamentDetailViewModel>()
+			.AddTransient<PlayerTournamentDetailPage>()
+			.AddTransient<PlayerTournamentDetailViewModel>();
 	}
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
