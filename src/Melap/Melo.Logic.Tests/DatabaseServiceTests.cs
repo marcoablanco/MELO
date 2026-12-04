@@ -30,7 +30,7 @@ public sealed class DatabaseServiceTests : BaseService
 		await service.MigrateAsync();
 
 		await using var verificationContext = new ContextDb(options);
-		Assert.Single(await verificationContext.Database.GetAppliedMigrationsAsync());
+		Assert.Equal(3, (await verificationContext.Database.GetAppliedMigrationsAsync()).Count());
 		Assert.Empty(await verificationContext.Database.GetPendingMigrationsAsync());
 		Assert.False(verificationContext.Database.HasPendingModelChanges());
 		var profile = Assert.Single(await verificationContext.Profiles.ToListAsync());

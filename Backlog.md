@@ -3,6 +3,9 @@
 Este documento es un punto de partida para acordar el alcance y priorizar el
 trabajo. Las decisiones pendientes no se consideran requisitos aprobados.
 
+El [esquema de navegación](Navegacion.md) recoge las pantallas y transiciones
+acordadas.
+
 ## Objetivo
 
 Crear una aplicación de uso personal que calcule cuánto Elo FIDE y Elo nacional
@@ -15,7 +18,7 @@ realizar cálculos conjuntos de varios torneos.
 
 ## Alcance inicial acordado
 
-- Crear perfiles locales de jugadores, incluido un perfil principal
+- Crear perfiles locales de jugadores, incluido un perfil activo
   seleccionable que se abra por defecto al iniciar la app. Cada jugador
   consultado tendrá un perfil.
 - Buscar jugadores en Chess-Results por distintos criterios, incluidos nombre,

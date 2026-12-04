@@ -1,0 +1,17 @@
+﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FDashboard_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FExtendedSplashResources/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FExtendedSplashResources/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FText/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FExtendedSplash_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FProfilesResources/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FProfilesResources/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectActiveProfile_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectMainProfile_002FStrings_002FText/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FSelectMainProfile_002FStrings_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FProfiles_002FStrings_002FText/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FSelectMainProfile_002FStrings_002FText/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FMelo_002EApp_002FFeatures_002FSelectMainProfile_002FStrings_002FText/@EntryIndexRemoved">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/Initialized/@EntryValue">True</s:Boolean></wpf:ResourceDictionary>

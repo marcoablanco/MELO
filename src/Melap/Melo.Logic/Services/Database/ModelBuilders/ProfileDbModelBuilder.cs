@@ -11,5 +11,8 @@ public class ProfileDbModelBuilder : IEntityTypeConfiguration<ProfileDb>
 		builder.HasKey(profile => profile.Id);
 		builder.Property(profile => profile.Id).ValueGeneratedOnAdd();
 		builder.Property(profile => profile.Name).IsRequired();
+		builder.HasIndex(profile => profile.IsActive)
+			   .IsUnique()
+			   .HasFilter("\"IsActive\" = 1");
 	}
 }

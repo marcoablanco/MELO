@@ -1,0 +1,20 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                 xmlns:strings="clr-namespace:Melo.App.Features.Profiles.SelectActiveProfile.Strings"
+                 xmlns:selectActiveProfile="clr-namespace:Melo.App.Features.Profiles.SelectActiveProfile"
+                 x:Class="Melo.App.Features.Profiles.SelectActiveProfile.SelectActiveProfilePage"
+                 x:TypeArguments="selectActiveProfile:SelectActiveProfileViewModel"
+                 Title="{x:Static strings:Text.Title}">
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<LabelControl Text="{Static strings:Text.Prompt}" />
+			<VerticalStackLayout x:Name="StackProfiles" Spacing="8">
+				<BindableLayout.ItemTemplate>
+					<DataTemplate>
+						<selectActiveProfile:ProfileToSelectControl />
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</ScrollView>
+</BaseContentPage>

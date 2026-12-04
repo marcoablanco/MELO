@@ -6,9 +6,19 @@
   `GetRequiredService<T>()`, en lugar de añadir un parámetro por servicio.
 - Conserva las dependencias resueltas en campos; no uses `GetService<T>()` para
   dependencias obligatorias.
+- Para ejecutar código en el hilo de UI, usa `IMainThreadService`. La llamada
+  estática a `Microsoft.Maui.ApplicationModel.MainThread` queda encapsulada
+  únicamente en `MainThreadService`, para poder sustituirla en los tests.
 
 ## Presentación: `Melo.App`
 
+- Agrupa cada servicio compartido y su interfaz en una carpeta propia dentro
+  de `Services`, con el namespace correspondiente, como `Services\Alerts` o
+  `Services\Navigation`. Sus recursos van en una subcarpeta `Strings`.
+- Las páginas heredan de `BaseContentPage<TViewModel>` y sus ViewModels de
+  `BaseViewModel`. En XAML, usa `BaseContentPage` como raíz con
+  `x:TypeArguments` para el ViewModel correspondiente; no repitas la clase base
+  en el code-behind. `AppShell` sigue heredando directamente de `Shell`.
 - **XAML**: composición y apariencia estática de la pantalla; no contiene
   bindings, triggers ni otros mecanismos de gestión dinámica de la interfaz.
 - **Code-behind (`.xaml.cs`)**: gestión de la pantalla y de cómo se muestran
@@ -16,6 +26,9 @@
   C# o asignaciones y suscripciones directas, según el caso.
 - **ViewModel**: gestión de datos, validaciones y llamadas a servicios.
 - **Servicios de la feature**: lógica específica de la pantalla.
+- El servicio de navegación expone operaciones concretas, como
+  `GoToCreateProfileAsync()`, no métodos públicos de navegación genérica ni
+  rutas recibidas desde los ViewModels.
 
 ## Lógica reutilizable: `Melo.Logic`
 
@@ -23,3 +36,7 @@ La lógica multiplataforma, incluida la lógica de dominio y los cálculos, vive
 en `Melo.Logic`, reutilizable desde MAUI u otras salidas futuras como una API
 web o una CLI. La lógica específica de presentación puede vivir en servicios
 de la feature, pero no la lógica que también necesitaría otra salida.
+
+Las interfaces y las implementaciones de repositorios son `internal`. Las
+features acceden a los datos mediante servicios públicos de `Melo.Logic`, que
+llaman a los repositorios y no exponen entidades de base de datos.

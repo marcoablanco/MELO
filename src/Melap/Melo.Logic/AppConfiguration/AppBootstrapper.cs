@@ -3,6 +3,8 @@ namespace Melo.Logic.AppConfiguration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Services.Database;
+using Services.Database.Repositories;
+using Services.Profiles;
 using System.Diagnostics.CodeAnalysis;
 
 [ExcludeFromCodeCoverage]
@@ -23,6 +25,9 @@ public static class AppBootstrapper
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
 	{
-		return services.AddSingleton<IDatabaseService, DatabaseService>();
+		return services
+			.AddSingleton<IDatabaseService, DatabaseService>()
+			.AddSingleton<IProfileRepository, ProfileRepository>()
+			.AddSingleton<IProfileService, ProfileService>();
 	}
 }

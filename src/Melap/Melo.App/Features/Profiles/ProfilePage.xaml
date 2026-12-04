@@ -1,0 +1,12 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:feature="clr-namespace:Melo.App.Features.Profiles"
+             xmlns:strings="clr-namespace:Melo.App.Features.Profiles.Strings"
+             x:Class="Melo.App.Features.Profiles.ProfilePage"
+             x:TypeArguments="feature:ProfileViewModel"
+             Title="{x:Static strings:Text.Title}">
+	<LabelControl x:Name="MessageLabel"
+	              Text="{Static strings:Text.Placeholder}"
+	              Margin="24"
+	              HorizontalOptions="Center" VerticalOptions="Center" />
+</BaseContentPage>

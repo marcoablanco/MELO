@@ -5,7 +5,9 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "00.Others", "00.Others", "{3E1DF695-4C60-452B-BBB4-8CC00A2A44D1}"
 	ProjectSection(SolutionItems) = preProject
 		..\..\Backlog.md = ..\..\Backlog.md
+		..\..\Navegacion.md = ..\..\Navegacion.md
 		..\..\README.md = ..\..\README.md
+		global.json = global.json
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Copilot", "01.Copilot", "{415B801A-EA8B-454A-8006-2D13A74C907A}"

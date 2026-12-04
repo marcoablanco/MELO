@@ -41,20 +41,26 @@ Cuando generes clases C#, sigue este orden:
 
 5. Métodos abstract
 
-6. Métodos de instancia
+6. Overrides
+    - public override
+    - internal override
+    - protected override
+
+
+7. Métodos de instancia
     - public
     - internal
     - protected
     - private
 
-7. Overrides
-    - public override
-    - internal override
-    - protected override
-
 ## Inicialización de propiedades
 
 - No asignar valores por defecto inline en propiedades (`public string Name { get; set; } = string.Empty;`). Inicializar siempre en el constructor.
+
+## Colecciones
+
+- Usa `List<T>` por defecto para listas. Utiliza otro tipo de colección solo
+  cuando sea necesario por su comportamiento o por una API concreta.
 
 ## Nomenclatura de archivos y clases
 

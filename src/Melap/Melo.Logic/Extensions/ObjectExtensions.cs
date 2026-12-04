@@ -1,0 +1,14 @@
+namespace Melo.Logic.Extensions;
+
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.CompilerServices;
+
+public static class ObjectExtensions
+{
+	[return: NotNull]
+	public static T EnsureNotNull<T>([NotNull] this T? value, [CallerArgumentExpression(nameof(value))] string? paramName = null)
+	{
+		ArgumentNullException.ThrowIfNull(value, paramName);
+		return value;
+	}
+}

@@ -18,10 +18,21 @@ de cada sección al trabajar en ella:
   dentro de la feature o el servicio que los necesite. El idioma base de los
   recursos es el inglés. Los logs y errores internos que no se muestren al
   usuario no necesitan estar en `.resx`.
+- Organiza los recursos en una carpeta `Strings` propia de cada feature o
+  servicio, con `Text.resx` y `Text.Designer.cs` generado mediante
+  `ResXFileCodeGenerator`. Usa las propiedades tipadas de `Text`, sin crear
+  un `ResourceManager` manual.
+- Los idiomas admitidos son inglés (recurso base) y español (`Text.es.resx`).
+  Cada archivo de recursos debe contener todas las claves en todos los idiomas
+  admitidos. Al añadir o modificar una clave, actualiza sus traducciones en el
+  mismo cambio y comprueba que no falten claves en ningún idioma.
 
 ## ReactiveUI
 
 - Se usa **ReactiveUI 24.x** con primitivas propias (no `System.Reactive`).
+- Declara las propiedades reactivas con `[Reactive]` y `partial`, usando
+  `ReactiveUI.SourceGenerators`; declara también `partial` la clase que las
+  contiene e inicialízalas en el constructor.
 - `WhenActivated` recibe `MultipleDisposable`, **no** `CompositeDisposable`.
 - **No añadir** el paquete `System.Reactive` a ningún proyecto.
 

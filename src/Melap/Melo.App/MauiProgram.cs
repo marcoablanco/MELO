@@ -1,6 +1,7 @@
 ﻿namespace Melo.App;
 
 using AppConfiguration;
+using CommunityToolkit.Maui;
 
 public static class MauiProgram
 {
@@ -8,6 +9,7 @@ public static class MauiProgram
 	{
 		return MauiApp.CreateBuilder()
 			.UseMauiApp<App>()
+			.UseMauiCommunityToolkit()
 			.Configure()
 			.Build();
 	}
