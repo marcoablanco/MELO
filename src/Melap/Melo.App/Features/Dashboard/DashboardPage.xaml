@@ -1,16 +1,22 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                  xmlns:feature="clr-namespace:Melo.App.Features.Dashboard"
                  xmlns:strings="clr-namespace:Melo.App.Features.Dashboard.Strings"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                  x:Class="Melo.App.Features.Dashboard.DashboardPage"
                  x:TypeArguments="feature:DashboardViewModel"
                  Title="{x:Static strings:Text.Title}">
+
 	<VerticalStackLayout Padding="24" Spacing="12">
+
 		<LabelControl Text="{Static strings:Text.ActiveProfile}" />
 		<LabelControl x:Name="LblProfile" />
+
 		<LabelControl Text="{Static strings:Text.NoTournaments}" />
+
 		<ButtonControl Text="{Static strings:Text.Search}" Clicked="OnSearchClicked" />
 		<ButtonControl Text="{Static strings:Text.Profiles}" Clicked="OnProfilesClicked" />
 		<ButtonControl Text="{Static strings:Text.Settings}" Clicked="OnSettingsClicked" />
+
 	</VerticalStackLayout>
+
 </BaseContentPage>

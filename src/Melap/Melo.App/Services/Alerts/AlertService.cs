@@ -9,10 +9,10 @@ public class AlertService : IAlertService
 	private readonly IMainThreadService mainThreadService;
 	private readonly AppShell shell;
 
-	public AlertService(IServiceProvider services)
+	public AlertService(IServiceProvider serviceProvider)
 	{
-		mainThreadService = services.GetRequiredService<IMainThreadService>();
-		shell = services.GetRequiredService<AppShell>();
+		mainThreadService = serviceProvider.GetRequiredService<IMainThreadService>();
+		shell = serviceProvider.GetRequiredService<AppShell>();
 	}
 
 	public Task ShowAlertAsync(string title, string message, string dismissText)

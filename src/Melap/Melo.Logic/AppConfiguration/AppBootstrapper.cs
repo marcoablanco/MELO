@@ -26,8 +26,8 @@ public static class AppBootstrapper
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
 	{
 		return services
-			.AddSingleton<IDatabaseService, DatabaseService>()
-			.AddSingleton<IProfileRepository, ProfileRepository>()
-			.AddSingleton<IProfileService, ProfileService>();
+			.AddSingleton<IDatabaseService>(s => new DatabaseService(s))
+			.AddSingleton<IProfileRepository>(s => new ProfileRepository(s))
+			.AddSingleton<IProfileService>(s => new ProfileService(s));
 	}
 }

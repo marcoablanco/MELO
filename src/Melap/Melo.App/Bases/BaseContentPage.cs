@@ -8,10 +8,10 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 {
 	private readonly ILogger<BaseContentPage<TViewModel>> logger;
 
-	protected BaseContentPage(IServiceProvider services)
+	protected BaseContentPage(IServiceProvider serviceProvider)
 	{
-		logger = services.GetRequiredService<ILogger<BaseContentPage<TViewModel>>>();
-		ViewModel = services.GetRequiredService<TViewModel>();
+		logger = serviceProvider.GetRequiredService<ILogger<BaseContentPage<TViewModel>>>();
+		ViewModel = serviceProvider.GetRequiredService<TViewModel>();
 
 		this.WhenActivated(OnActivated);
 	}

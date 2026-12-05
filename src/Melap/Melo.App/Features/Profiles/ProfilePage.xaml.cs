@@ -2,7 +2,7 @@ namespace Melo.App.Features.Profiles;
 
 public partial class ProfilePage
 {
-	public ProfilePage(IServiceProvider services) : base(services)
+	public ProfilePage(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 		InitializeComponent();
 		BtnCreate.Command = ViewModel.CreateCommand;

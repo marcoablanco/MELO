@@ -10,11 +10,11 @@ public abstract class BasePrototypeViewModel : BaseViewModel
 	private readonly IAlertService alertService;
 	private readonly ILogger<BasePrototypeViewModel> logger;
 
-	protected BasePrototypeViewModel(IServiceProvider services) : base(services)
+	protected BasePrototypeViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = services.GetRequiredService<IAlertService>();
-		logger = services.GetRequiredService<ILogger<BasePrototypeViewModel>>();
-		Navigation = services.GetRequiredService<INavigationService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		logger = serviceProvider.GetRequiredService<ILogger<BasePrototypeViewModel>>();
+		Navigation = serviceProvider.GetRequiredService<INavigationService>();
 	}
 
 	protected INavigationService Navigation { get; }

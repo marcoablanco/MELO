@@ -1,14 +1,21 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 xmlns:feature="clr-namespace:Melo.App.Features.Profiles"
 				 xmlns:strings="clr-namespace:Melo.App.Features.Profiles.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Profiles.ProfilePage"
 				 x:TypeArguments="feature:ProfileViewModel"
 				 Title="{x:Static strings:Text.Title}">
+
 	<VerticalStackLayout Padding="24" Spacing="12">
+
 		<LabelControl Text="{Static strings:Text.Placeholder}" />
+
 		<ButtonControl x:Name="BtnCreate" Text="{Static strings:Text.Create}" />
+
 		<ButtonControl x:Name="BtnSelect" Text="{Static strings:Text.Select}" />
+
 		<ButtonControl x:Name="BtnEdit" Text="{Static strings:Text.Edit}" />
+
 	</VerticalStackLayout>
+
 </BaseContentPage>

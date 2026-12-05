@@ -17,13 +17,13 @@ public class ExtendedSplashViewModel : BaseViewModel
 	private readonly IProfileService profileService;
 	private bool initializationStarted;
 
-	public ExtendedSplashViewModel(IServiceProvider services) : base(services)
+	public ExtendedSplashViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = services.GetRequiredService<IAlertService>();
-		databaseService = services.GetRequiredService<IDatabaseService>();
-		logger = services.GetRequiredService<ILogger<ExtendedSplashViewModel>>();
-		navigationService = services.GetRequiredService<INavigationService>();
-		profileService = services.GetRequiredService<IProfileService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		databaseService = serviceProvider.GetRequiredService<IDatabaseService>();
+		logger = serviceProvider.GetRequiredService<ILogger<ExtendedSplashViewModel>>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		profileService = serviceProvider.GetRequiredService<IProfileService>();
 	}
 
 	public override async Task OnAppearingAsync()

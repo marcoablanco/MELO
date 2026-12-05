@@ -9,9 +9,9 @@ internal class ProfileService : IProfileService
 {
 	private readonly IProfileRepository repository;
 
-	public ProfileService(IServiceProvider services)
+	public ProfileService(IServiceProvider serviceProvider)
 	{
-		repository = services.GetRequiredService<IProfileRepository>();
+		repository = serviceProvider.GetRequiredService<IProfileRepository>();
 	}
 
 	public async Task<ProfileModel> CreateAsync(string name)

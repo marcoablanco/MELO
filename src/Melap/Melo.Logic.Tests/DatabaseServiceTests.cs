@@ -4,6 +4,7 @@ using Melo.Logic.Services.Database;
 using Melo.Logic.Services.Database.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
 
@@ -21,7 +22,10 @@ public class DatabaseServiceTests : BaseService
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			.Returns(_ => Task.FromResult(new ContextDb(options)));
-		var service = new DatabaseService(factory);
+		using var serviceProvider = new ServiceCollection()
+			.AddSingleton(factory)
+			.BuildServiceProvider();
+		var service = new DatabaseService(serviceProvider);
 
 		await service.MigrateAsync();
 
@@ -48,7 +52,10 @@ public class DatabaseServiceTests : BaseService
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			.Returns(_ => Task.FromException<ContextDb>(new InvalidOperationException("Database unavailable.")));
-		var service = new DatabaseService(factory);
+		using var serviceProvider = new ServiceCollection()
+			.AddSingleton(factory)
+			.BuildServiceProvider();
+		var service = new DatabaseService(serviceProvider);
 
 		await Assert.ThrowsAsync<InvalidOperationException>(() => service.MigrateAsync());
 	}

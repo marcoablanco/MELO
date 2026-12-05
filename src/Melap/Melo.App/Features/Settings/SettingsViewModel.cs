@@ -4,7 +4,7 @@ using Melo.App.Bases;
 
 public class SettingsViewModel : BaseViewModel
 {
-	public SettingsViewModel(IServiceProvider services) : base(services)
+	public SettingsViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 	}
 }

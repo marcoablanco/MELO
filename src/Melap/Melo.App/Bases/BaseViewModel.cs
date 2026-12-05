@@ -7,9 +7,9 @@ public abstract partial class BaseViewModel : ReactiveObject
 {
 	private readonly ILogger<BaseViewModel> logger;
 
-	protected BaseViewModel(IServiceProvider services)
+	protected BaseViewModel(IServiceProvider serviceProvider)
 	{
-		logger = services.GetRequiredService<ILogger<BaseViewModel>>();
+		logger = serviceProvider.GetRequiredService<ILogger<BaseViewModel>>();
 		IsAppearing = false;
 	}
 

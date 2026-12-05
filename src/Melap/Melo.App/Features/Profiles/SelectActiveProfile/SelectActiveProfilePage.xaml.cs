@@ -2,7 +2,7 @@ namespace Melo.App.Features.Profiles.SelectActiveProfile;
 
 public partial class SelectActiveProfilePage
 {
-	public SelectActiveProfilePage(IServiceProvider services) : base(services)
+	public SelectActiveProfilePage(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 		InitializeComponent();
 	}

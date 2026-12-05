@@ -35,44 +35,51 @@ public static class AppBootstrapper
 	private static IServiceCollection RegisterFeatures(this IServiceCollection services)
 	{
 		return services
-			.AddSingleton<AppShell>()
-			// Extended Splash
-			.AddTransient<ExtendedSplashPage>()
-			.AddTransient<ExtendedSplashViewModel>()
+			   .AddSingleton(s => new AppShell())
+			   // Extended Splash
+			   .AddTransient(s => new ExtendedSplashPage(s))
+			   .AddTransient(s => new ExtendedSplashViewModel(s))
 
-			// Profiles
-			.AddTransient<ProfilePage>()
-			.AddTransient<ProfileViewModel>()
-			.AddTransient<SelectActiveProfilePage>()
-			.AddTransient<SelectActiveProfileViewModel>()
-			.AddTransient<ProfileDetailPage>()
-			.AddTransient<ProfileDetailViewModel>()
-			.AddTransient<SelectProfileForPlayerPage>()
-			.AddTransient<SelectProfileForPlayerViewModel>()
+			   // Profiles
+			   .AddTransient(s => new ProfilePage(s))
+			   .AddTransient(s => new ProfileViewModel(s))
+			   .AddTransient(s => new SelectActiveProfilePage(s))
+			   .AddTransient(s => new SelectActiveProfileViewModel(s))
+			   .AddTransient(s => new ProfileDetailPage(s))
+			   .AddTransient(s => new ProfileDetailViewModel(s))
+			   .AddTransient(s => new SelectProfileForPlayerPage(s))
+			   .AddTransient(s => new SelectProfileForPlayerViewModel(s))
 
-			// Dashboard
-			.AddTransient<DashboardPage>()
-			.AddTransient<DashboardViewModel>()
+			   // Dashboard
+			   .AddTransient(s => new DashboardPage(s))
+			   .AddTransient(s => new DashboardViewModel(s))
 
-			// Settings
-			.AddTransient<SettingsPage>()
-			.AddTransient<SettingsViewModel>()
+			   // Settings
+			   .AddTransient(s => new SettingsPage(s))
+			   .AddTransient(s => new SettingsViewModel(s))
 
-			// Tournaments
-			.AddTransient<TournamentSearchPage>()
-			.AddTransient<TournamentSearchViewModel>()
-			.AddTransient<TournamentDetailPage>()
-			.AddTransient<TournamentDetailViewModel>()
-			.AddTransient<PlayerTournamentDetailPage>()
-			.AddTransient<PlayerTournamentDetailViewModel>();
+			   // Tournaments
+			   .AddTransient(s => new TournamentSearchPage(s))
+			   .AddTransient(s => new TournamentSearchViewModel(s))
+			   .AddTransient(s => new TournamentDetailPage(s))
+			   .AddTransient(s => new TournamentDetailViewModel(s))
+			   .AddTransient(s => new PlayerTournamentDetailPage(s))
+			   .AddTransient(s => new PlayerTournamentDetailViewModel(s));
 	}
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
 	{
 		return services
-			.AddSingleton<INavigationService, NavigationService>()
-			.AddSingleton<IMainThreadService, MainThreadService>()
-			.AddSingleton<IAlertService, AlertService>()
-			.AddSingleton(typeof(RouteBuilder<,>));
+			   .AddSingleton<INavigationService>(s => new NavigationService(s))
+			   .AddSingleton<IMainThreadService>(s => new MainThreadService())
+			   .AddSingleton<IAlertService>(s => new AlertService(s))
+			   .AddSingleton(s => new RouteBuilder<ProfilePage, ProfileViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<ProfileDetailPage, ProfileDetailViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SelectActiveProfilePage, SelectActiveProfileViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SelectProfileForPlayerPage, SelectProfileForPlayerViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SettingsPage, SettingsViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<TournamentSearchPage, TournamentSearchViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>(s));
 	}
 }

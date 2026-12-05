@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-       xmlns:splash="clr-namespace:Melo.App.Features.ExtendedSplash"
-       xmlns:profiles="clr-namespace:Melo.App.Features.Profiles"
        xmlns:dashboard="clr-namespace:Melo.App.Features.Dashboard"
+       xmlns:profiles="clr-namespace:Melo.App.Features.Profiles"
+       xmlns:splash="clr-namespace:Melo.App.Features.ExtendedSplash"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        x:Class="Melo.App.Features.Main.AppShell"
        FlyoutBehavior="Disabled">
+
 	<ShellContent Route="ExtendedSplash" ContentTemplate="{DataTemplate splash:ExtendedSplashPage}"
 	              Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
+
 	<ShellContent Route="ProfilePage" ContentTemplate="{DataTemplate profiles:ProfilePage}"
 	              Shell.TabBarIsVisible="False" />
+
 	<ShellContent Route="DashboardPage" ContentTemplate="{DataTemplate dashboard:DashboardPage}"
 	              Shell.TabBarIsVisible="False" />
+
 </Shell>

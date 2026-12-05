@@ -1,14 +1,15 @@
 namespace Melo.Logic.Services.Database;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 public class DatabaseService : IDatabaseService
 {
 	private readonly IDbContextFactory<ContextDb> contextFactory;
 
-	public DatabaseService(IDbContextFactory<ContextDb> contextFactory)
+	public DatabaseService(IServiceProvider serviceProvider)
 	{
-		this.contextFactory = contextFactory;
+		contextFactory = serviceProvider.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
 	public async Task MigrateAsync()

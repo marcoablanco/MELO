@@ -4,7 +4,7 @@ using Melo.App.Bases;
 
 public class SelectProfileForPlayerViewModel : BaseViewModel
 {
-	public SelectProfileForPlayerViewModel(IServiceProvider services) : base(services)
+	public SelectProfileForPlayerViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 	}
 }

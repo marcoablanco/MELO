@@ -8,9 +8,9 @@ internal class ProfileRepository : IProfileRepository
 {
 	private readonly IDbContextFactory<ContextDb> contextFactory;
 
-	public ProfileRepository(IServiceProvider services)
+	public ProfileRepository(IServiceProvider serviceProvider)
 	{
-		contextFactory = services.GetRequiredService<IDbContextFactory<ContextDb>>();
+		contextFactory = serviceProvider.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
 	public async Task<ProfileDb> CreateAsync(string name)

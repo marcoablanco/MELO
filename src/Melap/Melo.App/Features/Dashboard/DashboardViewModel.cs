@@ -7,9 +7,9 @@ public class DashboardViewModel : BasePrototypeViewModel
 {
 	private readonly IProfileService profileService;
 
-	public DashboardViewModel(IServiceProvider services) : base(services)
+	public DashboardViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		profileService = services.GetRequiredService<IProfileService>();
+		profileService = serviceProvider.GetRequiredService<IProfileService>();
 	}
 
 	public async Task<string> GetActiveNameAsync()

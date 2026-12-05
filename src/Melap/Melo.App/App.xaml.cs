@@ -6,9 +6,9 @@ public partial class App : Application
 {
 	private readonly AppShell shell;
 
-	public App(IServiceProvider services)
+	public App(IServiceProvider serviceProvider)
 	{
-		shell = services.GetRequiredService<AppShell>();
+		shell = serviceProvider.GetRequiredService<AppShell>();
 		InitializeComponent();
 	}
 

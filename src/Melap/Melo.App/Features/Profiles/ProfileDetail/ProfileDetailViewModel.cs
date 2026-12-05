@@ -16,12 +16,12 @@ public partial class ProfileDetailViewModel : BaseViewModel
 	private readonly INavigationService navigationService;
 	private readonly IProfileService profileService;
 
-	public ProfileDetailViewModel(IServiceProvider services) : base(services)
+	public ProfileDetailViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = services.GetRequiredService<IAlertService>();
-		logger = services.GetRequiredService<ILogger<ProfileDetailViewModel>>();
-		navigationService = services.GetRequiredService<INavigationService>();
-		profileService = services.GetRequiredService<IProfileService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		logger = serviceProvider.GetRequiredService<ILogger<ProfileDetailViewModel>>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
 		Name = string.Empty;
 		ProfileId = null;

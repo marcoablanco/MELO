@@ -14,14 +14,13 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 	private readonly ILogger<SelectActiveProfileViewModel> logger;
 	private readonly INavigationService navigationService;
 	private readonly IProfileService profileService;
-	private bool selecting;
 
-	public SelectActiveProfileViewModel(IServiceProvider services) : base(services)
+	public SelectActiveProfileViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = services.GetRequiredService<IAlertService>();
-		logger = services.GetRequiredService<ILogger<SelectActiveProfileViewModel>>();
-		navigationService = services.GetRequiredService<INavigationService>();
-		profileService = services.GetRequiredService<IProfileService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		logger = serviceProvider.GetRequiredService<ILogger<SelectActiveProfileViewModel>>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
 		SelectCommand = ReactiveCommand.CreateFromTask<ProfileToSelectModel>(SelectCommandExecuteAsync);
 		Profiles = new List<ProfileToSelectModel>();
@@ -30,7 +29,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 	[Reactive]
 	public partial List<ProfileToSelectModel> Profiles { get; set; }
 
-	public ReactiveCommand<ProfileToSelectModel, RxVoid> SelectCommand { get; set; }
+	public ReactiveCommand<ProfileToSelectModel, RxVoid> SelectCommand { get; }
 
 	public override async Task OnAppearingAsync()
 	{
@@ -40,8 +39,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		{
 			var result = await profileService.GetAllAsync();
 
-			Profiles = result
-							 .Select(profile => ProfileToSelectModel.From(profile, SelectCommand))
+			Profiles = result.Select(profile => ProfileToSelectModel.From(profile, SelectCommand))
 							 .ToList();
 		}
 		catch (Exception exception)
@@ -55,7 +53,6 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 	{
 		profile.EnsureNotNull();
 
-		selecting = true;
 		try
 		{
 			await profileService.SetActiveAsync(profile.Profile.Id);
@@ -65,10 +62,6 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		{
 			logger.LogError(exception, "Could not select the active profile.");
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.SelectFailed, Text.Dismiss);
-		}
-		finally
-		{
-			selecting = false;
 		}
 	}
 }

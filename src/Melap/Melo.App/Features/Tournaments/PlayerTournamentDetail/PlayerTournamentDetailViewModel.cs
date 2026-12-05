@@ -4,7 +4,7 @@ using Melo.App.Bases;
 
 public class PlayerTournamentDetailViewModel : BaseViewModel
 {
-	public PlayerTournamentDetailViewModel(IServiceProvider services) : base(services)
+	public PlayerTournamentDetailViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 	}
 }

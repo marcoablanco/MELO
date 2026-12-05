@@ -15,12 +15,12 @@ public class ProfileViewModel : BaseViewModel
 	private readonly IProfileService profileService;
 	private bool awaitingFirstProfile;
 
-	public ProfileViewModel(IServiceProvider services) : base(services)
+	public ProfileViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = services.GetRequiredService<IAlertService>();
-		logger = services.GetRequiredService<ILogger<ProfileViewModel>>();
-		navigationService = services.GetRequiredService<INavigationService>();
-		profileService = services.GetRequiredService<IProfileService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		logger = serviceProvider.GetRequiredService<ILogger<ProfileViewModel>>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
 		CreateCommand = ReactiveCommand.CreateFromTask(CreateAsync);
 		SelectCommand = ReactiveCommand.CreateFromTask(SelectAsync);
