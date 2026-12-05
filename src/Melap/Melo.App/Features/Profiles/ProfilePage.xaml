@@ -5,8 +5,10 @@
 				 x:Class="Melo.App.Features.Profiles.ProfilePage"
 				 x:TypeArguments="feature:ProfileViewModel"
 				 Title="{x:Static strings:Text.Title}">
-	<LabelControl x:Name="MessageLabel"
-				  Text="{Static strings:Text.Placeholder}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<LabelControl Text="{Static strings:Text.Placeholder}" />
+		<ButtonControl x:Name="BtnCreate" Text="{Static strings:Text.Create}" />
+		<ButtonControl x:Name="BtnSelect" Text="{Static strings:Text.Select}" />
+		<ButtonControl x:Name="BtnEdit" Text="{Static strings:Text.Edit}" />
+	</VerticalStackLayout>
 </BaseContentPage>

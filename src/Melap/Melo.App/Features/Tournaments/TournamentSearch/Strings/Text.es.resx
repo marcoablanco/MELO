@@ -6,4 +6,10 @@
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Buscar torneos</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>La búsqueda de torneos aún no está disponible.</value></data>
+	<data name="Demo" xml:space="preserve"><value>Demostración: no se realizan consultas web.</value></data>
+	<data name="Criteria" xml:space="preserve"><value>Nombre o identificador del jugador</value></data>
+	<data name="Search" xml:space="preserve"><value>Buscar</value></data>
+	<data name="Example" xml:space="preserve"><value>Resultado de ejemplo (datos ficticios)</value></data>
+	<data name="Tournament" xml:space="preserve"><value>Torneo de ejemplo</value></data>
+	<data name="Player" xml:space="preserve"><value>Participación del jugador de ejemplo</value></data>
 </root>

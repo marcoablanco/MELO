@@ -72,6 +72,7 @@ public static class AppBootstrapper
 		return services
 			.AddSingleton<INavigationService, NavigationService>()
 			.AddSingleton<IMainThreadService, MainThreadService>()
-			.AddSingleton<IAlertService, AlertService>();
+			.AddSingleton<IAlertService, AlertService>()
+			.AddSingleton(typeof(RouteBuilder<,>));
 	}
 }

@@ -1,9 +1,7 @@
 namespace Melo.App.Bases;
 
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
 using ReactiveUI.Maui;
-using ReactiveUI.Primitives.Disposables;
 
 public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 	where TViewModel : BaseViewModel
@@ -26,6 +24,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 
 	protected virtual void OnActivated(MultipleDisposable disposables)
 	{
+		ViewModel.OnActivated(disposables);
 	}
 
 	protected override async void OnAppearing()
@@ -54,4 +53,3 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		}
 	}
 }
-

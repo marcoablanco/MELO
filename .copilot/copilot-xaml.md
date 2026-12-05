@@ -16,6 +16,8 @@ va en C#; la gestión de la pantalla y la forma de mostrar los datos
 corresponden al code-behind, según la
 [guía de arquitectura](copilot-architecture.md).
 
+No declares ni asignes manejadores de eventos en XAML.
+
 Los textos localizados estáticos se asignan en XAML mediante `Static`, sin
 prefijo `x:` al usar el namespace global, a las propiedades tipadas de
 `Strings.Text`; por ejemplo, `{Static strings:Text.Loading}`. No se asignan

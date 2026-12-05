@@ -5,7 +5,14 @@
 				 x:Class="Melo.App.Features.Tournaments.TournamentSearch.TournamentSearchPage"
 				 x:TypeArguments="feature:TournamentSearchViewModel"
 				 Title="{x:Static strings:Text.Title}">
-	<LabelControl Text="{Static strings:Text.Placeholder}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<LabelControl Text="{Static strings:Text.Demo}" />
+		<EntryControl x:Name="EntrySearch" Placeholder="{Static strings:Text.Criteria}" />
+		<ButtonControl Text="{Static strings:Text.Search}" Clicked="OnSearchClicked" />
+		<VerticalStackLayout x:Name="Results" IsVisible="False" Spacing="8">
+			<LabelControl Text="{Static strings:Text.Example}" />
+			<ButtonControl Text="{Static strings:Text.Tournament}" Clicked="OnTournamentClicked" />
+			<ButtonControl Text="{Static strings:Text.Player}" Clicked="OnPlayerClicked" />
+		</VerticalStackLayout>
+	</VerticalStackLayout>
 </BaseContentPage>

@@ -3,15 +3,12 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:splash="clr-namespace:Melo.App.Features.ExtendedSplash"
        xmlns:profiles="clr-namespace:Melo.App.Features.Profiles"
-       xmlns:selectProfile="clr-namespace:Melo.App.Features.Profiles.SelectActiveProfile"
        xmlns:dashboard="clr-namespace:Melo.App.Features.Dashboard"
        x:Class="Melo.App.Features.Main.AppShell"
        FlyoutBehavior="Disabled">
 	<ShellContent Route="ExtendedSplash" ContentTemplate="{DataTemplate splash:ExtendedSplashPage}"
 	              Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />
 	<ShellContent Route="ProfilePage" ContentTemplate="{DataTemplate profiles:ProfilePage}"
-	              Shell.TabBarIsVisible="False" />
-	<ShellContent Route="SelectActiveProfilePage" ContentTemplate="{DataTemplate selectProfile:SelectActiveProfilePage}"
 	              Shell.TabBarIsVisible="False" />
 	<ShellContent Route="DashboardPage" ContentTemplate="{DataTemplate dashboard:DashboardPage}"
 	              Shell.TabBarIsVisible="False" />

@@ -6,4 +6,9 @@
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Detalle del torneo</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>El detalle del torneo aún no está disponible.</value></data>
+	<data name="Demo" xml:space="preserve"><value>Torneo de ejemplo (datos de demostración)</value></data>
+	<data name="Player" xml:space="preserve"><value>Jugador de ejemplo</value></data>
+	<data name="Detail" xml:space="preserve"><value>Detalle del jugador en el torneo</value></data>
+	<data name="Associate" xml:space="preserve"><value>Asociar jugador a un perfil</value></data>
+	<data name="Refresh" xml:space="preserve"><value>La actualización en línea no está disponible en esta demostración.</value></data>
 </root>

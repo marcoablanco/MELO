@@ -1,16 +1,18 @@
 namespace Melo.Logic.Services.Database.Repositories;
 
-using Models;
+using Melo.Logic.Services.Database.Models;
 
 internal interface IProfileRepository
 {
-	Task<ProfileDb> CreateAsync(string name, CancellationToken cancellationToken = default);
+	Task<ProfileDb> CreateAsync(string name);
 
-	Task<IReadOnlyList<ProfileDb>> GetAllAsync(CancellationToken cancellationToken = default);
+	Task<ProfileDb?> GetProfileAsync(uint? profileId);
 
-	Task<ProfileDb?> GetActiveAsync(CancellationToken cancellationToken = default);
+	Task<IReadOnlyList<ProfileDb>> GetAllAsync();
 
-	Task RenameAsync(uint profileId, string name, CancellationToken cancellationToken = default);
+	Task<ProfileDb?> GetActiveAsync();
 
-	Task SetActiveAsync(uint profileId, CancellationToken cancellationToken = default);
+	Task RenameAsync(uint profileId, string name);
+
+	Task SetActiveAsync(uint profileId);
 }

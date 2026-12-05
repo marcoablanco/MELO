@@ -61,11 +61,56 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Active profile.
+        /// </summary>
+        internal static string ActiveProfile {
+            get {
+                return ResourceManager.GetString("ActiveProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No cached tournaments..
+        /// </summary>
+        internal static string NoTournaments {
+            get {
+                return ResourceManager.GetString("NoTournaments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Dashboard is not available yet..
         /// </summary>
         internal static string Placeholder {
             get {
                 return ResourceManager.GetString("Placeholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Manage profiles.
+        /// </summary>
+        internal static string Profiles {
+            get {
+                return ResourceManager.GetString("Profiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Search tournaments.
+        /// </summary>
+        internal static string Search {
+            get {
+                return ResourceManager.GetString("Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Settings.
+        /// </summary>
+        internal static string Settings {
+            get {
+                return ResourceManager.GetString("Settings", resourceCulture);
             }
         }
         

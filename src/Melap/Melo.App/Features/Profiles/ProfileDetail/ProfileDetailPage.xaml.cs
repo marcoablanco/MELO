@@ -6,4 +6,12 @@ public partial class ProfileDetailPage
 	{
 		InitializeComponent();
 	}
+
+	protected override void OnActivated(MultipleDisposable disposables)
+	{
+		base.OnActivated(disposables);
+
+		BtnSave.Command = ViewModel.SaveCommand;
+		disposables.Add(this.Bind(ViewModel, vm => vm.Name, v => v.TxtName.Text));
+	}
 }

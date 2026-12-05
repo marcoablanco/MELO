@@ -1,10 +1,10 @@
 namespace Melo.App.Services.Alerts;
 
-using Features.Main;
+using Melo.App.Features.Main;
 using CommunityToolkit.Maui.Alerts;
 using Melo.App.Services.MainThread;
 
-public sealed class AlertService : IAlertService
+public class AlertService : IAlertService
 {
 	private readonly IMainThreadService mainThreadService;
 	private readonly AppShell shell;
@@ -20,8 +20,8 @@ public sealed class AlertService : IAlertService
 		return mainThreadService.InvokeAsync(() => shell.DisplayAlertAsync(title, message, dismissText));
 	}
 
-	public Task ShowToastAsync(string message, CancellationToken cancellationToken = default)
+	public Task ShowToastAsync(string message)
 	{
-		return mainThreadService.InvokeAsync(() => Toast.Make(message).Show(cancellationToken));
+		return mainThreadService.InvokeAsync(() => Toast.Make(message).Show());
 	}
 }

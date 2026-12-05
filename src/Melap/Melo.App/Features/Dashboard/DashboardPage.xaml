@@ -5,7 +5,12 @@
                  x:Class="Melo.App.Features.Dashboard.DashboardPage"
                  x:TypeArguments="feature:DashboardViewModel"
                  Title="{x:Static strings:Text.Title}">
-	<LabelControl Text="{Static strings:Text.Placeholder}"
-	              Margin="24"
-	              HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<LabelControl Text="{Static strings:Text.ActiveProfile}" />
+		<LabelControl x:Name="LblProfile" />
+		<LabelControl Text="{Static strings:Text.NoTournaments}" />
+		<ButtonControl Text="{Static strings:Text.Search}" Clicked="OnSearchClicked" />
+		<ButtonControl Text="{Static strings:Text.Profiles}" Clicked="OnProfilesClicked" />
+		<ButtonControl Text="{Static strings:Text.Settings}" Clicked="OnSettingsClicked" />
+	</VerticalStackLayout>
 </BaseContentPage>

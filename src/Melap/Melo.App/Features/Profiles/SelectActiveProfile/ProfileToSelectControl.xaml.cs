@@ -1,8 +1,6 @@
 namespace Melo.App.Features.Profiles.SelectActiveProfile;
 
 using CommunityToolkit.Maui;
-using ReactiveUI;
-using ReactiveUI.Primitives;
 using System.Globalization;
 
 public partial class ProfileToSelectControl

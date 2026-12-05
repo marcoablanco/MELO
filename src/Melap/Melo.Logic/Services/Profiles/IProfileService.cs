@@ -1,12 +1,13 @@
 namespace Melo.Logic.Services.Profiles;
 
-using Models;
+using Melo.Logic.Models;
 
 public interface IProfileService
 {
-	Task<ProfileModel> CreateAsync(string name, CancellationToken cancellationToken = default);
-	Task<IReadOnlyList<ProfileModel>> GetAllAsync(CancellationToken cancellationToken = default);
-	Task<ProfileModel?> GetActiveAsync(CancellationToken cancellationToken = default);
-	Task RenameAsync(uint profileId, string name, CancellationToken cancellationToken = default);
-	Task SetActiveAsync(uint profileId, CancellationToken cancellationToken = default);
+	Task<ProfileModel> CreateAsync(string name);
+	Task<ProfileModel> GetProfileAsync(uint? profileId);
+	Task<IReadOnlyList<ProfileModel>> GetAllAsync();
+	Task<ProfileModel?> GetActiveAsync();
+	Task RenameAsync(uint profileId, string name);
+	Task SetActiveAsync(uint profileId);
 }

@@ -2,9 +2,9 @@ namespace Melo.Logic.Services.Database.Repositories;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Models;
+using Melo.Logic.Services.Database.Models;
 
-internal sealed class ProfileRepository : IProfileRepository
+internal class ProfileRepository : IProfileRepository
 {
 	private readonly IDbContextFactory<ContextDb> contextFactory;
 
@@ -13,50 +13,75 @@ internal sealed class ProfileRepository : IProfileRepository
 		contextFactory = services.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
-	public async Task<ProfileDb> CreateAsync(string name, CancellationToken cancellationToken = default)
+	public async Task<ProfileDb> CreateAsync(string name)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+
+		await using var context = await contextFactory.CreateDbContextAsync();
 		var profile = new ProfileDb(name);
 		context.Profiles.Add(profile);
-		await context.SaveChangesAsync(cancellationToken);
+		await context.SaveChangesAsync();
+
 		return profile;
 	}
 
-	public async Task<IReadOnlyList<ProfileDb>> GetAllAsync(CancellationToken cancellationToken = default)
+	public async Task<ProfileDb?> GetProfileAsync(uint? profileId)
 	{
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-		return await context.Profiles.AsNoTracking().OrderBy(profile => profile.Id).ToListAsync(cancellationToken);
+		await using var context = await contextFactory.CreateDbContextAsync();
+
+		return await context.Profiles
+							.AsNoTracking()
+							.FirstOrDefaultAsync(p => p.Id == profileId);
 	}
 
-	public async Task<ProfileDb?> GetActiveAsync(CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<ProfileDb>> GetAllAsync()
 	{
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-		return await context.Profiles.AsNoTracking().SingleOrDefaultAsync(profile => profile.IsActive, cancellationToken);
+		await using var context = await contextFactory.CreateDbContextAsync();
+
+		return await context.Profiles
+							.AsNoTracking()
+							.OrderBy(profile => profile.Id)
+							.ToListAsync();
 	}
 
-	public async Task RenameAsync(uint profileId, string name, CancellationToken cancellationToken = default)
+	public async Task<ProfileDb?> GetActiveAsync()
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+
+		return await context.Profiles
+							.AsNoTracking()
+							.SingleOrDefaultAsync(profile => profile.IsActive);
+	}
+
+	public async Task RenameAsync(uint profileId, string name)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-		var updated = await context.Profiles.Where(profile => profile.Id == profileId)
-			.ExecuteUpdateAsync(update => update.SetProperty(profile => profile.Name, name), cancellationToken);
+
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var updated = await context.Profiles
+								   .Where(profile => profile.Id == profileId)
+								   .ExecuteUpdateAsync(update => update.SetProperty(profile => profile.Name, name));
+
 		if (updated == 0)
 			throw new InvalidOperationException($"Profile {profileId} does not exist.");
 	}
 
-	public async Task SetActiveAsync(uint profileId, CancellationToken cancellationToken = default)
+	public async Task SetActiveAsync(uint profileId)
 	{
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-		await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
-		await context.Profiles.Where(profile => profile.IsActive)
-			.ExecuteUpdateAsync(update => update.SetProperty(profile => profile.IsActive, false), cancellationToken);
+		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
 
-		var updated = await context.Profiles.Where(profile => profile.Id == profileId)
-			.ExecuteUpdateAsync(update => update.SetProperty(profile => profile.IsActive, true), cancellationToken);
+		await context.Profiles
+					 .Where(profile => profile.IsActive)
+					 .ExecuteUpdateAsync(update => update.SetProperty(profile => profile.IsActive, false));
+
+		var updated = await context.Profiles
+								   .Where(profile => profile.Id == profileId)
+								   .ExecuteUpdateAsync(update => update.SetProperty(profile => profile.IsActive, true));
+
 		if (updated == 0)
 			throw new InvalidOperationException($"Profile {profileId} does not exist.");
 
-		await transaction.CommitAsync(cancellationToken);
+		await transaction.CommitAsync();
 	}
 }

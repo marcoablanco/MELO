@@ -6,4 +6,19 @@ public partial class TournamentSearchPage
 	{
 		InitializeComponent();
 	}
+
+	private void OnSearchClicked(object? sender, EventArgs e)
+	{
+		Results.IsVisible = true;
+	}
+
+	private async void OnTournamentClicked(object? sender, EventArgs e)
+	{
+		await ViewModel.RunAsync(ViewModel.OpenTournamentAsync);
+	}
+
+	private async void OnPlayerClicked(object? sender, EventArgs e)
+	{
+		await ViewModel.RunAsync(ViewModel.OpenPlayerAsync);
+	}
 }

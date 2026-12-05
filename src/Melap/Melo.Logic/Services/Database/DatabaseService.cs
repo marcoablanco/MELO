@@ -2,7 +2,7 @@ namespace Melo.Logic.Services.Database;
 
 using Microsoft.EntityFrameworkCore;
 
-public sealed class DatabaseService : IDatabaseService
+public class DatabaseService : IDatabaseService
 {
 	private readonly IDbContextFactory<ContextDb> contextFactory;
 
@@ -11,9 +11,9 @@ public sealed class DatabaseService : IDatabaseService
 		this.contextFactory = contextFactory;
 	}
 
-	public async Task MigrateAsync(CancellationToken cancellationToken = default)
+	public async Task MigrateAsync()
 	{
-		await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-		await context.Database.MigrateAsync(cancellationToken);
+		await using var context = await contextFactory.CreateDbContextAsync();
+		await context.Database.MigrateAsync();
 	}
 }

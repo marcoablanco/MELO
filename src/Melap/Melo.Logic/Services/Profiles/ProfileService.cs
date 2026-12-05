@@ -1,11 +1,11 @@
 namespace Melo.Logic.Services.Profiles;
 
-using Database.Models;
-using Database.Repositories;
+using Melo.Logic.Services.Database.Models;
+using Melo.Logic.Services.Database.Repositories;
 using Microsoft.Extensions.DependencyInjection;
-using Models;
+using Melo.Logic.Models;
 
-internal sealed class ProfileService : IProfileService
+internal class ProfileService : IProfileService
 {
 	private readonly IProfileRepository repository;
 
@@ -14,31 +14,42 @@ internal sealed class ProfileService : IProfileService
 		repository = services.GetRequiredService<IProfileRepository>();
 	}
 
-	public async Task<ProfileModel> CreateAsync(string name, CancellationToken cancellationToken = default)
+	public async Task<ProfileModel> CreateAsync(string name)
 	{
-		return ToModel(await repository.CreateAsync(name, cancellationToken));
+		return ToModel(await repository.CreateAsync(name));
 	}
 
-	public async Task<IReadOnlyList<ProfileModel>> GetAllAsync(CancellationToken cancellationToken = default)
+	public async Task<ProfileModel> GetProfileAsync(uint? profileId)
 	{
-		var profiles = await repository.GetAllAsync(cancellationToken);
-		return profiles.Select(ToModel).ToList();
+		var profile = await repository.GetProfileAsync(profileId);
+		profile.EnsureNotNull();
+
+		return ToModel(profile);
 	}
 
-	public async Task<ProfileModel?> GetActiveAsync(CancellationToken cancellationToken = default)
+	public async Task<IReadOnlyList<ProfileModel>> GetAllAsync()
 	{
-		var profile = await repository.GetActiveAsync(cancellationToken);
+		var profiles = await repository.GetAllAsync();
+
+		return profiles.Select(ToModel)
+					   .ToList();
+	}
+
+	public async Task<ProfileModel?> GetActiveAsync()
+	{
+		var profile = await repository.GetActiveAsync();
+
 		return profile is null ? null : ToModel(profile);
 	}
 
-	public Task RenameAsync(uint profileId, string name, CancellationToken cancellationToken = default)
+	public Task RenameAsync(uint profileId, string name)
 	{
-		return repository.RenameAsync(profileId, name, cancellationToken);
+		return repository.RenameAsync(profileId, name);
 	}
 
-	public Task SetActiveAsync(uint profileId, CancellationToken cancellationToken = default)
+	public Task SetActiveAsync(uint profileId)
 	{
-		return repository.SetActiveAsync(profileId, cancellationToken);
+		return repository.SetActiveAsync(profileId);
 	}
 
 	private ProfileModel ToModel(ProfileDb profile)

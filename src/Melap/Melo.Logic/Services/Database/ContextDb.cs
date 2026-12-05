@@ -1,8 +1,8 @@
 namespace Melo.Logic.Services.Database;
 
 using Microsoft.EntityFrameworkCore;
-using ModelBuilders;
-using Models;
+using Melo.Logic.Services.Database.ModelBuilders;
+using Melo.Logic.Services.Database.Models;
 
 public class ContextDb : DbContext
 {

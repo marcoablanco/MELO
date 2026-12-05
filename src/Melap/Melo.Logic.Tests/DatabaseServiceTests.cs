@@ -7,20 +7,24 @@ using Microsoft.EntityFrameworkCore;
 using NSubstitute;
 using Xunit;
 
-public sealed class DatabaseServiceTests : BaseService
+public class DatabaseServiceTests : BaseService
 {
 	[Fact]
 	public async Task MigrateAsyncAppliesProfilesMigrationAndPreservesDataWhenRepeated()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
 		await connection.OpenAsync();
-		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		var options = new DbContextOptionsBuilder<ContextDb>()
+					  .UseSqlite(connection)
+					  .Options;
+
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			.Returns(_ => Task.FromResult(new ContextDb(options)));
 		var service = new DatabaseService(factory);
 
 		await service.MigrateAsync();
+
 		await using (var context = new ContextDb(options))
 		{
 			context.Profiles.Add(new ProfileDb("Alex"));
@@ -33,6 +37,7 @@ public sealed class DatabaseServiceTests : BaseService
 		Assert.Equal(3, (await verificationContext.Database.GetAppliedMigrationsAsync()).Count());
 		Assert.Empty(await verificationContext.Database.GetPendingMigrationsAsync());
 		Assert.False(verificationContext.Database.HasPendingModelChanges());
+
 		var profile = Assert.Single(await verificationContext.Profiles.ToListAsync());
 		Assert.Equal("Alex", profile.Name);
 	}

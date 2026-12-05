@@ -6,4 +6,9 @@
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Profile details</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>Profile details are not available yet.</value></data>
+	<data name="Name" xml:space="preserve"><value>Profile name</value></data>
+	<data name="Save" xml:space="preserve"><value>Save</value></data>
+	<data name="NameRequired" xml:space="preserve"><value>Enter a profile name.</value></data>
+	<data name="Error" xml:space="preserve"><value>The profile could not be saved or loaded.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
 </root>

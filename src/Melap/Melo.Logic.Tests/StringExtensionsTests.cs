@@ -3,7 +3,7 @@ namespace Melo.Logic.Tests;
 using Melo.Logic.Extensions;
 using Xunit;
 
-public sealed class StringExtensionsTests
+public class StringExtensionsTests
 {
 	[Theory]
 	[InlineData(null, "")]

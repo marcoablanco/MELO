@@ -1,6 +1,6 @@
 ﻿namespace Melo.App;
 
-using Features.Main;
+using Melo.App.Features.Main;
 
 public partial class App : Application
 {

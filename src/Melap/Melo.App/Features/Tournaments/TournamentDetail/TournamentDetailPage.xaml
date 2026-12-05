@@ -5,7 +5,11 @@
 				 x:Class="Melo.App.Features.Tournaments.TournamentDetail.TournamentDetailPage"
 				 x:TypeArguments="feature:TournamentDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
-	<LabelControl Text="{Static strings:Text.Placeholder}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<LabelControl Text="{Static strings:Text.Demo}" />
+		<LabelControl Text="{Static strings:Text.Player}" />
+		<ButtonControl Text="{Static strings:Text.Detail}" Clicked="OnPlayerClicked" />
+		<ButtonControl Text="{Static strings:Text.Associate}" Clicked="OnAssociateClicked" />
+		<LabelControl Text="{Static strings:Text.Refresh}" />
+	</VerticalStackLayout>
 </BaseContentPage>

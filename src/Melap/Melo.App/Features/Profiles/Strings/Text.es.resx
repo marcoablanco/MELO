@@ -15,6 +15,13 @@
         <value>Perfil</value>
     </data>
     <data name="Placeholder" xml:space="preserve">
-        <value>Los perfiles aún no están disponibles.</value>
+        <value>Crea un perfil o selecciona un perfil activo.</value>
     </data>
+    <data name="Create" xml:space="preserve"><value>Crear perfil</value></data>
+    <data name="Select" xml:space="preserve"><value>Seleccionar perfil activo</value></data>
+    <data name="Edit" xml:space="preserve"><value>Editar perfil activo</value></data>
+    <data name="NoProfiles" xml:space="preserve"><value>Crea primero un perfil.</value></data>
+    <data name="NoActiveProfile" xml:space="preserve"><value>Selecciona primero un perfil activo.</value></data>
+    <data name="Error" xml:space="preserve"><value>No se han podido gestionar los perfiles.</value></data>
+    <data name="Dismiss" xml:space="preserve"><value>Aceptar</value></data>
 </root>

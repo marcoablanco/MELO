@@ -3,7 +3,7 @@ namespace Melo.Logic.Services.Database.Factories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-public sealed class ContextDbFactory : IDesignTimeDbContextFactory<ContextDb>
+public class ContextDbFactory : IDesignTimeDbContextFactory<ContextDb>
 {
 	public ContextDb CreateDbContext(string[] args)
 	{

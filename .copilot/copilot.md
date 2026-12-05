@@ -1,5 +1,11 @@
 ﻿# Guía de desarrollo
 
+## Principio fundamental
+
+La mantenibilidad y la legibilidad del código son la máxima prioridad del
+proyecto y su única regla inquebrantable. Las demás guías están al servicio
+de ese principio.
+
 Además de las reglas generales de este archivo, consulta las reglas específicas
 de cada sección al trabajar en ella:
 
@@ -34,6 +40,12 @@ de cada sección al trabajar en ella:
   `ReactiveUI.SourceGenerators`; declara también `partial` la clase que las
   contiene e inicialízalas en el constructor.
 - `WhenActivated` recibe `MultipleDisposable`, **no** `CompositeDisposable`.
+- No uses eventos ni manejadores de eventos cuando puedan sustituirse por
+  suscripciones reactivas o comandos, en cualquier parte de la aplicación.
+- Cuando una API exponga eventos, usa `Signal.FromEvent` o sus variantes para
+  convertirlos en señales y gestionarlos mediante suscripciones reactivas.
+- Usa `ReactiveCommand` para las acciones y asígnalo o enlázalo al control
+  desde C#.
 - **No añadir** el paquete `System.Reactive` a ningún proyecto.
 
 ## Controles

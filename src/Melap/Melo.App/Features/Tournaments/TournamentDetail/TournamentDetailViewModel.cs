@@ -2,9 +2,12 @@ namespace Melo.App.Features.Tournaments.TournamentDetail;
 
 using Melo.App.Bases;
 
-public sealed class TournamentDetailViewModel : BaseViewModel
+public class TournamentDetailViewModel : BasePrototypeViewModel
 {
 	public TournamentDetailViewModel(IServiceProvider services) : base(services)
 	{
 	}
+
+	public Task OpenPlayerAsync() => Navigation.GoToPlayerTournamentDetailAsync();
+	public Task AssociateAsync() => Navigation.GoToSelectProfileForPlayerAsync();
 }

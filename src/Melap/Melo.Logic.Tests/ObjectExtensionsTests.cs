@@ -3,7 +3,7 @@ namespace Melo.Logic.Tests;
 using Melo.Logic.Extensions;
 using Xunit;
 
-public sealed class ObjectExtensionsTests
+public class ObjectExtensionsTests
 {
 	[Fact]
 	public void EnsureNotNullAcceptsNonNullValues()

@@ -1,10 +1,23 @@
 namespace Melo.App.Features.Dashboard;
 
-using Bases;
+using Melo.App.Bases;
+using Melo.Logic.Services.Profiles;
 
-public sealed class DashboardViewModel : BaseViewModel
+public class DashboardViewModel : BasePrototypeViewModel
 {
+	private readonly IProfileService profileService;
+
 	public DashboardViewModel(IServiceProvider services) : base(services)
 	{
+		profileService = services.GetRequiredService<IProfileService>();
 	}
+
+	public async Task<string> GetActiveNameAsync()
+	{
+		return (await profileService.GetActiveAsync())?.Name ?? string.Empty;
+	}
+
+	public Task OpenProfilesAsync() => Navigation.GoToProfilesAsync();
+	public Task OpenSettingsAsync() => Navigation.GoToSettingsAsync();
+	public Task OpenSearchAsync() => Navigation.GoToTournamentSearchAsync();
 }

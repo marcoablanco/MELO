@@ -5,5 +5,12 @@
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Profile</value></data>
-	<data name="Placeholder" xml:space="preserve"><value>Profiles are not available yet.</value></data>
+	<data name="Placeholder" xml:space="preserve"><value>Create a profile or select an active profile.</value></data>
+	<data name="Create" xml:space="preserve"><value>Create profile</value></data>
+	<data name="Select" xml:space="preserve"><value>Select active profile</value></data>
+	<data name="Edit" xml:space="preserve"><value>Edit active profile</value></data>
+	<data name="NoProfiles" xml:space="preserve"><value>Create a profile first.</value></data>
+	<data name="NoActiveProfile" xml:space="preserve"><value>Select an active profile first.</value></data>
+	<data name="Error" xml:space="preserve"><value>Profiles could not be managed.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
 </root>

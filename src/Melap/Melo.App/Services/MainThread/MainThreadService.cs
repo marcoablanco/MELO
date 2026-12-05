@@ -1,6 +1,6 @@
 namespace Melo.App.Services.MainThread;
 
-public sealed class MainThreadService : IMainThreadService
+public class MainThreadService : IMainThreadService
 {
 	public Task InvokeAsync(Func<Task> action)
 	{

@@ -1,6 +1,6 @@
 ﻿namespace Melo.App;
 
-using AppConfiguration;
+using Melo.App.AppConfiguration;
 using CommunityToolkit.Maui;
 
 public static class MauiProgram

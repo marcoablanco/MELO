@@ -1,8 +1,6 @@
 namespace Melo.App.Features.Profiles.SelectActiveProfile;
 
 using Melo.Logic.Models;
-using ReactiveUI;
-using ReactiveUI.Primitives;
 
 public class ProfileToSelectModel
 {

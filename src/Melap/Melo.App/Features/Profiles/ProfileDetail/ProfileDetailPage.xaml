@@ -5,7 +5,14 @@
 				 x:Class="Melo.App.Features.Profiles.ProfileDetail.ProfileDetailPage"
 				 x:TypeArguments="feature:ProfileDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
-	<LabelControl Text="{Static strings:Text.Placeholder}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Padding="24" Spacing="12">
+
+		<LabelControl Text="{Static strings:Text.Name}" />
+
+		<EntryControl x:Name="TxtName" />
+
+		<ButtonControl x:Name="BtnSave"
+					   Text="{Static strings:Text.Save}" />
+
+	</VerticalStackLayout>
 </BaseContentPage>

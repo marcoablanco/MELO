@@ -2,9 +2,9 @@ namespace Melo.Logic.AppConfiguration;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Services.Database;
-using Services.Database.Repositories;
-using Services.Profiles;
+using Melo.Logic.Services.Database;
+using Melo.Logic.Services.Database.Repositories;
+using Melo.Logic.Services.Profiles;
 using System.Diagnostics.CodeAnalysis;
 
 [ExcludeFromCodeCoverage]

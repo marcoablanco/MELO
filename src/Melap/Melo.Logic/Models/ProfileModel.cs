@@ -1,6 +1,6 @@
 namespace Melo.Logic.Models;
 
-public sealed class ProfileModel
+public class ProfileModel
 {
 	public ProfileModel(uint id, string name, bool isActive, DateTimeOffset createdAt)
 	{

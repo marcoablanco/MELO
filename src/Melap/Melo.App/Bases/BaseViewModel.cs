@@ -1,26 +1,36 @@
 namespace Melo.App.Bases;
 
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 
-public abstract class BaseViewModel : ReactiveObject
+public abstract partial class BaseViewModel : ReactiveObject
 {
 	private readonly ILogger<BaseViewModel> logger;
 
 	protected BaseViewModel(IServiceProvider services)
 	{
 		logger = services.GetRequiredService<ILogger<BaseViewModel>>();
+		IsAppearing = false;
 	}
+
+	[Reactive]
+	protected partial bool IsAppearing { get; private set; }
 
 	public virtual Task OnAppearingAsync()
 	{
-		logger.LogInformation("OnAppearingAsync called.");
+		logger.LogDebug("Appearing.");
+		IsAppearing = true;
 		return Task.CompletedTask;
 	}
 
 	public virtual Task OnDisappearingAsync()
 	{
-		logger.LogInformation("OnDisappearingAsync called.");
+		logger.LogDebug("Disappearing.");
+		IsAppearing = false;
 		return Task.CompletedTask;
+	}
+
+	public virtual void OnActivated(MultipleDisposable disposables)
+	{
 	}
 }

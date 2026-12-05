@@ -1,9 +1,5 @@
 namespace Melo.App.Features.Profiles.SelectActiveProfile;
 
-using ReactiveUI;
-using ReactiveUI.Primitives;
-using ReactiveUI.Primitives.Disposables;
-
 public partial class SelectActiveProfilePage
 {
 	public SelectActiveProfilePage(IServiceProvider services) : base(services)

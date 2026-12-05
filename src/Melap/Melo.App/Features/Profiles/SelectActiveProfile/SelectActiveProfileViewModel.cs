@@ -5,12 +5,10 @@ using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
 using Melo.Logic.Services.Profiles;
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
-using ReactiveUI.Primitives;
 using ReactiveUI.SourceGenerators;
-using Strings;
+using Melo.App.Features.Profiles.SelectActiveProfile.Strings;
 
-public sealed partial class SelectActiveProfileViewModel : BaseViewModel
+public partial class SelectActiveProfileViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
 	private readonly ILogger<SelectActiveProfileViewModel> logger;
@@ -37,10 +35,14 @@ public sealed partial class SelectActiveProfileViewModel : BaseViewModel
 	public override async Task OnAppearingAsync()
 	{
 		await base.OnAppearingAsync();
+
 		try
 		{
 			var result = await profileService.GetAllAsync();
-			Profiles = result.Select(profile => ProfileToSelectModel.From(profile, SelectCommand)).ToList();
+
+			Profiles = result
+							 .Select(profile => ProfileToSelectModel.From(profile, SelectCommand))
+							 .ToList();
 		}
 		catch (Exception exception)
 		{

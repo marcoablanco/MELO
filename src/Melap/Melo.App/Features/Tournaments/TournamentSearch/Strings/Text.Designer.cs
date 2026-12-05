@@ -61,6 +61,33 @@ namespace Melo.App.Features.Tournaments.TournamentSearch.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Player name or identifier.
+        /// </summary>
+        internal static string Criteria {
+            get {
+                return ResourceManager.GetString("Criteria", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Demonstration: no web requests are made..
+        /// </summary>
+        internal static string Demo {
+            get {
+                return ResourceManager.GetString("Demo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Example result (not real data).
+        /// </summary>
+        internal static string Example {
+            get {
+                return ResourceManager.GetString("Example", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Tournament search is not available yet..
         /// </summary>
         internal static string Placeholder {
@@ -70,11 +97,38 @@ namespace Melo.App.Features.Tournaments.TournamentSearch.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Example player participation.
+        /// </summary>
+        internal static string Player {
+            get {
+                return ResourceManager.GetString("Player", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Search.
+        /// </summary>
+        internal static string Search {
+            get {
+                return ResourceManager.GetString("Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Search tournaments.
         /// </summary>
         internal static string Title {
             get {
                 return ResourceManager.GetString("Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Example tournament.
+        /// </summary>
+        internal static string Tournament {
+            get {
+                return ResourceManager.GetString("Tournament", resourceCulture);
             }
         }
     }

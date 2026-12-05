@@ -1,31 +1,96 @@
 namespace Melo.App.Services.Navigation;
 
-using Features.Main;
-using Features.Profiles;
-using Features.Dashboard;
-using Features.Profiles.SelectActiveProfile;
+using Melo.App.Features.Main;
+using Melo.App.Features.Profiles;
+using Melo.App.Features.Dashboard;
+using Melo.App.Features.Profiles.SelectActiveProfile;
+using Melo.App.Features.Profiles.ProfileDetail;
+using Melo.App.Features.Profiles.SelectProfileForPlayer;
+using Melo.App.Features.Settings;
+using Melo.App.Features.Tournaments.PlayerTournamentDetail;
+using Melo.App.Features.Tournaments.TournamentDetail;
+using Melo.App.Features.Tournaments.TournamentSearch;
 
-public sealed class NavigationService : INavigationService
+public class NavigationService : INavigationService
 {
-	private readonly AppShell shell;
+	private readonly IServiceProvider serviceProvider;
 
-	public NavigationService(IServiceProvider services)
+	public NavigationService(IServiceProvider serviceProvider)
 	{
-		shell = services.GetRequiredService<AppShell>();
+		this.serviceProvider = serviceProvider;
+		RegisterRoutes(serviceProvider);
 	}
 
 	public Task GoToCreateProfileAsync()
 	{
-		return shell.GoToAsync($"//{nameof(ProfilePage)}");
+		return Shell.Current.GoToAsync(Routes.Profile);
 	}
 
 	public Task GoToDashboardAsync()
 	{
-		return shell.GoToAsync($"//{nameof(DashboardPage)}");
+		return Shell.Current.GoToAsync(Routes.Dashboard);
 	}
 
 	public Task GoToSelectActiveProfileAsync()
 	{
-		return shell.GoToAsync($"//{nameof(SelectActiveProfilePage)}");
+		return Shell.Current.GoToAsync(Routes.SelectActiveProfile);
+	}
+
+	public Task GoToProfilesAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.ManageProfiles);
+	}
+
+	public async Task GoToProfileDetailAsync(uint? profileId = null)
+	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<ProfileDetailPage, ProfileDetailViewModel>>();
+		var page = route.GetPage();
+		var viewModel = page.ViewModel;
+		viewModel.SetData(profileId);
+
+		await Shell.Current.GoToAsync(Routes.ProfileDetail);
+	}
+
+	public Task GoToSettingsAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.Settings);
+	}
+
+	public Task GoToTournamentSearchAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.TournamentSearch);
+	}
+
+	public Task GoToTournamentDetailAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.TournamentDetail);
+	}
+
+	public Task GoToPlayerTournamentDetailAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
+	}
+
+	public Task GoToSelectProfileForPlayerAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.SelectProfileForPlayer);
+	}
+
+	public Task GoBackAsync()
+	{
+		return Shell.Current.GoToAsync("..");
+	}
+
+
+	private void RegisterRoutes(IServiceProvider serviceProvider)
+	{
+		Routing.RegisterRoute(Routes.ManageProfiles, serviceProvider.GetRequiredService<RouteBuilder<ProfilePage, ProfileViewModel>>());
+		Routing.RegisterRoute(Routes.ProfileDetail, serviceProvider.GetRequiredService<RouteBuilder<ProfileDetailPage, ProfileDetailViewModel>>());
+		Routing.RegisterRoute(Routes.SelectActiveProfile, serviceProvider.GetRequiredService<RouteBuilder<SelectActiveProfilePage, SelectActiveProfileViewModel>>());
+		Routing.RegisterRoute(Routes.SelectProfileForPlayer, serviceProvider.GetRequiredService<RouteBuilder<SelectProfileForPlayerPage, SelectProfileForPlayerViewModel>>());
+		Routing.RegisterRoute(Routes.Settings, serviceProvider.GetRequiredService<RouteBuilder<SettingsPage, SettingsViewModel>>());
+		Routing.RegisterRoute(Routes.TournamentSearch, serviceProvider.GetRequiredService<RouteBuilder<TournamentSearchPage, TournamentSearchViewModel>>());
+		Routing.RegisterRoute(Routes.TournamentDetail, serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>());
+		Routing.RegisterRoute(Routes.PlayerTournamentDetail, serviceProvider.GetRequiredService<RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>>());
 	}
 }

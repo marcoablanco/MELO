@@ -1,7 +1,6 @@
 namespace Melo.App.AppConfiguration;
 
 using Microsoft.Extensions.Logging;
-using ReactiveUI;
 using ReactiveUI.Builder;
 using ReactiveUI.Maui;
 using System.Diagnostics.CodeAnalysis;
