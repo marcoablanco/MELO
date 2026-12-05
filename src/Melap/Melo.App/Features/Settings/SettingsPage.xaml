@@ -1,13 +1,19 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:feature="clr-namespace:Melo.App.Features.Settings"
+				 xmlns:settings="clr-namespace:Melo.App.Features.Settings"
 				 xmlns:strings="clr-namespace:Melo.App.Features.Settings.Strings"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Settings.SettingsPage"
-				 x:TypeArguments="feature:SettingsViewModel"
+				 x:TypeArguments="settings:SettingsViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
-	<LabelControl Text="{Static strings:Text.Placeholder}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<VerticalStackLayout Margin="24" Spacing="12">
+		<LabelControl Text="{Static strings:Text.AnalyticsTitle}" />
+
+		<LabelControl x:Name="LblConsentStatus" />
+
+		<ButtonControl x:Name="BtnAllow" Text="{Static strings:Text.AnalyticsAccept}" />
+
+		<ButtonControl x:Name="BtnDecline" Text="{Static strings:Text.AnalyticsDecline}" />
+	</VerticalStackLayout>
 
 </BaseContentPage>

@@ -70,11 +70,38 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a No cached tournaments..
+        ///   Busca una cadena traducida similar a OK.
         /// </summary>
-        internal static string NoTournaments {
+        internal static string Dismiss {
             get {
-                return ResourceManager.GetString("NoTournaments", resourceCulture);
+                return ResourceManager.GetString("Dismiss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The action could not be completed..
+        /// </summary>
+        internal static string Error {
+            get {
+                return ResourceManager.GetString("Error", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Dashboard error.
+        /// </summary>
+        internal static string ErrorTitle {
+            get {
+                return ResourceManager.GetString("ErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No tournaments saved for this profile..
+        /// </summary>
+        internal static string NoPlayerTournaments {
+            get {
+                return ResourceManager.GetString("NoPlayerTournaments", resourceCulture);
             }
         }
         
@@ -84,6 +111,15 @@ namespace Melo.App.Features.Dashboard.Strings {
         internal static string Placeholder {
             get {
                 return ResourceManager.GetString("Placeholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Recently updated tournaments.
+        /// </summary>
+        internal static string PlayerTournaments {
+            get {
+                return ResourceManager.GetString("PlayerTournaments", resourceCulture);
             }
         }
         
@@ -120,6 +156,15 @@ namespace Melo.App.Features.Dashboard.Strings {
         internal static string Title {
             get {
                 return ResourceManager.GetString("Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Tournament data is not available yet..
+        /// </summary>
+        internal static string TournamentsUnavailable {
+            get {
+                return ResourceManager.GetString("TournamentsUnavailable", resourceCulture);
             }
         }
     }

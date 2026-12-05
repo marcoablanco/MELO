@@ -26,4 +26,8 @@
     <data name="Dismiss" xml:space="preserve">
         <value>Aceptar</value>
     </data>
+    <data name="AnalyticsTitle" xml:space="preserve"><value>Analíticas de uso</value></data>
+    <data name="AnalyticsConsent" xml:space="preserve"><value>¿Permites recopilar información sobre cómo usas la aplicación? Los errores técnicos se registran siempre. Puedes cambiar esta decisión en Ajustes.</value></data>
+    <data name="AnalyticsAccept" xml:space="preserve"><value>Permitir</value></data>
+    <data name="AnalyticsDecline" xml:space="preserve"><value>Rechazar</value></data>
 </root>

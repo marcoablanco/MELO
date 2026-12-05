@@ -1,16 +1,16 @@
 namespace Melo.App.Bases;
 
-using Microsoft.Extensions.Logging;
+using Melo.Logic.Services.Analytics;
 using ReactiveUI.Maui;
 
 public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 	where TViewModel : BaseViewModel
 {
-	private readonly ILogger<BaseContentPage<TViewModel>> logger;
+	private readonly IAnalyticsService analyticsService;
 
 	protected BaseContentPage(IServiceProvider serviceProvider)
 	{
-		logger = serviceProvider.GetRequiredService<ILogger<BaseContentPage<TViewModel>>>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		ViewModel = serviceProvider.GetRequiredService<TViewModel>();
 
 		this.WhenActivated(OnActivated);
@@ -36,7 +36,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		}
 		catch (Exception e)
 		{
-			logger.LogError(e, "Error in OnAppearing.");
+			analyticsService.TrackError(e);
 		}
 	}
 
@@ -49,7 +49,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		}
 		catch (Exception e)
 		{
-			logger.LogError(e, "Error in OnDisappearing.");
+			analyticsService.TrackError(e);
 		}
 	}
 }

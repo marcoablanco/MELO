@@ -5,5 +5,12 @@
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Settings</value></data>
-	<data name="Placeholder" xml:space="preserve"><value>Settings are not available yet.</value></data>
+	<data name="AnalyticsTitle" xml:space="preserve"><value>Usage analytics</value></data>
+	<data name="AnalyticsAllowed" xml:space="preserve"><value>Usage analytics are allowed.</value></data>
+	<data name="AnalyticsDeclined" xml:space="preserve"><value>Usage analytics are declined.</value></data>
+	<data name="AnalyticsAccept" xml:space="preserve"><value>Allow</value></data>
+	<data name="AnalyticsDecline" xml:space="preserve"><value>Decline</value></data>
+	<data name="ErrorTitle" xml:space="preserve"><value>Settings error</value></data>
+	<data name="SaveError" xml:space="preserve"><value>Could not save your choice. Please try again.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
 </root>

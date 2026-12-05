@@ -8,7 +8,7 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 
-namespace Melo.App.Features.Tournaments.TournamentSearch.Strings {
+namespace Melo.App.Features.Tournaments.Strings {
     using System;
     
     
@@ -39,7 +39,7 @@ namespace Melo.App.Features.Tournaments.TournamentSearch.Strings {
         internal static global::System.Resources.ResourceManager ResourceManager {
             get {
                 if (object.ReferenceEquals(resourceMan, null)) {
-                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Melo.App.Features.Tournaments.TournamentSearch.Strings.Text", typeof(Text).Assembly);
+                    global::System.Resources.ResourceManager temp = new global::System.Resources.ResourceManager("Melo.App.Features.Tournaments.Strings.Text", typeof(Text).Assembly);
                     resourceMan = temp;
                 }
                 return resourceMan;

@@ -1,9 +1,9 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:feature="clr-namespace:Melo.App.Features.Profiles.SelectProfileForPlayer"
+				 xmlns:spfp="clr-namespace:Melo.App.Features.Profiles.SelectProfileForPlayer"
 				 xmlns:strings="clr-namespace:Melo.App.Features.Profiles.SelectProfileForPlayer.Strings"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Profiles.SelectProfileForPlayer.SelectProfileForPlayerPage"
-				 x:TypeArguments="feature:SelectProfileForPlayerViewModel"
+				 x:TypeArguments="spfp:SelectProfileForPlayerViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
 	<LabelControl Text="{Static strings:Text.Placeholder}"

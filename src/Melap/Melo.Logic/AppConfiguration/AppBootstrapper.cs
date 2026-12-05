@@ -2,9 +2,12 @@ namespace Melo.Logic.AppConfiguration;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Melo.Logic.Services.Analytics;
 using Melo.Logic.Services.Database;
 using Melo.Logic.Services.Database.Repositories;
 using Melo.Logic.Services.Profiles;
+using Melo.Logic.Services.Settings;
+using Melo.Logic.Services.Tournaments;
 using System.Diagnostics.CodeAnalysis;
 
 [ExcludeFromCodeCoverage]
@@ -26,8 +29,13 @@ public static class AppBootstrapper
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
 	{
 		return services
+			.AddSingleton<IAnalyticsService>(s => new AnalyticsService(s))
 			.AddSingleton<IDatabaseService>(s => new DatabaseService(s))
 			.AddSingleton<IProfileRepository>(s => new ProfileRepository(s))
-			.AddSingleton<IProfileService>(s => new ProfileService(s));
+			.AddSingleton<IProfileService>(s => new ProfileService(s))
+			.AddSingleton<ISettingsRepository>(s => new SettingsRepository(s))
+			.AddSingleton<ISettingsService>(s => new SettingsService(s))
+			.AddSingleton<IPlayerTournamentRepository>(s => new PlayerTournamentRepository(s))
+			.AddSingleton<IPlayerTournamentService>(s => new PlayerTournamentService(s));
 	}
 }

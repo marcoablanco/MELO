@@ -1,9 +1,9 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:feature="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail"
 				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail.Strings"
+				 xmlns:td="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Tournaments.TournamentDetail.TournamentDetailPage"
-				 x:TypeArguments="feature:TournamentDetailViewModel"
+				 x:TypeArguments="td:TournamentDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
 	<VerticalStackLayout Padding="24" Spacing="12">
@@ -12,9 +12,11 @@
 
 		<LabelControl Text="{Static strings:Text.Player}" />
 
-		<ButtonControl Text="{Static strings:Text.Detail}" Clicked="OnPlayerClicked" />
+		<ButtonControl x:Name="BtnPlayer"
+					   Text="{Static strings:Text.Detail}" />
 
-		<ButtonControl Text="{Static strings:Text.Associate}" Clicked="OnAssociateClicked" />
+		<ButtonControl x:Name="BtnAssociate"
+					   Text="{Static strings:Text.Associate}" />
 
 		<LabelControl Text="{Static strings:Text.Refresh}" />
 

@@ -4,16 +4,16 @@ using Melo.App.Features.Main;
 
 public partial class App : Application
 {
-	private readonly AppShell shell;
+	private readonly IServiceProvider serviceProvider;
 
 	public App(IServiceProvider serviceProvider)
 	{
-		shell = serviceProvider.GetRequiredService<AppShell>();
+		this.serviceProvider = serviceProvider;
 		InitializeComponent();
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(shell);
+		return new Window(serviceProvider.GetRequiredService<AppShell>());
 	}
 }

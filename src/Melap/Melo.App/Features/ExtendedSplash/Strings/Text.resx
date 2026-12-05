@@ -33,4 +33,8 @@
     <data name="Dismiss" xml:space="preserve">
         <value>OK</value>
     </data>
+    <data name="AnalyticsTitle" xml:space="preserve"><value>Usage analytics</value></data>
+    <data name="AnalyticsConsent" xml:space="preserve"><value>May we collect information about how you use the app? Technical errors are always recorded. You can change this choice in Settings.</value></data>
+    <data name="AnalyticsAccept" xml:space="preserve"><value>Allow</value></data>
+    <data name="AnalyticsDecline" xml:space="preserve"><value>Decline</value></data>
 </root>

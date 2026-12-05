@@ -10,14 +10,9 @@ public static class MauiConfig
 {
 	public static MauiAppBuilder Configure(this MauiAppBuilder builder)
 	{
-		builder
-			.SetFonts()
-			.SetRxUI()
-			.RegisterDependencies();
-
-#if DEBUG
-		builder.Logging.AddDebug();
-#endif
+		builder.SetFonts()
+			   .SetRxUI()
+			   .RegisterDependencies();
 
 		return builder;
 	}

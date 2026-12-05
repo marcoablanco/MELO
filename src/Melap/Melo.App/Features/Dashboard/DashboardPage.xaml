@@ -1,22 +1,38 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-                 xmlns:feature="clr-namespace:Melo.App.Features.Dashboard"
-                 xmlns:strings="clr-namespace:Melo.App.Features.Dashboard.Strings"
-                 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-                 x:Class="Melo.App.Features.Dashboard.DashboardPage"
-                 x:TypeArguments="feature:DashboardViewModel"
-                 Title="{x:Static strings:Text.Title}">
+				 xmlns:dashboard="clr-namespace:Melo.App.Features.Dashboard"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Dashboard.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Melo.App.Features.Dashboard.DashboardPage"
+				 x:TypeArguments="dashboard:DashboardViewModel"
+				 Title="{x:Static strings:Text.Title}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
+	<ScrollView>
 
-		<LabelControl Text="{Static strings:Text.ActiveProfile}" />
-		<LabelControl x:Name="LblProfile" />
+		<VerticalStackLayout Padding="24" Spacing="12">
 
-		<LabelControl Text="{Static strings:Text.NoTournaments}" />
+			<LabelControl Text="{Static strings:Text.ActiveProfile}" />
 
-		<ButtonControl Text="{Static strings:Text.Search}" Clicked="OnSearchClicked" />
-		<ButtonControl Text="{Static strings:Text.Profiles}" Clicked="OnProfilesClicked" />
-		<ButtonControl Text="{Static strings:Text.Settings}" Clicked="OnSettingsClicked" />
+			<LabelControl x:Name="LblProfile" />
 
-	</VerticalStackLayout>
+			<ButtonControl x:Name="BtnSearch"
+						   Text="{Static strings:Text.Search}" />
+
+			<ButtonControl x:Name="BtnProfiles"
+						   Text="{Static strings:Text.Profiles}" />
+
+			<ButtonControl x:Name="BtnSettings"
+						   Text="{Static strings:Text.Settings}" />
+
+			<LabelControl Text="{Static strings:Text.PlayerTournaments}" />
+
+			<LabelControl x:Name="LblNoPlayerTournaments"
+						  Text="{Static strings:Text.NoPlayerTournaments}" />
+
+			<VerticalStackLayout x:Name="StackPlayerTournaments"
+								 Spacing="8" />
+
+		</VerticalStackLayout>
+
+	</ScrollView>
 
 </BaseContentPage>

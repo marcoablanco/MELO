@@ -1,5 +1,8 @@
 namespace Melo.App.Features.Dashboard;
 
+using Melo.App.Controls;
+using Melo.Logic.Models;
+
 public partial class DashboardPage
 {
 	public DashboardPage(IServiceProvider serviceProvider) : base(serviceProvider)
@@ -7,24 +10,32 @@ public partial class DashboardPage
 		InitializeComponent();
 	}
 
-	protected override async void OnAppearing()
+	protected override void OnActivated(MultipleDisposable disposables)
 	{
-		base.OnAppearing();
-		await ViewModel.RunAsync(async () => LblProfile.Text = await ViewModel.GetActiveNameAsync());
+		base.OnActivated(disposables);
+
+		BtnSearch.Command = ViewModel.SearchCommand;
+		BtnProfiles.Command = ViewModel.ProfilesCommand;
+		BtnSettings.Command = ViewModel.SettingsCommand;
+
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ActiveProfileName, v => v.LblProfile.Text));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournaments)
+								 .Subscribe(ShowPlayerTournaments));
 	}
 
-	private async void OnSearchClicked(object? sender, EventArgs e)
+	private void ShowPlayerTournaments(List<PlayerTournamentModel> playerTournaments)
 	{
-		await ViewModel.RunAsync(ViewModel.OpenSearchAsync);
-	}
+		StackPlayerTournaments.Children.Clear();
+		LblNoPlayerTournaments.IsVisible = playerTournaments.Count == 0;
 
-	private async void OnProfilesClicked(object? sender, EventArgs e)
-	{
-		await ViewModel.RunAsync(ViewModel.OpenProfilesAsync);
-	}
-
-	private async void OnSettingsClicked(object? sender, EventArgs e)
-	{
-		await ViewModel.RunAsync(ViewModel.OpenSettingsAsync);
+		foreach (var playerTournament in playerTournaments)
+		{
+			StackPlayerTournaments.Children.Add(new ButtonControl
+			{
+				Text = playerTournament.TournamentName,
+				Command = ViewModel.OpenPlayerTournamentCommand,
+				CommandParameter = playerTournament
+			});
+		}
 	}
 }

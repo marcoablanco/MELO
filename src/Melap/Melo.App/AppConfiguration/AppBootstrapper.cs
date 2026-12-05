@@ -8,9 +8,9 @@ using Melo.App.Features.Profiles.SelectActiveProfile;
 using Melo.App.Features.Profiles.ProfileDetail;
 using Melo.App.Features.Profiles.SelectProfileForPlayer;
 using Melo.App.Features.Settings;
+using Melo.App.Features.Tournaments;
 using Melo.App.Features.Tournaments.PlayerTournamentDetail;
 using Melo.App.Features.Tournaments.TournamentDetail;
-using Melo.App.Features.Tournaments.TournamentSearch;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
 using Melo.App.Services.MainThread;
@@ -35,7 +35,7 @@ public static class AppBootstrapper
 	private static IServiceCollection RegisterFeatures(this IServiceCollection services)
 	{
 		return services
-			   .AddSingleton(s => new AppShell())
+			   .AddTransient(s => new AppShell())
 			   // Extended Splash
 			   .AddTransient(s => new ExtendedSplashPage(s))
 			   .AddTransient(s => new ExtendedSplashViewModel(s))

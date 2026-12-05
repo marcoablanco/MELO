@@ -61,11 +61,74 @@ namespace Melo.App.Features.Settings.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Settings are not available yet..
+        ///   Busca una cadena traducida similar a Allow.
         /// </summary>
-        internal static string Placeholder {
+        internal static string AnalyticsAccept {
             get {
-                return ResourceManager.GetString("Placeholder", resourceCulture);
+                return ResourceManager.GetString("AnalyticsAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Usage analytics are allowed..
+        /// </summary>
+        internal static string AnalyticsAllowed {
+            get {
+                return ResourceManager.GetString("AnalyticsAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Decline.
+        /// </summary>
+        internal static string AnalyticsDecline {
+            get {
+                return ResourceManager.GetString("AnalyticsDecline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Usage analytics are declined..
+        /// </summary>
+        internal static string AnalyticsDeclined {
+            get {
+                return ResourceManager.GetString("AnalyticsDeclined", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Usage analytics.
+        /// </summary>
+        internal static string AnalyticsTitle {
+            get {
+                return ResourceManager.GetString("AnalyticsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a OK.
+        /// </summary>
+        internal static string Dismiss {
+            get {
+                return ResourceManager.GetString("Dismiss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Settings error.
+        /// </summary>
+        internal static string ErrorTitle {
+            get {
+                return ResourceManager.GetString("ErrorTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Could not save your choice. Please try again..
+        /// </summary>
+        internal static string SaveError {
+            get {
+                return ResourceManager.GetString("SaveError", resourceCulture);
             }
         }
         

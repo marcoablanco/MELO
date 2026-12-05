@@ -7,8 +7,13 @@
 	<data name="Title" xml:space="preserve"><value>Dashboard</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>Dashboard is not available yet.</value></data>
 	<data name="ActiveProfile" xml:space="preserve"><value>Active profile</value></data>
-	<data name="NoTournaments" xml:space="preserve"><value>No cached tournaments.</value></data>
+	<data name="TournamentsUnavailable" xml:space="preserve"><value>Tournament data is not available yet.</value></data>
 	<data name="Search" xml:space="preserve"><value>Search tournaments</value></data>
 	<data name="Profiles" xml:space="preserve"><value>Manage profiles</value></data>
 	<data name="Settings" xml:space="preserve"><value>Settings</value></data>
+	<data name="ErrorTitle" xml:space="preserve"><value>Dashboard error</value></data>
+	<data name="Error" xml:space="preserve"><value>The action could not be completed.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
+	<data name="PlayerTournaments" xml:space="preserve"><value>Recently updated tournaments</value></data>
+	<data name="NoPlayerTournaments" xml:space="preserve"><value>No tournaments saved for this profile.</value></data>
 </root>

@@ -1,9 +1,9 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:feature="clr-namespace:Melo.App.Features.Tournaments.TournamentSearch"
-				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.TournamentSearch.Strings"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.Strings"
+				 xmlns:tournaments="clr-namespace:Melo.App.Features.Tournaments"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-				 x:Class="Melo.App.Features.Tournaments.TournamentSearch.TournamentSearchPage"
-				 x:TypeArguments="feature:TournamentSearchViewModel"
+				 x:Class="Melo.App.Features.Tournaments.TournamentSearchPage"
+				 x:TypeArguments="tournaments:TournamentSearchViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
 	<VerticalStackLayout Padding="24" Spacing="12">
@@ -12,15 +12,18 @@
 
 		<EntryControl x:Name="EntrySearch" Placeholder="{Static strings:Text.Criteria}" />
 
-		<ButtonControl Text="{Static strings:Text.Search}" Clicked="OnSearchClicked" />
+		<ButtonControl x:Name="BtnSearch"
+					   Text="{Static strings:Text.Search}" />
 
 		<VerticalStackLayout x:Name="Results" IsVisible="False" Spacing="8">
 
 			<LabelControl Text="{Static strings:Text.Example}" />
 
-			<ButtonControl Text="{Static strings:Text.Tournament}" Clicked="OnTournamentClicked" />
+			<ButtonControl x:Name="BtnTournament"
+						   Text="{Static strings:Text.Tournament}" />
 
-			<ButtonControl Text="{Static strings:Text.Player}" Clicked="OnPlayerClicked" />
+			<ButtonControl x:Name="BtnPlayer"
+						   Text="{Static strings:Text.Player}" />
 
 		</VerticalStackLayout>
 

@@ -3,26 +3,26 @@ namespace Melo.App.Features.Profiles.SelectActiveProfile;
 using Melo.App.Bases;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
+using Melo.Logic.Services.Analytics;
 using Melo.Logic.Services.Profiles;
-using Microsoft.Extensions.Logging;
 using ReactiveUI.SourceGenerators;
 using Melo.App.Features.Profiles.SelectActiveProfile.Strings;
 
 public partial class SelectActiveProfileViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
-	private readonly ILogger<SelectActiveProfileViewModel> logger;
+	private readonly IAnalyticsService analyticsService;
 	private readonly INavigationService navigationService;
 	private readonly IProfileService profileService;
 
 	public SelectActiveProfileViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
-		logger = serviceProvider.GetRequiredService<ILogger<SelectActiveProfileViewModel>>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
-		SelectCommand = ReactiveCommand.CreateFromTask<ProfileToSelectModel>(SelectCommandExecuteAsync);
+		SelectCommand = CreateCommand<ProfileToSelectModel>(SelectCommandExecuteAsync);
 		Profiles = new List<ProfileToSelectModel>();
 	}
 
@@ -44,7 +44,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			logger.LogError(exception, "Could not load profiles.");
+			analyticsService.TrackError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.LoadFailed, Text.Dismiss);
 		}
 	}
@@ -60,7 +60,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			logger.LogError(exception, "Could not select the active profile.");
+			analyticsService.TrackError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.SelectFailed, Text.Dismiss);
 		}
 	}

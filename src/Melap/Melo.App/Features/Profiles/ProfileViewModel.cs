@@ -3,14 +3,14 @@ namespace Melo.App.Features.Profiles;
 using Melo.App.Bases;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
+using Melo.Logic.Services.Analytics;
 using Melo.Logic.Services.Profiles;
-using Microsoft.Extensions.Logging;
 using Melo.App.Features.Profiles.Strings;
 
 public class ProfileViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
-	private readonly ILogger<ProfileViewModel> logger;
+	private readonly IAnalyticsService analyticsService;
 	private readonly INavigationService navigationService;
 	private readonly IProfileService profileService;
 	private bool awaitingFirstProfile;
@@ -18,16 +18,16 @@ public class ProfileViewModel : BaseViewModel
 	public ProfileViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
-		logger = serviceProvider.GetRequiredService<ILogger<ProfileViewModel>>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
-		CreateCommand = ReactiveCommand.CreateFromTask(CreateAsync);
-		SelectCommand = ReactiveCommand.CreateFromTask(SelectAsync);
-		EditCommand = ReactiveCommand.CreateFromTask(EditAsync);
+		CreateCommand = base.CreateCommand(CreateAsync);
+		SelectCommand = base.CreateCommand(SelectAsync);
+		EditCommand = base.CreateCommand(EditAsync);
 	}
 
-	public ReactiveCommand<RxVoid, RxVoid> CreateCommand { get; }
+	public new ReactiveCommand<RxVoid, RxVoid> CreateCommand { get; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SelectCommand { get; }
 
@@ -103,7 +103,7 @@ public class ProfileViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			logger.LogError(exception, "Could not manage profiles.");
+			analyticsService.TrackError(exception);
 			await alertService.ShowAlertAsync(Text.Title, Text.Error, Text.Dismiss);
 		}
 	}

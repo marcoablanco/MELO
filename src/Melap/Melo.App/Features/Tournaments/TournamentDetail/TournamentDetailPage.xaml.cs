@@ -7,13 +7,11 @@ public partial class TournamentDetailPage
 		InitializeComponent();
 	}
 
-	private async void OnPlayerClicked(object? sender, EventArgs e)
+	protected override void OnActivated(MultipleDisposable disposables)
 	{
-		await ViewModel.RunAsync(ViewModel.OpenPlayerAsync);
-	}
+		base.OnActivated(disposables);
 
-	private async void OnAssociateClicked(object? sender, EventArgs e)
-	{
-		await ViewModel.RunAsync(ViewModel.AssociateAsync);
+		BtnPlayer.Command = ViewModel.OpenPlayerCommand;
+		BtnAssociate.Command = ViewModel.AssociateCommand;
 	}
 }

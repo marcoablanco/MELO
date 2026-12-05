@@ -5,21 +5,21 @@ using Melo.App.Features.Profiles.ProfileDetail.Strings;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
 using Melo.Logic.Models;
+using Melo.Logic.Services.Analytics;
 using Melo.Logic.Services.Profiles;
-using Microsoft.Extensions.Logging;
 using ReactiveUI.SourceGenerators;
 
 public partial class ProfileDetailViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
-	private readonly ILogger<ProfileDetailViewModel> logger;
+	private readonly IAnalyticsService analyticsService;
 	private readonly INavigationService navigationService;
 	private readonly IProfileService profileService;
 
 	public ProfileDetailViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
-		logger = serviceProvider.GetRequiredService<ILogger<ProfileDetailViewModel>>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
@@ -27,7 +27,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		ProfileId = null;
 		Profile = null;
 		CanExecuteSaveCommand = false;
-		SaveCommand = ReactiveCommand.CreateFromTask(SaveAsync, this.WhenAnyValue(vm => vm.CanExecuteSaveCommand));
+		SaveCommand = CreateCommand(SaveAsync, this.WhenAnyValue(vm => vm.CanExecuteSaveCommand));
 	}
 
 	[Reactive]
@@ -83,7 +83,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			logger.LogError(exception, "Could not load profile {ProfileId}.", profileId);
+			analyticsService.TrackError(exception);
 
 			if (!IsAppearing)
 				return;
@@ -121,7 +121,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			logger.LogError(exception, "Could not save profile.");
+			analyticsService.TrackError(exception);
 			await alertService.ShowAlertAsync(Text.Title, Text.Error, Text.Dismiss);
 		}
 	}

@@ -74,8 +74,9 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
 
 ## Dashboard
 
-- Muestra el perfil activo y sus torneos recientes o en curso con datos de
-  caché, sin realizar llamadas a la web al abrirse.
+- Muestra el perfil activo y hasta cinco de sus participaciones guardadas,
+  ordenadas por la fecha de actualización de los datos. Permite abrir cada
+  participación sin realizar llamadas a la web desde el Dashboard.
 - Ofrece accesos a la gestión de perfiles, los ajustes de la aplicación y la
   pantalla de búsqueda de torneos. El Dashboard no ejecuta la búsqueda.
 - La actualización manual se realiza desde el detalle de cada torneo, no

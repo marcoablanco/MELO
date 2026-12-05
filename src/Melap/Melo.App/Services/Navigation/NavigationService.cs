@@ -7,9 +7,9 @@ using Melo.App.Features.Profiles.SelectActiveProfile;
 using Melo.App.Features.Profiles.ProfileDetail;
 using Melo.App.Features.Profiles.SelectProfileForPlayer;
 using Melo.App.Features.Settings;
+using Melo.App.Features.Tournaments;
 using Melo.App.Features.Tournaments.PlayerTournamentDetail;
 using Melo.App.Features.Tournaments.TournamentDetail;
-using Melo.App.Features.Tournaments.TournamentSearch;
 
 public class NavigationService : INavigationService
 {
@@ -66,9 +66,14 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.TournamentDetail);
 	}
 
-	public Task GoToPlayerTournamentDetailAsync()
+	public async Task GoToPlayerTournamentDetailAsync(uint? playerTournamentId = null)
 	{
-		return Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
+		var route = serviceProvider.GetRequiredService<RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>>();
+		var page = route.GetPage();
+		var viewModel = page.ViewModel;
+		viewModel.SetData(playerTournamentId);
+
+		await Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
 	}
 
 	public Task GoToSelectProfileForPlayerAsync()

@@ -1,9 +1,9 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:feature="clr-namespace:Melo.App.Features.Profiles.ProfileDetail"
+				 xmlns:profileDetail="clr-namespace:Melo.App.Features.Profiles.ProfileDetail"
 				 xmlns:strings="clr-namespace:Melo.App.Features.Profiles.ProfileDetail.Strings"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Profiles.ProfileDetail.ProfileDetailPage"
-				 x:TypeArguments="feature:ProfileDetailViewModel"
+				 x:TypeArguments="profileDetail:ProfileDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
 	<VerticalStackLayout Padding="24" Spacing="12">
