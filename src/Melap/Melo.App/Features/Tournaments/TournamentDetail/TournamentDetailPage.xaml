@@ -6,20 +6,27 @@
 				 x:TypeArguments="td:TournamentDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
 
-		<LabelControl Text="{Static strings:Text.Demo}" />
+			<LabelControl x:Name="LblTournament" />
 
-		<LabelControl Text="{Static strings:Text.Player}" />
+			<VerticalStackLayout x:Name="StackDetails" Spacing="6" />
 
-		<ButtonControl x:Name="BtnPlayer"
-					   Text="{Static strings:Text.Detail}" />
+			<VerticalStackLayout x:Name="StackDemo" Spacing="12">
+				<LabelControl Text="{Static strings:Text.Demo}" />
 
-		<ButtonControl x:Name="BtnAssociate"
-					   Text="{Static strings:Text.Associate}" />
+				<LabelControl Text="{Static strings:Text.Player}" />
 
-		<LabelControl Text="{Static strings:Text.Refresh}" />
+				<ButtonControl x:Name="BtnPlayer"
+							   Text="{Static strings:Text.Detail}" />
 
-	</VerticalStackLayout>
+				<ButtonControl x:Name="BtnAssociate"
+							   Text="{Static strings:Text.Associate}" />
+
+				<LabelControl Text="{Static strings:Text.Refresh}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

@@ -34,7 +34,7 @@ internal class ProfileRepository : IProfileRepository
 							.FirstOrDefaultAsync(p => p.Id == profileId);
 	}
 
-	public async Task<IReadOnlyList<ProfileDb>> GetAllAsync()
+	public async Task<List<ProfileDb>> GetAllAsync()
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 

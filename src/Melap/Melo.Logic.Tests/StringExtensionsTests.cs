@@ -6,6 +6,21 @@ using Xunit;
 public class StringExtensionsTests
 {
 	[Theory]
+	[InlineData(null)]
+	[InlineData("")]
+	[InlineData("  ")]
+	public void EnsureNotNullOrEmptyRejectsMissingValues(string? value)
+	{
+		Assert.ThrowsAny<ArgumentException>(() => value.EnsureNotNullOrEmpty());
+	}
+
+	[Fact]
+	public void EnsureNotNullOrEmptyReturnsValue()
+	{
+		Assert.Equal("Profile", "Profile".EnsureNotNullOrEmpty());
+	}
+
+	[Theory]
 	[InlineData(null, "")]
 	[InlineData("", "")]
 	[InlineData("  ", "  ")]

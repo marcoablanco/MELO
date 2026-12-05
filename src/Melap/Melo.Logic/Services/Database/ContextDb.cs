@@ -14,16 +14,16 @@ public class ContextDb : DbContext
 
 	public DbSet<SettingsDb> Settings => Set<SettingsDb>();
 
-	public DbSet<TournamentDb> Tournaments => Set<TournamentDb>();
-
 	public DbSet<PlayerTournamentDb> PlayerTournaments => Set<PlayerTournamentDb>();
+
+	public DbSet<TournamentGameDb> TournamentGames => Set<TournamentGameDb>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
 	{
 		base.OnModelCreating(modelBuilder);
 		modelBuilder.ApplyConfiguration(new ProfileDbModelBuilder());
 		modelBuilder.ApplyConfiguration(new SettingsDbModelBuilder());
-		modelBuilder.ApplyConfiguration(new TournamentDbModelBuilder());
 		modelBuilder.ApplyConfiguration(new PlayerTournamentDbModelBuilder());
+		modelBuilder.ApplyConfiguration(new TournamentGameDbModelBuilder());
 	}
 }

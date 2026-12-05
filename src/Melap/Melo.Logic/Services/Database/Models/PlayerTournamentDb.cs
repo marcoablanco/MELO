@@ -2,21 +2,25 @@ namespace Melo.Logic.Services.Database.Models;
 
 public class PlayerTournamentDb
 {
-	public PlayerTournamentDb(uint profileId, uint tournamentId, string playerName, string url, DateTimeOffset updatedAt)
+	public PlayerTournamentDb()
 	{
-		ProfileId = profileId;
-		TournamentId = tournamentId;
-		PlayerName = playerName;
-		Url = url;
-		UpdatedAt = updatedAt;
-		Tournament = null!;
+		TournamentName = string.Empty;
+		PlayerName = string.Empty;
+		ChrUrl = string.Empty;
+		Games = new List<TournamentGameDb>();
 	}
 
 	public uint Id { get; set; }
-	public uint ProfileId { get; set; }
-	public uint TournamentId { get; set; }
+	public uint? ProfileId { get; set; }
+	public string? ChrTournamentId { get; set; }
+	public string? ChrPlayerNumber { get; set; }
+	public string TournamentName { get; set; }
 	public string PlayerName { get; set; }
-	public string Url { get; set; }
+	public string ChrUrl { get; set; }
+	public int? FideRating { get; set; }
+	public int? NationalRating { get; set; }
+	public DateOnly? StartDate { get; set; }
+	public DateOnly? EndDate { get; set; }
+	public List<TournamentGameDb> Games { get; set; }
 	public DateTimeOffset UpdatedAt { get; set; }
-	public TournamentDb Tournament { get; set; }
 }

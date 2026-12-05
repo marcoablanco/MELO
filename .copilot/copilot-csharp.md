@@ -62,6 +62,11 @@ Cuando generes clases C#, sigue este orden:
 - Usa `List<T>` por defecto para listas. Utiliza otro tipo de colección solo
   cuando sea necesario por su comportamiento o por una API concreta.
 
+## Validación de cadenas
+
+- Usa `EnsureNotNullOrEmpty()` para validar cadenas obligatorias. También
+  rechaza cadenas formadas únicamente por espacios en blanco.
+
 ## Nomenclatura de archivos y clases
 
 Todos los archivos y sus clases deben terminar con un sufijo que indique **qué son**. El nombre del archivo debe

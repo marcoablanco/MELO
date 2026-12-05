@@ -6,8 +6,6 @@ using Melo.Logic.Services.Database.Repositories;
 using Melo.Logic.Services.Settings;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
@@ -49,7 +47,7 @@ public class SettingsDbIntegrationTests
 	}
 
 	[Fact]
-	public async Task MigrationPreservesExistingProfilesAndStartsWithoutConsent()
+	public async Task InitialDatabaseStartsWithoutConsent()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
 		await connection.OpenAsync();
@@ -57,10 +55,9 @@ public class SettingsDbIntegrationTests
 
 		await using (var context = new ContextDb(options))
 		{
-			await context.GetService<IMigrator>().MigrateAsync("20261204170115_AddProfileCreatedAt");
+			await context.Database.MigrateAsync();
 			context.Profiles.Add(new ProfileDb("Alex") { IsActive = true });
 			await context.SaveChangesAsync();
-			await context.Database.MigrateAsync();
 		}
 
 		await using var verification = new ContextDb(options);

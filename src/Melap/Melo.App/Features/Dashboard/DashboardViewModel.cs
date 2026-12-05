@@ -14,6 +14,7 @@ public partial class DashboardViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
 	private readonly IAnalyticsService analyticsService;
+	private readonly ITournamentService tournamentService;
 	private readonly INavigationService navigationService;
 	private readonly IPlayerTournamentService playerTournamentService;
 	private readonly IProfileService profileService;
@@ -22,16 +23,19 @@ public partial class DashboardViewModel : BaseViewModel
 	{
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
+		tournamentService = serviceProvider.GetRequiredService<ITournamentService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		playerTournamentService = serviceProvider.GetRequiredService<IPlayerTournamentService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
 		SearchCommand = CreateCommand(navigationService.GoToTournamentSearchAsync);
+		OpenTournamentUrlCommand = CreateCommand(OpenTournamentUrlAsync);
 		ProfilesCommand = CreateCommand(navigationService.GoToProfilesAsync);
 		SettingsCommand = CreateCommand(navigationService.GoToSettingsAsync);
 		OpenPlayerTournamentCommand = CreateCommand<PlayerTournamentModel>(OpenPlayerTournamentAsync);
 
 		ActiveProfileName = string.Empty;
+		TournamentUrl = string.Empty;
 		PlayerTournaments = new List<PlayerTournamentModel>();
 	}
 
@@ -39,9 +43,13 @@ public partial class DashboardViewModel : BaseViewModel
 	public partial string ActiveProfileName { get; set; }
 
 	[Reactive]
+	public partial string TournamentUrl { get; set; }
+
+	[Reactive]
 	public partial List<PlayerTournamentModel> PlayerTournaments { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> OpenTournamentUrlCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> ProfilesCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> SettingsCommand { get; }
 	public ReactiveCommand<PlayerTournamentModel, RxVoid> OpenPlayerTournamentCommand { get; }
@@ -68,8 +76,7 @@ public partial class DashboardViewModel : BaseViewModel
 			}
 
 			ActiveProfileName = profile.Name;
-			var playerTournaments = await playerTournamentService.GetRecentAsync(profile.Id, 5);
-			PlayerTournaments = playerTournaments.ToList();
+			PlayerTournaments = await playerTournamentService.GetRecentAsync(profile.DbProfileId, 5);
 		}
 		catch (Exception exception)
 		{
@@ -81,5 +88,29 @@ public partial class DashboardViewModel : BaseViewModel
 	private Task OpenPlayerTournamentAsync(PlayerTournamentModel playerTournament)
 	{
 		return navigationService.GoToPlayerTournamentDetailAsync(playerTournament.Id);
+	}
+
+	private async Task OpenTournamentUrlAsync()
+	{
+		try
+		{
+			var profile = await profileService.GetActiveAsync();
+			if (profile is null)
+				throw new InvalidOperationException("An active profile is required.");
+
+			var playerTournament = await tournamentService.ImportAsync(TournamentUrl, profile.DbProfileId);
+			await navigationService.GoToCachedPlayerTournamentDetailAsync(playerTournament.DbCachedPlayerTournamentDetailsId
+				?? throw new InvalidOperationException("The cached player tournament ID is missing."));
+		}
+		catch (ArgumentException ex)
+		{
+			analyticsService.TrackError(ex);
+			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.InvalidUrl, Text.Dismiss);
+		}
+		catch (Exception ex)
+		{
+			analyticsService.TrackError(ex);
+			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.TournamentLoadFailed, Text.Dismiss);
+		}
 	}
 }

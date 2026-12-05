@@ -11,4 +11,14 @@ public static class ObjectExtensions
 		ArgumentNullException.ThrowIfNull(value, paramName);
 		return value;
 	}
+
+	public static bool IsNull<T>([NotNullWhen(false)] this T? value)
+	{
+		return value is null;
+	}
+
+	public static bool IsNotNull<T>([NotNullWhen(true)] this T? value)
+	{
+		return value is not null;
+	}
 }

@@ -6,10 +6,28 @@
 				 x:TypeArguments="ptd:PlayerTournamentDetailViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
-	<VerticalStackLayout Margin="24" Spacing="12">
-		<LabelControl x:Name="LblTournament" />
-		<LabelControl x:Name="LblPlayer" />
-		<LabelControl Text="{Static strings:Text.Placeholder}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Margin="24" Spacing="12">
+			<LabelControl x:Name="LblTournament" />
+
+			<ButtonControl x:Name="BtnRefresh"
+						   Text="{Static strings:Text.Refresh}" />
+
+			<LabelControl x:Name="LblPlayer" />
+
+			<LabelControl x:Name="LblPlaceholder"
+						  Text="{Static strings:Text.Placeholder}" />
+
+			<VerticalStackLayout x:Name="StackDetails" Spacing="6" />
+
+			<LabelControl x:Name="LblGames"
+						  Text="{Static strings:Text.Games}" />
+
+			<LabelControl x:Name="LblNoGames"
+						  Text="{Static strings:Text.NoGames}" />
+
+			<VerticalStackLayout x:Name="StackGames" Spacing="8" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

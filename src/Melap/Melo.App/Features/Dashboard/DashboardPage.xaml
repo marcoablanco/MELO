@@ -17,6 +17,13 @@
 			<ButtonControl x:Name="BtnSearch"
 						   Text="{Static strings:Text.Search}" />
 
+			<EntryControl x:Name="TxtTournamentUrl"
+						  Placeholder="{Static strings:Text.TournamentUrl}"
+						  Keyboard="Url" />
+
+			<ButtonControl x:Name="BtnOpenTournamentUrl"
+						   Text="{Static strings:Text.OpenTournamentUrl}" />
+
 			<ButtonControl x:Name="BtnProfiles"
 						   Text="{Static strings:Text.Profiles}" />
 

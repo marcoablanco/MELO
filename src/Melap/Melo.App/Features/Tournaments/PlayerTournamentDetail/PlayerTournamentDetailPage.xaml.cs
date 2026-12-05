@@ -1,5 +1,9 @@
 namespace Melo.App.Features.Tournaments.PlayerTournamentDetail;
 
+using Melo.App.Controls;
+using Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings;
+using Melo.Logic.Models;
+
 public partial class PlayerTournamentDetailPage
 {
 	public PlayerTournamentDetailPage(IServiceProvider serviceProvider) : base(serviceProvider)
@@ -10,7 +14,48 @@ public partial class PlayerTournamentDetailPage
 	protected override void OnActivated(MultipleDisposable disposables)
 	{
 		base.OnActivated(disposables);
+		BtnRefresh.Command = ViewModel.RefreshCommand;
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.TournamentName, v => v.LblTournament.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PlayerName, v => v.LblPlayer.Text));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournament).Subscribe(ShowPlayerTournament));
+	}
+
+	private void ShowPlayerTournament(PlayerTournamentModel? playerTournament)
+	{
+		LblPlaceholder.IsVisible = playerTournament is null;
+		BtnRefresh.IsVisible = playerTournament is not null;
+		LblGames.IsVisible = playerTournament is not null;
+		LblNoGames.IsVisible = playerTournament is not null && playerTournament.Games.Count == 0;
+		StackDetails.Children.Clear();
+		StackGames.Children.Clear();
+
+		if (playerTournament is null)
+			return;
+
+		foreach (var game in playerTournament.Games)
+			StackGames.Children.Add(CreateGameCard(game));
+	}
+
+	private Border CreateGameCard(TournamentGameModel game)
+	{
+		var opponent = string.IsNullOrWhiteSpace(game.Opponent) ? Text.Unavailable : game.Opponent;
+		var rating = string.IsNullOrWhiteSpace(game.OpponentRating) ? Text.Unavailable : game.OpponentRating;
+		var result = string.IsNullOrWhiteSpace(game.Result) ? Text.Unavailable : game.Result;
+
+		return new Border
+		{
+			Padding = 12,
+			Content = new VerticalStackLayout
+			{
+				Spacing = 4,
+				Children =
+				{
+					new LabelControl { Text = string.Format(Text.RoundFormat, game.Round), FontAttributes = FontAttributes.Bold },
+					new LabelControl { Text = string.Format(Text.OpponentFormat, opponent) },
+					new LabelControl { Text = string.Format(Text.RatingFormat, rating) },
+					new LabelControl { Text = string.Format(Text.ResultFormat, result) }
+				}
+			}
+		};
 	}
 }

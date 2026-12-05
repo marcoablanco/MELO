@@ -23,7 +23,6 @@
 	<ItemGroup>
 	  <Folder Include="Models\" />
 	  <Folder Include="Services\" />
-	  <Folder Include="Services\Database\Models\" />
 	  <Folder Include="Services\Database\Repositories\" />
 	  <Folder Include="Services\Database\ModelBuilders\" />
 	</ItemGroup>

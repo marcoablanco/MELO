@@ -16,7 +16,7 @@ public class PlayerTournamentDbModelBuilder : IEntityTypeConfiguration<PlayerTou
 		builder.Property(playerTournament => playerTournament.PlayerName)
 			   .IsRequired();
 
-		builder.Property(playerTournament => playerTournament.Url)
+		builder.Property(playerTournament => playerTournament.ChrUrl)
 			   .IsRequired();
 
 		builder.Property(playerTournament => playerTournament.UpdatedAt)
@@ -28,10 +28,15 @@ public class PlayerTournamentDbModelBuilder : IEntityTypeConfiguration<PlayerTou
 			   .WithMany()
 			   .HasForeignKey(playerTournament => playerTournament.ProfileId);
 
-		builder.HasOne(playerTournament => playerTournament.Tournament)
-			   .WithMany()
-			   .HasForeignKey(playerTournament => playerTournament.TournamentId);
+		builder.HasMany(playerTournament => playerTournament.Games)
+			   .WithOne()
+			   .HasForeignKey(game => game.PlayerTournamentId)
+			   .OnDelete(DeleteBehavior.Cascade);
 
 		builder.HasIndex(playerTournament => new { playerTournament.ProfileId, playerTournament.UpdatedAt });
+		builder.HasIndex(playerTournament => new { playerTournament.ChrTournamentId, playerTournament.ChrPlayerNumber })
+			   .IsUnique();
+		builder.HasIndex(playerTournament => new { playerTournament.ProfileId, playerTournament.ChrTournamentId })
+			   .IsUnique();
 	}
 }

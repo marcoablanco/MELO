@@ -30,6 +30,8 @@ flowchart TD
     Seleccion -->|Seleccionar perfil y guardarlo| Dashboard
     Seleccion -->|Error al cargar o seleccionar: mostrar aviso| Seleccion
     Dashboard -->|Buscar torneos| Busqueda
+    Dashboard -->|Abrir URL de torneo| Torneo
+    Dashboard -->|Abrir URL de jugador en torneo| Participacion
     Dashboard -->|Gestionar perfiles| Perfil
     Dashboard -->|Ajustes de la aplicación| Ajustes
     Busqueda -->|Abrir torneo| Torneo
@@ -79,6 +81,9 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
   participación sin realizar llamadas a la web desde el Dashboard.
 - Ofrece accesos a la gestión de perfiles, los ajustes de la aplicación y la
   pantalla de búsqueda de torneos. El Dashboard no ejecuta la búsqueda.
+- Permite introducir una URL de Chess-Results: consulta sus datos y abre el
+  detalle del torneo o del jugador en el torneo. Esta consulta no guarda ni
+  asocia automáticamente la participación a un perfil.
 - La actualización manual se realiza desde el detalle de cada torneo, no
   desde el Dashboard.
 

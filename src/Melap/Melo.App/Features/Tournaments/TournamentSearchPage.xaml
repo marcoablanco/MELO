@@ -6,27 +6,27 @@
 				 x:TypeArguments="tournaments:TournamentSearchViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<EntryControl x:Name="TxtLastName"
+						  Placeholder="{Static strings:Text.LastName}" />
 
-		<LabelControl Text="{Static strings:Text.Demo}" />
+			<EntryControl x:Name="TxtFirstName"
+						  Placeholder="{Static strings:Text.FirstName}" />
 
-		<EntryControl x:Name="EntrySearch" Placeholder="{Static strings:Text.Criteria}" />
+			<HorizontalStackLayout Spacing="8">
+				<Switch x:Name="SwitchIncludeUnassociated" />
+				<LabelControl Text="{Static strings:Text.IncludeUnassociated}"
+							  VerticalOptions="Center" />
+			</HorizontalStackLayout>
 
-		<ButtonControl x:Name="BtnSearch"
-					   Text="{Static strings:Text.Search}" />
+			<ButtonControl x:Name="BtnSearch"
+						   Text="{Static strings:Text.Search}" />
 
-		<VerticalStackLayout x:Name="Results" IsVisible="False" Spacing="8">
+			<LabelControl x:Name="LblNoResults"
+						  Text="{Static strings:Text.NoResults}" />
 
-			<LabelControl Text="{Static strings:Text.Example}" />
-
-			<ButtonControl x:Name="BtnTournament"
-						   Text="{Static strings:Text.Tournament}" />
-
-			<ButtonControl x:Name="BtnPlayer"
-						   Text="{Static strings:Text.Player}" />
-
+			<VerticalStackLayout x:Name="StackResults" Spacing="8" />
 		</VerticalStackLayout>
-
-	</VerticalStackLayout>
-
+	</ScrollView>
 </BaseContentPage>

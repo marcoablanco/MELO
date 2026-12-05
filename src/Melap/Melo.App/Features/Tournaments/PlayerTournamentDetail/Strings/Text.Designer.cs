@@ -61,11 +61,74 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Player tournament details are not available yet..
+        ///   Busca una cadena traducida similar a Games.
+        /// </summary>
+        internal static string Games {
+            get {
+                return ResourceManager.GetString("Games", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a No games are available..
+        /// </summary>
+        internal static string NoGames {
+            get {
+                return ResourceManager.GetString("NoGames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Opponent: {0}.
+        /// </summary>
+        internal static string OpponentFormat {
+            get {
+                return ResourceManager.GetString("OpponentFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Example player and tournament. Elo calculations are not available yet..
         /// </summary>
         internal static string Placeholder {
             get {
                 return ResourceManager.GetString("Placeholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Opponent rating: {0}.
+        /// </summary>
+        internal static string RatingFormat {
+            get {
+                return ResourceManager.GetString("RatingFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Update from Chess-Results.
+        /// </summary>
+        internal static string Refresh {
+            get {
+                return ResourceManager.GetString("Refresh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Result: {0}.
+        /// </summary>
+        internal static string ResultFormat {
+            get {
+                return ResourceManager.GetString("ResultFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Round {0}.
+        /// </summary>
+        internal static string RoundFormat {
+            get {
+                return ResourceManager.GetString("RoundFormat", resourceCulture);
             }
         }
         
@@ -75,6 +138,15 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         internal static string Title {
             get {
                 return ResourceManager.GetString("Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Not available.
+        /// </summary>
+        internal static string Unavailable {
+            get {
+                return ResourceManager.GetString("Unavailable", resourceCulture);
             }
         }
     }

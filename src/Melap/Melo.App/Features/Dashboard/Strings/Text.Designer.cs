@@ -97,11 +97,29 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Enter a valid Chess-Results player tournament link..
+        /// </summary>
+        internal static string InvalidUrl {
+            get {
+                return ResourceManager.GetString("InvalidUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a No tournaments saved for this profile..
         /// </summary>
         internal static string NoPlayerTournaments {
             get {
                 return ResourceManager.GetString("NoPlayerTournaments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Open link.
+        /// </summary>
+        internal static string OpenTournamentUrl {
+            get {
+                return ResourceManager.GetString("OpenTournamentUrl", resourceCulture);
             }
         }
         
@@ -160,11 +178,29 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a The tournament could not be loaded. Check your connection and try again..
+        /// </summary>
+        internal static string TournamentLoadFailed {
+            get {
+                return ResourceManager.GetString("TournamentLoadFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Tournament data is not available yet..
         /// </summary>
         internal static string TournamentsUnavailable {
             get {
                 return ResourceManager.GetString("TournamentsUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Paste a Chess-Results player tournament link.
+        /// </summary>
+        internal static string TournamentUrl {
+            get {
+                return ResourceManager.GetString("TournamentUrl", resourceCulture);
             }
         }
     }

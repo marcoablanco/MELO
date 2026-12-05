@@ -55,7 +55,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 
 		try
 		{
-			await profileService.SetActiveAsync(profile.Profile.Id);
+			await profileService.SetActiveAsync(profile.Profile.DbProfileId);
 			await navigationService.GoToDashboardAsync();
 		}
 		catch (Exception exception)

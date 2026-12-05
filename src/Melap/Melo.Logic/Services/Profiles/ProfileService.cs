@@ -27,7 +27,7 @@ internal class ProfileService : IProfileService
 		return ToModel(profile);
 	}
 
-	public async Task<IReadOnlyList<ProfileModel>> GetAllAsync()
+	public async Task<List<ProfileModel>> GetAllAsync()
 	{
 		var profiles = await repository.GetAllAsync();
 

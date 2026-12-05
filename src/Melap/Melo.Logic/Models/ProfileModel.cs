@@ -2,15 +2,15 @@ namespace Melo.Logic.Models;
 
 public class ProfileModel
 {
-	public ProfileModel(uint id, string name, bool isActive, DateTimeOffset createdAt)
+	public ProfileModel(uint dbProfileId, string name, bool isActive, DateTimeOffset createdAt)
 	{
-		Id = id;
+		DbProfileId = dbProfileId;
 		Name = name;
 		IsActive = isActive;
 		CreatedAt = createdAt;
 	}
 
-	public uint Id { get; }
+	public uint DbProfileId { get; }
 	public string Name { get; }
 	public bool IsActive { get; }
 	public DateTimeOffset CreatedAt { get; }

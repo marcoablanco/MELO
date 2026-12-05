@@ -5,8 +5,10 @@ using Melo.App.Bases.Strings;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
 using Melo.Logic.Services.Analytics;
+using Melo.Logic.Models;
+using ReactiveUI.SourceGenerators;
 
-public class TournamentDetailViewModel : BaseViewModel
+public partial class TournamentDetailViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
 	private readonly IAnalyticsService analyticsService;
@@ -17,6 +19,7 @@ public class TournamentDetailViewModel : BaseViewModel
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		Tournament = null;
 
 		OpenPlayerCommand = CreateCommand(() => ExecuteAsync(() => navigationService.GoToPlayerTournamentDetailAsync()));
 		AssociateCommand = CreateCommand(() => ExecuteAsync(navigationService.GoToSelectProfileForPlayerAsync));
@@ -24,6 +27,14 @@ public class TournamentDetailViewModel : BaseViewModel
 
 	public ReactiveCommand<RxVoid, RxVoid> OpenPlayerCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AssociateCommand { get; }
+
+	[Reactive]
+	public partial TournamentDetailsModel? Tournament { get; set; }
+
+	public void SetData(TournamentDetailsModel tournament)
+	{
+		Tournament = tournament;
+	}
 
 	private async Task ExecuteAsync(Func<Task> action)
 	{

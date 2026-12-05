@@ -52,7 +52,7 @@ public class ProfileViewModel : BaseViewModel
 			var activeProfile = await profileService.GetActiveAsync();
 			if (activeProfile is null)
 				await profileService.SetActiveAsync(profiles[0].Id);
-			else if (activeProfile.Id != profiles[0].Id)
+			else if (activeProfile.DbProfileId != profiles[0].DbProfileId)
 			{
 				awaitingFirstProfile = false;
 				return;
@@ -91,7 +91,7 @@ public class ProfileViewModel : BaseViewModel
 			if (profile is null)
 				await alertService.ShowToastAsync(Text.NoActiveProfile);
 			else
-				await navigationService.GoToProfileDetailAsync(profile.Id);
+				await navigationService.GoToProfileDetailAsync(profile.DbProfileId);
 		});
 	}
 

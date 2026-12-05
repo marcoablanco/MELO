@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Melo.Logic.Services.Analytics;
 using Melo.Logic.Services.Database;
 using Melo.Logic.Services.Database.Repositories;
+using Melo.Logic.Services.Downloads;
 using Melo.Logic.Services.Profiles;
 using Melo.Logic.Services.Settings;
 using Melo.Logic.Services.Tournaments;
@@ -36,6 +37,8 @@ public static class AppBootstrapper
 			.AddSingleton<ISettingsRepository>(s => new SettingsRepository(s))
 			.AddSingleton<ISettingsService>(s => new SettingsService(s))
 			.AddSingleton<IPlayerTournamentRepository>(s => new PlayerTournamentRepository(s))
-			.AddSingleton<IPlayerTournamentService>(s => new PlayerTournamentService(s));
+			.AddSingleton<ITournamentService>(s => new TournamentService(s))
+			.AddSingleton(s => new HttpClient())
+			.AddSingleton<IChessResultsService>(s => new ChessResultsService(s));
 	}
 }

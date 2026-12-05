@@ -6,8 +6,6 @@ using Melo.Logic.Services.Database.Repositories;
 using Melo.Logic.Services.Profiles;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
@@ -46,7 +44,7 @@ public class ProfileDbIntegrationTests : BaseService
     }
 
     [Fact]
-    public async Task MigrationPreservesExistingProfilesAndDefaultsToNoActiveProfile()
+    public async Task NewProfilesDefaultToNoActiveProfile()
     {
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
@@ -55,12 +53,9 @@ public class ProfileDbIntegrationTests : BaseService
             .Options;
 
         await using var context = new ContextDb(options);
-        await context.GetService<IMigrator>()
-                     .MigrateAsync("20261202231206_InitialProfiles");
-        await context.Database.ExecuteSqlRawAsync("INSERT INTO Profiles (Name) VALUES ('Alex'), ('Sam')");
-
-        await context.GetService<IMigrator>()
-                     .MigrateAsync("20261204162107_AddActiveProfile");
+        await context.Database.MigrateAsync();
+        context.Profiles.AddRange(new ProfileDb("Alex"), new ProfileDb("Sam"));
+        await context.SaveChangesAsync();
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT Name, IsActive FROM Profiles ORDER BY Id";
@@ -137,29 +132,29 @@ public class ProfileDbIntegrationTests : BaseService
         var profile = await service.CreateAsync("Alex");
         var afterCreation = DateTimeOffset.UtcNow;
 
-        Assert.True(profile.Id > 0);
+        Assert.True(profile.DbProfileId > 0);
         Assert.False(profile.IsActive);
         Assert.InRange(profile.CreatedAt, beforeCreation, afterCreation);
 
-        var loaded = await service.GetProfileAsync(profile.Id);
-        Assert.Equal(profile.Id, loaded.Id);
+        var loaded = await service.GetProfileAsync(profile.DbProfileId);
+        Assert.Equal(profile.DbProfileId, loaded.DbProfileId);
         Assert.Equal("Alex", loaded.Name);
 
-        await service.RenameAsync(profile.Id, "Sam");
+        await service.RenameAsync(profile.DbProfileId, "Sam");
         var saved = Assert.Single(await service.GetAllAsync());
-        Assert.Equal(profile.Id, saved.Id);
+        Assert.Equal(profile.DbProfileId, saved.DbProfileId);
         Assert.Equal("Sam", saved.Name);
         Assert.Equal(profile.CreatedAt, saved.CreatedAt);
 
         Assert.Null(await service.GetActiveAsync());
-        await service.SetActiveAsync(profile.Id);
+        await service.SetActiveAsync(profile.DbProfileId);
         var active = await service.GetActiveAsync();
         Assert.NotNull(active);
-        Assert.Equal(profile.Id, active.Id);
+        Assert.Equal(profile.DbProfileId, active.DbProfileId);
         Assert.Equal(profile.CreatedAt, active.CreatedAt);
 
         await Assert.ThrowsAsync<ArgumentException>(() => service.CreateAsync(" "));
-        await Assert.ThrowsAsync<ArgumentException>(() => service.RenameAsync(profile.Id, " "));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.RenameAsync(profile.DbProfileId, " "));
         await Assert.ThrowsAsync<InvalidOperationException>(() => service.RenameAsync(uint.MaxValue, "Taylor"));
         Assert.Equal("Sam", Assert.Single(await service.GetAllAsync()).Name);
     }

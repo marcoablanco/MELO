@@ -8,7 +8,7 @@ internal interface IProfileRepository
 
 	Task<ProfileDb?> GetProfileAsync(uint? profileId);
 
-	Task<IReadOnlyList<ProfileDb>> GetAllAsync();
+	Task<List<ProfileDb>> GetAllAsync();
 
 	Task<ProfileDb?> GetActiveAsync();
 

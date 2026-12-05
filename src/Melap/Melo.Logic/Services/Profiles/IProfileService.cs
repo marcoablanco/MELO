@@ -6,7 +6,7 @@ public interface IProfileService
 {
 	Task<ProfileModel> CreateAsync(string name);
 	Task<ProfileModel> GetProfileAsync(uint? profileId);
-	Task<IReadOnlyList<ProfileModel>> GetAllAsync();
+	Task<List<ProfileModel>> GetAllAsync();
 	Task<ProfileModel?> GetActiveAsync();
 	Task RenameAsync(uint profileId, string name);
 	Task SetActiveAsync(uint profileId);

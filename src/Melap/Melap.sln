@@ -24,6 +24,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Copilot", "01.Copilot", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Tests", "01.Tests", "{B2A00003-0003-0003-0003-000000000003}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ChessResults", "ChessResults", "{55FDE454-3F85-46B9-961D-3177D16A4D8A}"
+	ProjectSection(SolutionItems) = preProject
+		Melo.Logic.Tests\Fixtures\ChessResults\nimay-agrawal-blue-chevaliers.html = Melo.Logic.Tests\Fixtures\ChessResults\nimay-agrawal-blue-chevaliers.html
+		Melo.Logic.Tests\Fixtures\ChessResults\sion-galaviz-aguascalientes.html = Melo.Logic.Tests\Fixtures\ChessResults\sion-galaviz-aguascalientes.html
+		Melo.Logic.Tests\Fixtures\ChessResults\marco-blanco-chiclana-sin-detalles.html = Melo.Logic.Tests\Fixtures\ChessResults\marco-blanco-chiclana-sin-detalles.html
+		Melo.Logic.Tests\Fixtures\ChessResults\marco-blanco-chiclana-con-detalles.html = Melo.Logic.Tests\Fixtures\ChessResults\marco-blanco-chiclana-con-detalles.html
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02.Presentations", "02.Presentations", "{B2A00001-0001-0001-0001-000000000001}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "03.Application", "03.Application", "{B2A00002-0002-0002-0002-000000000002}"
@@ -56,5 +64,6 @@ Global
 		{34FF38F8-9DC0-40C3-A048-F21754276701} = {B2A00001-0001-0001-0001-000000000001}
 		{643D1B89-F49F-4BD4-9A29-B43E6739CC9C} = {B2A00002-0002-0002-0002-000000000002}
 		{325EE750-5ACE-4A78-8C2B-2BD3B5C47B6D} = {B2A00003-0003-0003-0003-000000000003}
+		{55FDE454-3F85-46B9-961D-3177D16A4D8A} = {3E1DF695-4C60-452B-BBB4-8CC00A2A44D1}
 	EndGlobalSection
 EndGlobal

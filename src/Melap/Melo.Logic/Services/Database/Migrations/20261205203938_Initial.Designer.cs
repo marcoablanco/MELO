@@ -11,8 +11,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Melo.Logic.Services.Database.Migrations;
 
 [DbContext(typeof(ContextDb))]
-[Migration("20261205072339_AddTournamentParticipations")]
-partial class _20261205072339_AddTournamentParticipations
+[Migration("20261205203938_Initial")]
+partial class _20261205203938_Initial
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -26,28 +26,51 @@ partial class _20261205072339_AddTournamentParticipations
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
+                b.Property<DateOnly?>("EndDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<int?>("FideRating")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("NationalRating")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ChrPlayerNumber")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("PlayerName")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
-                b.Property<uint>("ProfileId")
+                b.Property<uint?>("ProfileId")
                     .HasColumnType("INTEGER");
 
-                b.Property<uint>("TournamentId")
-                    .HasColumnType("INTEGER");
+                b.Property<DateOnly?>("StartDate")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ChrTournamentId")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("TournamentName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
                 b.Property<long>("UpdatedAt")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("Url")
+                b.Property<string>("ChrUrl")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
                 b.HasKey("Id");
 
-                b.HasIndex("TournamentId");
+                b.HasIndex("ProfileId", "ChrTournamentId")
+                    .IsUnique();
 
                 b.HasIndex("ProfileId", "UpdatedAt");
+
+                b.HasIndex("ChrTournamentId", "ChrPlayerNumber")
+                    .IsUnique();
 
                 b.ToTable("PlayerTournaments");
             });
@@ -79,7 +102,7 @@ partial class _20261205072339_AddTournamentParticipations
 
         modelBuilder.Entity("Melo.Logic.Services.Database.Models.SettingsDb", b =>
             {
-                b.Property<int>("Id")
+                b.Property<uint>("Id")
                     .HasColumnType("INTEGER");
 
                 b.Property<bool>("AnalyticsConsent")
@@ -90,43 +113,59 @@ partial class _20261205072339_AddTournamentParticipations
                 b.ToTable("Settings");
             });
 
-        modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentDb", b =>
+        modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentGameDb", b =>
             {
                 b.Property<uint>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("Name")
+                b.Property<string>("Opponent")
                     .IsRequired()
                     .HasColumnType("TEXT");
 
-                b.Property<DateTimeOffset>("UpdatedAt")
-                    .HasColumnType("TEXT");
+                b.Property<int?>("OpponentFideRating")
+                    .HasColumnType("INTEGER");
 
-                b.Property<string>("Url")
+                b.Property<int?>("OpponentNationalRating")
+                    .HasColumnType("INTEGER");
+
+                b.Property<uint>("PlayerTournamentId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Result")
                     .IsRequired()
                     .HasColumnType("TEXT");
+
+                b.Property<int>("Round")
+                    .HasColumnType("INTEGER");
 
                 b.HasKey("Id");
 
-                b.ToTable("Tournaments");
+                b.HasIndex("PlayerTournamentId", "Round")
+                    .IsUnique();
+
+                b.ToTable("TournamentGames");
             });
 
         modelBuilder.Entity("Melo.Logic.Services.Database.Models.PlayerTournamentDb", b =>
             {
                 b.HasOne("Melo.Logic.Services.Database.Models.ProfileDb", null)
                     .WithMany()
-                    .HasForeignKey("ProfileId")
+                    .HasForeignKey("ProfileId");
+            });
+
+        modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentGameDb", b =>
+            {
+                b.HasOne("Melo.Logic.Services.Database.Models.PlayerTournamentDb", null)
+                    .WithMany("Games")
+                    .HasForeignKey("PlayerTournamentId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
 
-                b.HasOne("Melo.Logic.Services.Database.Models.TournamentDb", "Tournament")
-                    .WithMany()
-                    .HasForeignKey("TournamentId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Tournament");
+        modelBuilder.Entity("Melo.Logic.Services.Database.Models.PlayerTournamentDb", b =>
+            {
+                b.Navigation("Games");
             });
 #pragma warning restore 612, 618
     }

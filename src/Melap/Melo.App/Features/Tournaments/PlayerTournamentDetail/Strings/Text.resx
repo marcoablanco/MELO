@@ -6,4 +6,12 @@
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Player tournament details</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>Example player and tournament. Elo calculations are not available yet.</value></data>
+	<data name="Games" xml:space="preserve"><value>Games</value></data>
+	<data name="Refresh" xml:space="preserve"><value>Update from Chess-Results</value></data>
+	<data name="NoGames" xml:space="preserve"><value>No games are available.</value></data>
+	<data name="RoundFormat" xml:space="preserve"><value>Round {0}</value></data>
+	<data name="OpponentFormat" xml:space="preserve"><value>Opponent: {0}</value></data>
+	<data name="RatingFormat" xml:space="preserve"><value>Opponent rating: {0}</value></data>
+	<data name="ResultFormat" xml:space="preserve"><value>Result: {0}</value></data>
+	<data name="Unavailable" xml:space="preserve"><value>Not available</value></data>
 </root>

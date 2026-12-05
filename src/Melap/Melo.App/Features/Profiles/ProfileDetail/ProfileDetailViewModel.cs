@@ -114,7 +114,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 			{
 				var profile = await profileService.CreateAsync(name.Trim());
 				Profile = profile;
-				ProfileId = profile.Id;
+				ProfileId = profile.DbProfileId;
 			}
 
 			await navigationService.GoBackAsync();

@@ -1,0 +1,62 @@
+namespace Melo.Logic.Tests;
+
+using Melo.Logic.Models;
+using Melo.Logic.Services.Database.Models;
+using Xunit;
+
+public class PlayerTournamentModelTests
+{
+	[Fact]
+	public void FromCopiesTournamentAndGamesInRoundOrder()
+	{
+		var updatedAt = new DateTimeOffset(2026, 5, 24, 12, 0, 0, TimeSpan.Zero);
+		var record = new PlayerTournamentDb
+		{
+			Id = 10,
+			ProfileId = 2,
+			ChrTournamentId = "tnr123",
+			ChrPlayerNumber = "42",
+			ChrUrl = "https://chess-results.com/tnr123.aspx?art=9&snr=42",
+			TournamentName = "Open",
+			PlayerName = "Player",
+			FideRating = 1700,
+			NationalRating = 1600,
+			StartDate = new DateOnly(2026, 5, 23),
+			EndDate = new DateOnly(2026, 5, 24),
+			UpdatedAt = updatedAt,
+			Games = new List<TournamentGameDb>
+			{
+				new TournamentGameDb { Round = 10, Opponent = "Second", Result = "0" },
+				new TournamentGameDb { Round = 2, Opponent = "First", Result = "1", OpponentFideRating = 1500, OpponentNationalRating = 1400 }
+			}
+		};
+
+		var model = PlayerTournamentModel.From(record);
+
+		Assert.Equal(10u, model.DbPlayerTournamentId);
+		Assert.Equal(2u, model.DbProfileId);
+		Assert.Equal(record.ChrTournamentId, model.ChrTournamentId);
+		Assert.Equal(record.ChrPlayerNumber, model.ChrPlayerNumber);
+		Assert.Equal(record.ChrUrl, model.ChrUrl);
+		Assert.Equal(record.TournamentName, model.TournamentName);
+		Assert.Equal(record.PlayerName, model.PlayerName);
+		Assert.Equal(record.FideRating, model.FideRating);
+		Assert.Equal(record.NationalRating, model.NationalRating);
+		Assert.Equal(record.StartDate, model.StartDate);
+		Assert.Equal(record.EndDate, model.EndDate);
+		Assert.Equal(updatedAt, model.UpdatedAt);
+		Assert.Equal(new[] { 2, 10 }, model.Games.Select(game => game.Round));
+		Assert.Equal("First", model.Games[0].Opponent);
+		Assert.Equal("1", model.Games[0].Result);
+		Assert.Equal(1500, model.Games[0].OpponentFideRating);
+		Assert.Equal(1400, model.Games[0].OpponentNationalRating);
+		Assert.Null(model.Games[1].OpponentFideRating);
+		Assert.Null(model.Games[1].OpponentNationalRating);
+	}
+
+	[Fact]
+	public void FromRejectsMissingChessResultsIdentifiers()
+	{
+		Assert.Throws<ArgumentNullException>(() => PlayerTournamentModel.From(new PlayerTournamentDb()));
+	}
+}

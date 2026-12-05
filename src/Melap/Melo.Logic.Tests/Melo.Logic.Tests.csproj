@@ -29,4 +29,8 @@
 		<ProjectReference Include="..\Melo.Logic\Melo.Logic.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Update="Fixtures\ChessResults\*.html" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>
