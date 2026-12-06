@@ -70,7 +70,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 
 	private async Task LoadProfileAsync(uint profileId)
 	{
-		if (Profile?.Id == profileId)
+		if (Profile?.DbProfileId == profileId)
 			return;
 
 		try

@@ -40,4 +40,14 @@ internal class TournamentService : ITournamentService
 
 		return resumePlayerTournament;
 	}
+
+	public Task<PlayerTournamentModel> GetAsync(uint dbPlayerTournamentId)
+	{
+		return playerTournamentRepository.GetAsync(dbPlayerTournamentId);
+	}
+
+	public Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+	{
+		return playerTournamentRepository.SearchAsync(lastName, firstName, includeUnassociated);
+	}
 }

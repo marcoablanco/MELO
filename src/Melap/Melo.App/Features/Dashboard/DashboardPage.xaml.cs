@@ -25,7 +25,7 @@ public partial class DashboardPage
 								 .Subscribe(ShowPlayerTournaments));
 	}
 
-	private void ShowPlayerTournaments(List<PlayerTournamentModel> playerTournaments)
+	private void ShowPlayerTournaments(List<ResumePlayerTournamentModel> playerTournaments)
 	{
 		StackPlayerTournaments.Children.Clear();
 		LblNoPlayerTournaments.IsVisible = playerTournaments.Count == 0;

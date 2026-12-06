@@ -51,7 +51,7 @@ public class ProfileViewModel : BaseViewModel
 
 			var activeProfile = await profileService.GetActiveAsync();
 			if (activeProfile is null)
-				await profileService.SetActiveAsync(profiles[0].Id);
+				await profileService.SetActiveAsync(profiles[0].DbProfileId);
 			else if (activeProfile.DbProfileId != profiles[0].DbProfileId)
 			{
 				awaitingFirstProfile = false;

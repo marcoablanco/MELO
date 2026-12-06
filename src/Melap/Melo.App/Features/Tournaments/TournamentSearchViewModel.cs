@@ -24,9 +24,9 @@ public partial class TournamentSearchViewModel : BaseViewModel
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		LastName = string.Empty;
 		FirstName = string.Empty;
-		Results = new List<CachedPlayerTournamentModel>();
+		Results = new List<ResumePlayerTournamentModel>();
 		SearchCommand = CreateCommand(SearchAsync);
-		OpenCommand = CreateCommand<CachedPlayerTournamentModel>(OpenAsync);
+		OpenCommand = CreateCommand<ResumePlayerTournamentModel>(OpenAsync);
 	}
 
 	[Reactive]
@@ -39,10 +39,10 @@ public partial class TournamentSearchViewModel : BaseViewModel
 	public partial bool IncludeUnassociated { get; set; }
 
 	[Reactive]
-	public partial List<CachedPlayerTournamentModel> Results { get; set; }
+	public partial List<ResumePlayerTournamentModel> Results { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
-	public ReactiveCommand<CachedPlayerTournamentModel, RxVoid> OpenCommand { get; }
+	public ReactiveCommand<ResumePlayerTournamentModel, RxVoid> OpenCommand { get; }
 
 	public override async Task OnAppearingAsync()
 	{
@@ -75,11 +75,11 @@ public partial class TournamentSearchViewModel : BaseViewModel
 		}
 	}
 
-	private async Task OpenAsync(CachedPlayerTournamentModel playerTournament)
+	private async Task OpenAsync(ResumePlayerTournamentModel playerTournament)
 	{
 		try
 		{
-			await navigationService.GoToCachedPlayerTournamentDetailAsync(playerTournament.Id);
+			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbId);
 		}
 		catch (Exception exception)
 		{

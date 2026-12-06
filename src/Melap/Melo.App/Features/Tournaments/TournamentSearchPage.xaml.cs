@@ -20,7 +20,7 @@ public partial class TournamentSearchPage
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.Results).Subscribe(ShowResults));
 	}
 
-	private void ShowResults(List<CachedPlayerTournamentModel> results)
+	private void ShowResults(List<ResumePlayerTournamentModel> results)
 	{
 		StackResults.Children.Clear();
 		LblNoResults.IsVisible = results.Count == 0;

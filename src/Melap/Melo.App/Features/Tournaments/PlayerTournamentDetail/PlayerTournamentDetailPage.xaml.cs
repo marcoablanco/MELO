@@ -17,13 +17,13 @@ public partial class PlayerTournamentDetailPage
 		BtnRefresh.Command = ViewModel.RefreshCommand;
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.TournamentName, v => v.LblTournament.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PlayerName, v => v.LblPlayer.Text));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CanRefresh, v => v.BtnRefresh.IsVisible));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournament).Subscribe(ShowPlayerTournament));
 	}
 
 	private void ShowPlayerTournament(PlayerTournamentModel? playerTournament)
 	{
 		LblPlaceholder.IsVisible = playerTournament is null;
-		BtnRefresh.IsVisible = playerTournament is not null;
 		LblGames.IsVisible = playerTournament is not null;
 		LblNoGames.IsVisible = playerTournament is not null && playerTournament.Games.Count == 0;
 		StackDetails.Children.Clear();
@@ -39,7 +39,8 @@ public partial class PlayerTournamentDetailPage
 	private Border CreateGameCard(TournamentGameModel game)
 	{
 		var opponent = string.IsNullOrWhiteSpace(game.Opponent) ? Text.Unavailable : game.Opponent;
-		var rating = string.IsNullOrWhiteSpace(game.OpponentRating) ? Text.Unavailable : game.OpponentRating;
+		var fideRating = game.OpponentFideRating?.ToString() ?? Text.Unavailable;
+		var nationalRating = game.OpponentNationalRating?.ToString() ?? Text.Unavailable;
 		var result = string.IsNullOrWhiteSpace(game.Result) ? Text.Unavailable : game.Result;
 
 		return new Border
@@ -52,7 +53,8 @@ public partial class PlayerTournamentDetailPage
 				{
 					new LabelControl { Text = string.Format(Text.RoundFormat, game.Round), FontAttributes = FontAttributes.Bold },
 					new LabelControl { Text = string.Format(Text.OpponentFormat, opponent) },
-					new LabelControl { Text = string.Format(Text.RatingFormat, rating) },
+					new LabelControl { Text = string.Format(Text.FideRatingFormat, fideRating) },
+					new LabelControl { Text = string.Format(Text.NationalRatingFormat, nationalRating) },
 					new LabelControl { Text = string.Format(Text.ResultFormat, result) }
 				}
 			}

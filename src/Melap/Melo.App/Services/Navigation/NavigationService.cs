@@ -10,7 +10,6 @@ using Melo.App.Features.Settings;
 using Melo.App.Features.Tournaments;
 using Melo.App.Features.Tournaments.PlayerTournamentDetail;
 using Melo.App.Features.Tournaments.TournamentDetail;
-using Melo.Logic.Models;
 
 public class NavigationService : INavigationService
 {
@@ -67,14 +66,6 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.TournamentDetail);
 	}
 
-	public async Task GoToTournamentDetailAsync(TournamentDetailsModel tournament)
-	{
-		var route = serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>();
-		route.GetPage().ViewModel.SetData(tournament);
-
-		await Shell.Current.GoToAsync(Routes.TournamentDetail);
-	}
-
 	public async Task GoToPlayerTournamentDetailAsync(uint? playerTournamentId = null)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>>();
@@ -82,21 +73,6 @@ public class NavigationService : INavigationService
 		var viewModel = page.ViewModel;
 		viewModel.SetData(playerTournamentId);
 
-		await Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
-	}
-
-	public async Task GoToPlayerTournamentDetailAsync(PlayerTournamentModel playerTournament)
-	{
-		var route = serviceProvider.GetRequiredService<RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>>();
-		route.GetPage().ViewModel.SetData(playerTournament);
-
-		await Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
-	}
-
-	public async Task GoToCachedPlayerTournamentDetailAsync(uint cachedPlayerTournamentId)
-	{
-		var route = serviceProvider.GetRequiredService<RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>>();
-		route.GetPage().ViewModel.SetCachedData(cachedPlayerTournamentId);
 		await Shell.Current.GoToAsync(Routes.PlayerTournamentDetail);
 	}
 

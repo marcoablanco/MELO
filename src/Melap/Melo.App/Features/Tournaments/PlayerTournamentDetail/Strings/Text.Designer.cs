@@ -61,11 +61,29 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Opponent FIDE rating: {0}.
+        /// </summary>
+        internal static string FideRatingFormat {
+            get {
+                return ResourceManager.GetString("FideRatingFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Games.
         /// </summary>
         internal static string Games {
             get {
                 return ResourceManager.GetString("Games", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Opponent national rating: {0}.
+        /// </summary>
+        internal static string NationalRatingFormat {
+            get {
+                return ResourceManager.GetString("NationalRatingFormat", resourceCulture);
             }
         }
         
@@ -93,15 +111,6 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         internal static string Placeholder {
             get {
                 return ResourceManager.GetString("Placeholder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Opponent rating: {0}.
-        /// </summary>
-        internal static string RatingFormat {
-            get {
-                return ResourceManager.GetString("RatingFormat", resourceCulture);
             }
         }
         

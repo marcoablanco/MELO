@@ -16,7 +16,6 @@ public partial class DashboardViewModel : BaseViewModel
 	private readonly IAnalyticsService analyticsService;
 	private readonly ITournamentService tournamentService;
 	private readonly INavigationService navigationService;
-	private readonly IPlayerTournamentService playerTournamentService;
 	private readonly IProfileService profileService;
 
 	public DashboardViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
@@ -25,18 +24,17 @@ public partial class DashboardViewModel : BaseViewModel
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		tournamentService = serviceProvider.GetRequiredService<ITournamentService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
-		playerTournamentService = serviceProvider.GetRequiredService<IPlayerTournamentService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
 		SearchCommand = CreateCommand(navigationService.GoToTournamentSearchAsync);
 		OpenTournamentUrlCommand = CreateCommand(OpenTournamentUrlAsync);
 		ProfilesCommand = CreateCommand(navigationService.GoToProfilesAsync);
 		SettingsCommand = CreateCommand(navigationService.GoToSettingsAsync);
-		OpenPlayerTournamentCommand = CreateCommand<PlayerTournamentModel>(OpenPlayerTournamentAsync);
+		OpenPlayerTournamentCommand = CreateCommand<ResumePlayerTournamentModel>(OpenPlayerTournamentAsync);
 
 		ActiveProfileName = string.Empty;
 		TournamentUrl = string.Empty;
-		PlayerTournaments = new List<PlayerTournamentModel>();
+		PlayerTournaments = new List<ResumePlayerTournamentModel>();
 	}
 
 	[Reactive]
@@ -46,13 +44,13 @@ public partial class DashboardViewModel : BaseViewModel
 	public partial string TournamentUrl { get; set; }
 
 	[Reactive]
-	public partial List<PlayerTournamentModel> PlayerTournaments { get; set; }
+	public partial List<ResumePlayerTournamentModel> PlayerTournaments { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> OpenTournamentUrlCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> ProfilesCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> SettingsCommand { get; }
-	public ReactiveCommand<PlayerTournamentModel, RxVoid> OpenPlayerTournamentCommand { get; }
+	public ReactiveCommand<ResumePlayerTournamentModel, RxVoid> OpenPlayerTournamentCommand { get; }
 
 	public override async Task OnAppearingAsync()
 	{
@@ -64,7 +62,7 @@ public partial class DashboardViewModel : BaseViewModel
 	private async Task LoadDashboardAsync()
 	{
 		ActiveProfileName = string.Empty;
-		PlayerTournaments = new List<PlayerTournamentModel>();
+		PlayerTournaments = new List<ResumePlayerTournamentModel>();
 
 		try
 		{
@@ -76,7 +74,7 @@ public partial class DashboardViewModel : BaseViewModel
 			}
 
 			ActiveProfileName = profile.Name;
-			PlayerTournaments = await playerTournamentService.GetRecentAsync(profile.DbProfileId, 5);
+			PlayerTournaments = await tournamentService.GetLastQueriesAsync(profile.DbProfileId);
 		}
 		catch (Exception exception)
 		{
@@ -85,9 +83,9 @@ public partial class DashboardViewModel : BaseViewModel
 		}
 	}
 
-	private Task OpenPlayerTournamentAsync(PlayerTournamentModel playerTournament)
+	private Task OpenPlayerTournamentAsync(ResumePlayerTournamentModel playerTournament)
 	{
-		return navigationService.GoToPlayerTournamentDetailAsync(playerTournament.Id);
+		return navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbId);
 	}
 
 	private async Task OpenTournamentUrlAsync()
@@ -98,9 +96,9 @@ public partial class DashboardViewModel : BaseViewModel
 			if (profile is null)
 				throw new InvalidOperationException("An active profile is required.");
 
-			var playerTournament = await tournamentService.ImportAsync(TournamentUrl, profile.DbProfileId);
-			await navigationService.GoToCachedPlayerTournamentDetailAsync(playerTournament.DbCachedPlayerTournamentDetailsId
-				?? throw new InvalidOperationException("The cached player tournament ID is missing."));
+			var playerTournament = await tournamentService.GetFromLinkAsync(TournamentUrl, profile.DbProfileId);
+			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbPlayerTournamentId
+				?? throw new InvalidOperationException("The player tournament ID is missing."));
 		}
 		catch (ArgumentException ex)
 		{

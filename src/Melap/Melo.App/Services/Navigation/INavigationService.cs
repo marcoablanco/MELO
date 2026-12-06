@@ -1,7 +1,5 @@
 namespace Melo.App.Services.Navigation;
 
-using Melo.Logic.Models;
-
 public interface INavigationService
 {
 	Task GoToCreateProfileAsync();
@@ -16,10 +14,7 @@ public interface INavigationService
 	Task GoToSettingsAsync();
 	Task GoToTournamentSearchAsync();
 	Task GoToTournamentDetailAsync();
-	Task GoToTournamentDetailAsync(TournamentDetailsModel tournament);
 	Task GoToPlayerTournamentDetailAsync(uint? playerTournamentId = null);
-	Task GoToPlayerTournamentDetailAsync(PlayerTournamentModel playerTournament);
-	Task GoToCachedPlayerTournamentDetailAsync(uint cachedPlayerTournamentId);
 	Task GoToSelectProfileForPlayerAsync();
 	Task GoBackAsync();
 }

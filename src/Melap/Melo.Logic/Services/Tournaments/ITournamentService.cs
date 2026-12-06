@@ -6,5 +6,7 @@ public interface ITournamentService
 {
 	Task<PlayerTournamentModel> GetFromLinkAsync(string link, uint profileId, CancellationToken cancellationToken = default);
 	Task<PlayerTournamentModel> UpdatePlayerTournamentAsync(uint dbPlayerTournamentId, uint profileId, CancellationToken cancellationToken = default);
+	Task<PlayerTournamentModel> GetAsync(uint dbPlayerTournamentId);
 	Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId);
+	Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated);
 }

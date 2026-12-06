@@ -11,7 +11,8 @@
 	<data name="NoGames" xml:space="preserve"><value>No hay partidas disponibles.</value></data>
 	<data name="RoundFormat" xml:space="preserve"><value>Ronda {0}</value></data>
 	<data name="OpponentFormat" xml:space="preserve"><value>Rival: {0}</value></data>
-	<data name="RatingFormat" xml:space="preserve"><value>Elo del rival: {0}</value></data>
+	<data name="FideRatingFormat" xml:space="preserve"><value>Elo FIDE del rival: {0}</value></data>
+	<data name="NationalRatingFormat" xml:space="preserve"><value>Elo nacional del rival: {0}</value></data>
 	<data name="ResultFormat" xml:space="preserve"><value>Resultado: {0}</value></data>
 	<data name="Unavailable" xml:space="preserve"><value>No disponible</value></data>
 </root>

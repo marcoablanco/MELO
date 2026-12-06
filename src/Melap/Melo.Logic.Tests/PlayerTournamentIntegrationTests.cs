@@ -84,6 +84,48 @@ public class PlayerTournamentIntegrationTests
 	}
 
 	[Fact]
+	public async Task OfflineSearchAndDetailUseSavedParticipations()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Profiles.Add(new ProfileDb("Alex"));
+			await context.SaveChangesAsync();
+			context.PlayerTournaments.AddRange(
+				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr1", ChrPlayerNumber = "1", ChrUrl = "url1", TournamentName = "First", PlayerName = "García, Álex", UpdatedAt = DateTimeOffset.UtcNow },
+				new PlayerTournamentDb { ChrTournamentId = "tnr2", ChrPlayerNumber = "2", ChrUrl = "url2", TournamentName = "Second", PlayerName = "García, Álex", UpdatedAt = DateTimeOffset.UtcNow },
+				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr3", ChrPlayerNumber = "3", ChrUrl = "url3", TournamentName = "Third", PlayerName = "García, María", UpdatedAt = DateTimeOffset.UtcNow });
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		var chess = Substitute.For<IChessResultsService>();
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton(chess)
+			.AddSingleton<IPlayerTournamentRepository, PlayerTournamentRepository>()
+			.BuildServiceProvider();
+		ITournamentService service = new TournamentService(services);
+
+		var associated = await service.SearchAsync(" GARCÍA ", "álex", false);
+		var all = await service.SearchAsync("garcía", "ÁLEX", true);
+		Assert.Equal("First", Assert.Single(associated).TournamentName);
+		Assert.Equal(2, all.Count);
+		Assert.Contains(all, item => item.TournamentName == "Second");
+		Assert.Equal(2, (await service.SearchAsync("garcía", "", false)).Count);
+		Assert.Equal(2, (await service.SearchAsync("", "álex", true)).Count);
+		Assert.Equal(2, (await service.SearchAsync("", "", false)).Count);
+		Assert.Empty(await service.SearchAsync("álex", "garcía", true));
+		var loaded = await service.GetAsync(associated[0].DbId);
+		Assert.Equal("García, Álex", loaded.PlayerName);
+		await chess.DidNotReceive().GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+	}
+
+	[Fact]
 	public async Task ExplicitUpdateDownloadsSavedUrlAndReplacesTheSameTournament()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -299,6 +341,11 @@ public class PlayerTournamentIntegrationTests
 		}
 
 		public Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId, int quantity)
+		{
+			throw new NotSupportedException();
+		}
+
+		public Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
 		{
 			throw new NotSupportedException();
 		}

@@ -15,6 +15,14 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		contextFactory = serviceProvider.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
+	private static bool MatchesName(string playerName, string lastName, string firstName)
+	{
+		var separator = playerName.IndexOf(',');
+		var lastNamePart = separator < 0 ? playerName : playerName[..separator];
+		var firstNamePart = separator < 0 ? playerName : playerName[(separator + 1)..];
+		return lastNamePart.Contains(lastName, StringComparison.OrdinalIgnoreCase)
+			   && firstNamePart.Contains(firstName, StringComparison.OrdinalIgnoreCase);
+	}
 
 	public async Task<PlayerTournamentModel> GetAsync(uint id)
 	{
@@ -39,7 +47,22 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 						  .ToList();
 	}
 
+	public async Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var tournaments = await context.PlayerTournaments
+			.AsNoTracking()
+			.Where(item => includeUnassociated || item.ProfileId != null)
+			.Select(item => new { item.Id, item.TournamentName, item.PlayerName, item.StartDate })
+			.ToListAsync();
 
+		lastName = lastName.Trim();
+		firstName = firstName.Trim();
+		return tournaments
+			.Where(item => MatchesName(item.PlayerName, lastName, firstName))
+			.Select(item => ResumePlayerTournamentModel.From(item.Id, item.TournamentName, item.PlayerName, item.StartDate))
+			.ToList();
+	}
 
 	public async Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament)
 	{
