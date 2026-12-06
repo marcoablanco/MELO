@@ -19,8 +19,11 @@ public partial class DashboardPage
 		BtnProfiles.Command = ViewModel.ProfilesCommand;
 		BtnSettings.Command = ViewModel.SettingsCommand;
 
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.TournamentUrl, v => v.BtnOpenTournamentUrl.CommandParameter));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ActiveProfileName, v => v.LblProfile.Text));
+
 		disposables.Add(this.Bind(ViewModel, vm => vm.TournamentUrl, v => v.TxtTournamentUrl.Text));
+
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournaments)
 								 .Subscribe(ShowPlayerTournaments));
 	}
@@ -33,11 +36,11 @@ public partial class DashboardPage
 		foreach (var playerTournament in playerTournaments)
 		{
 			StackPlayerTournaments.Children.Add(new ButtonControl
-			{
-				Text = playerTournament.TournamentName,
-				Command = ViewModel.OpenPlayerTournamentCommand,
-				CommandParameter = playerTournament
-			});
+												{
+													Text = playerTournament.TournamentName,
+													Command = ViewModel.OpenPlayerTournamentCommand,
+													CommandParameter = playerTournament
+												});
 		}
 	}
 }

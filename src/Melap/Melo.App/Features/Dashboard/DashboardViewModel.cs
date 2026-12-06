@@ -26,10 +26,10 @@ public partial class DashboardViewModel : BaseViewModel
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		profileService = serviceProvider.GetRequiredService<IProfileService>();
 
-		SearchCommand = CreateCommand(navigationService.GoToTournamentSearchAsync);
-		OpenTournamentUrlCommand = CreateCommand(OpenTournamentUrlAsync);
-		ProfilesCommand = CreateCommand(navigationService.GoToProfilesAsync);
-		SettingsCommand = CreateCommand(navigationService.GoToSettingsAsync);
+		SearchCommand = CreateCommand(OpenTournamentSearchAsync);
+		OpenTournamentUrlCommand = CreateCommand<string>(OpenTournamentUrlAsync);
+		ProfilesCommand = CreateCommand(OpenProfilesAsync);
+		SettingsCommand = CreateCommand(OpenSettingsAsync);
 		OpenPlayerTournamentCommand = CreateCommand<ResumePlayerTournamentModel>(OpenPlayerTournamentAsync);
 
 		ActiveProfileName = string.Empty;
@@ -47,7 +47,7 @@ public partial class DashboardViewModel : BaseViewModel
 	public partial List<ResumePlayerTournamentModel> PlayerTournaments { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> OpenTournamentUrlCommand { get; }
+	public ReactiveCommand<string, RxVoid> OpenTournamentUrlCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> ProfilesCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> SettingsCommand { get; }
 	public ReactiveCommand<ResumePlayerTournamentModel, RxVoid> OpenPlayerTournamentCommand { get; }
@@ -83,22 +83,42 @@ public partial class DashboardViewModel : BaseViewModel
 		}
 	}
 
+	private Task OpenTournamentSearchAsync()
+	{
+		analyticsService.TrackEvent(EventEnum.OpenTournamentSearch, true);
+		return navigationService.GoToTournamentSearchAsync();
+	}
+
+	private Task OpenProfilesAsync()
+	{
+		analyticsService.TrackEvent(EventEnum.OpenProfiles, true);
+		return navigationService.GoToProfilesAsync();
+	}
+
+	private Task OpenSettingsAsync()
+	{
+		analyticsService.TrackEvent(EventEnum.OpenSettings, true);
+		return navigationService.GoToSettingsAsync();
+	}
+
 	private Task OpenPlayerTournamentAsync(ResumePlayerTournamentModel playerTournament)
 	{
+		analyticsService.TrackEvent(EventEnum.OpenPlayerTournament, true);
 		return navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbId);
 	}
 
-	private async Task OpenTournamentUrlAsync()
+	private async Task OpenTournamentUrlAsync(string url)
 	{
+		analyticsService.TrackEvent(EventEnum.OpenLinkTournament, url);
 		try
 		{
 			var profile = await profileService.GetActiveAsync();
-			if (profile is null)
-				throw new InvalidOperationException("An active profile is required.");
+			profile.EnsureNotNull();
 
-			var playerTournament = await tournamentService.GetFromLinkAsync(TournamentUrl, profile.DbProfileId);
-			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbPlayerTournamentId
-				?? throw new InvalidOperationException("The player tournament ID is missing."));
+			var playerTournament = await tournamentService.GetFromLinkAsync(url, profile.DbProfileId);
+			playerTournament.DbPlayerTournamentId.EnsureNotNull();
+
+			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbPlayerTournamentId);
 		}
 		catch (ArgumentException ex)
 		{

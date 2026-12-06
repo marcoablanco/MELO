@@ -7,11 +7,14 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 	where TViewModel : BaseViewModel
 {
 	private readonly IAnalyticsService analyticsService;
+	private readonly string pageName;
 
 	protected BaseContentPage(IServiceProvider serviceProvider)
 	{
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		ViewModel = serviceProvider.GetRequiredService<TViewModel>();
+
+		pageName = GetType().Name;
 
 		this.WhenActivated(OnActivated);
 	}
@@ -32,6 +35,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		try
 		{
 			base.OnAppearing();
+			analyticsService.TrackPage(pageName);
 			await ViewModel.OnAppearingAsync();
 		}
 		catch (Exception e)

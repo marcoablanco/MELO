@@ -148,9 +148,11 @@ public class PlayerTournamentIntegrationTests
 			.BuildServiceProvider();
 		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
 		var original = CreateTournament();
+		original.ChrUrl = "https://s2.chess-results.com/tnr123.aspx?lan=2&art=9&snr=1";
 		original.Games.Add(new TournamentGameModel(1, "Original", "0"));
 		var saved = await repository.SaveOrUpdateAsync(original);
 		var downloaded = CreateTournament(profileId: null, tournamentName: "Updated", location: "Cádiz");
+		downloaded.ChrUrl = original.ChrUrl;
 		downloaded.Games.Add(new TournamentGameModel(2, "New opponent", "1"));
 		using var cancellation = new CancellationTokenSource();
 		chess.GetAsync(saved.ChrUrl, cancellation.Token).Returns(downloaded);
@@ -165,6 +167,7 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal("New opponent", Assert.Single(updated.Games).Opponent);
 		var reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
 		Assert.Equal("Updated", reloaded.TournamentName);
+		Assert.Equal(original.ChrUrl, reloaded.ChrUrl);
 		Assert.Equal("New opponent", Assert.Single(reloaded.Games).Opponent);
 		await chess.Received(1).GetAsync(saved.ChrUrl, cancellation.Token);
 		await using var verification = new ContextDb(options);

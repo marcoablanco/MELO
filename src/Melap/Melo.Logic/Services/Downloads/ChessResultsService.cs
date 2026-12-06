@@ -30,7 +30,7 @@ internal class ChessResultsService : IChessResultsService
 		playerTournament.ChrTournamentId = Path.GetFileNameWithoutExtension(requestUrl.AbsolutePath).ToLowerInvariant();
 		playerTournament.ChrPlayerNumber = uint.Parse(playerNumber, CultureInfo.InvariantCulture)
 			.ToString(CultureInfo.InvariantCulture);
-		playerTournament.ChrUrl = $"https://chess-results.com/{playerTournament.ChrTournamentId}.aspx?art=9&snr={playerTournament.ChrPlayerNumber}";
+		playerTournament.ChrUrl = url.Trim();
 		playerTournament.UpdatedAt = DateTimeOffset.UtcNow;
 		return playerTournament;
 	}
@@ -225,6 +225,8 @@ internal class ChessResultsService : IChessResultsService
 		var fideRatingIndex = columnNames.FindIndex(header => header.Equals("FIDE", StringComparison.OrdinalIgnoreCase));
 		var nationalRatingIndex = columnNames.FindIndex(header => header.Equals("EloN", StringComparison.OrdinalIgnoreCase)
 																  || header.Equals("RtgN", StringComparison.OrdinalIgnoreCase));
+		var ratingIndex = columnNames.FindIndex(header => header.Equals("Elo", StringComparison.OrdinalIgnoreCase)
+														 || header.Equals("Rtg", StringComparison.OrdinalIgnoreCase));
 		var resultIndex = FindColumn(columnNames, "Res.");
 
 		foreach (var row in table.SelectNodes("./tr[position()>1]") ?? Enumerable.Empty<HtmlNode>())
@@ -237,12 +239,23 @@ internal class ChessResultsService : IChessResultsService
 			if (!int.TryParse(roundText, NumberStyles.None, CultureInfo.InvariantCulture, out var round) || round <= 0)
 				throw new InvalidDataException("The game round has an unexpected format.");
 
+			var fideRating = fideRatingIndex < 0 ? null : ReadRating(ReadText(cells[fideRatingIndex]));
+			var nationalRating = nationalRatingIndex < 0 ? null : ReadRating(ReadText(cells[nationalRatingIndex]));
+			if (ratingIndex >= 0 && (fideRating is null || nationalRating is null))
+			{
+				var rating = ReadRating(ReadText(cells[ratingIndex]));
+				if (nationalRating is null)
+					nationalRating = rating;
+				else
+					fideRating = rating;
+			}
+
 			games.Add(new TournamentGameModel(
 				round,
 				ReadText(cells[opponentIndex]),
 				ReadText(cells[resultIndex]),
-				fideRatingIndex < 0 ? null : ReadRating(ReadText(cells[fideRatingIndex])),
-				nationalRatingIndex < 0 ? null : ReadRating(ReadText(cells[nationalRatingIndex]))));
+				fideRating,
+				nationalRating));
 		}
 	}
 

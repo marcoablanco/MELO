@@ -1,26 +1,26 @@
 namespace Melo.Logic.Services.Analytics;
 
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using System.Text.Json;
+using System.Diagnostics;
+using System.Text;
 
 public class AnalyticsService : IAnalyticsService
 {
-	private readonly ILogger<AnalyticsService> logger;
+	private static uint lineCounter = 0;
 
 	public AnalyticsService(IServiceProvider serviceProvider)
 	{
-		logger = serviceProvider.GetRequiredService<ILogger<AnalyticsService>>();
 	}
 
 	public bool UserConsent { get; set; }
 
-	public void TrackEvent(EventEnum eventName)
+	public void TrackEvent(EventEnum eventName, bool requireConsent = false)
 	{
+		if (requireConsent && !UserConsent)
+			return;
 		TrackEvent(eventName, null);
 	}
 
-	public void TrackEvent(EventEnum eventName, string url, Dictionary<string, string>? properties)
+	public void TrackEvent(EventEnum eventName, string url, Dictionary<string, string>? properties = null)
 	{
 		if (UserConsent)
 		{
@@ -36,12 +36,21 @@ public class AnalyticsService : IAnalyticsService
 	public void TrackEvent(EventEnum eventName, Dictionary<string, string>? properties)
 	{
 		if (UserConsent)
-			logger.LogInformation("Analytics event {EventName}. Properties: {Properties}",
-				eventName, JsonSerializer.Serialize(properties));
-		else
-			logger.LogDebug("Analytics event {EventName}. Properties: {Properties}",
-				eventName, JsonSerializer.Serialize(properties));
+		{
+		}
+
+		WriteLineLog($"Analytics event {eventName}", properties);
 	}
+
+
+	public void TrackPage(string pageName)
+	{
+		if (UserConsent)
+			TrackEvent(EventEnum.PageView, new Dictionary<string, string> { { "PageName", pageName } });
+		else
+			TrackEvent(EventEnum.PageView);
+	}
+
 
 	public void TrackError(Exception exception)
 	{
@@ -63,6 +72,34 @@ public class AnalyticsService : IAnalyticsService
 
 	public void TrackError(Exception exception, Dictionary<string, string>? properties)
 	{
-		logger.LogError(exception, "Analytics error. Properties: {Properties}", JsonSerializer.Serialize(properties));
+		WriteLineLog($"Analytics error. Exception: {GetExceptionString(exception)}", properties);
+	}
+
+	private void WriteLineLog(string message, Dictionary<string, string>? properties)
+	{
+		lineCounter++;
+		Debug.WriteLine($"#######-{lineCounter:D6}: {message}. {GetPropertiesString(properties)}");
+	}
+
+	private string GetPropertiesString(Dictionary<string, string>? properties)
+	{
+		if (properties.IsNull())
+			return string.Empty;
+
+		StringBuilder sb = new StringBuilder("Properties:");
+		foreach (var kvp in properties)
+			sb.AppendLine($"{kvp.Key}: {kvp.Value}.");
+
+		return sb.ToString();
+	}
+
+	private string GetExceptionString(Exception exception, string title = "EXCEPTION")
+	{
+		StringBuilder sb = new StringBuilder($"--- {title} ---: {exception.Message}.");
+		sb.AppendLine($"StackTrace: {exception.StackTrace}");
+		if (exception.InnerException is not null)
+			sb.AppendLine(GetExceptionString(exception.InnerException, "Inner Exception"));
+
+		return sb.ToString();
 	}
 }

@@ -3,7 +3,6 @@ namespace Melo.Logic.Tests;
 using Melo.Logic.AppConfiguration;
 using Melo.Logic.Services.Analytics;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Xunit;
 
 public class AnalyticsServiceTests
@@ -11,22 +10,17 @@ public class AnalyticsServiceTests
 	[Fact]
 	public void TrackEventLogsNameAndProperties()
 	{
-		var logger = new RecordingLogger();
-		using var serviceProvider = new ServiceCollection()
-			.AddSingleton<ILogger<AnalyticsService>>(logger)
-			.BuildServiceProvider();
-		var service = new AnalyticsService(serviceProvider) { UserConsent = true };
+		var entries = new List<string>();
+		var service = new AnalyticsService(entries.Add) { UserConsent = true };
 		var properties = new Dictionary<string, string> { ["screen"] = "dashboard" };
 
-		service.TrackEvent((EventEnum)1, properties);
-		service.TrackEvent((EventEnum)2);
+		service.TrackEvent(EventEnum.AppResume, properties);
+		service.TrackEvent(EventEnum.AppSleep);
 
-		Assert.Equal(2, logger.Entries.Count);
-		Assert.Equal(LogLevel.Information, logger.Entries[0].Level);
-		Assert.Contains("1", logger.Entries[0].Message);
-		Assert.Contains("\"screen\":\"dashboard\"", logger.Entries[0].Message);
-		Assert.Equal(LogLevel.Information, logger.Entries[1].Level);
-		Assert.Contains("2", logger.Entries[1].Message);
+		Assert.Equal(2, entries.Count);
+		Assert.Contains("Analytics event AppResume.", entries[0]);
+		Assert.Contains("screen: dashboard", entries[0]);
+		Assert.Contains("Analytics event AppSleep.", entries[1]);
 	}
 
 	[Theory]
@@ -34,12 +28,8 @@ public class AnalyticsServiceTests
 	[InlineData(false)]
 	public void UrlOverloadsPreservePropertiesAndRespectConsent(bool consent)
 	{
-		var logger = new RecordingLogger();
-		using var serviceProvider = new ServiceCollection()
-			.AddSingleton<ILogger<AnalyticsService>>(logger)
-			.BuildServiceProvider();
-		IAnalyticsService service = new AnalyticsService(serviceProvider);
-		service.UserConsent = consent;
+		var entries = new List<string>();
+		IAnalyticsService service = new AnalyticsService(entries.Add) { UserConsent = consent };
 		var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
 			["url"] = "original",
@@ -47,69 +37,70 @@ public class AnalyticsServiceTests
 		};
 		var exception = new InvalidOperationException("Example error");
 
-		service.TrackEvent((EventEnum)1, "new-url", properties);
+		service.TrackEvent(EventEnum.AppResume, "new-url", properties);
 		service.TrackError(exception, "new-url", properties);
-		service.TrackEvent((EventEnum)2, "new-url", null);
+		service.TrackEvent(EventEnum.AppSleep, "new-url", null);
 		service.TrackError(exception, "new-url", null);
 
 		Assert.Equal(2, properties.Count);
 		Assert.Equal("original", properties["url"]);
-		Assert.Equal(4, logger.Entries.Count);
-		Assert.Equal(consent ? LogLevel.Information : LogLevel.Debug, logger.Entries[0].Level);
-		Assert.Equal(LogLevel.Error, logger.Entries[1].Level);
-		Assert.Equal(consent ? LogLevel.Information : LogLevel.Debug, logger.Entries[2].Level);
-		Assert.Equal(LogLevel.Error, logger.Entries[3].Level);
-
-		foreach (var entry in logger.Entries)
+		Assert.Equal(4, entries.Count);
+		Assert.Contains("screen: dashboard", entries[0]);
+		Assert.Contains("screen: dashboard", entries[1]);
+		Assert.Contains("Example error", entries[1]);
+		Assert.Contains("Example error", entries[3]);
+		foreach (var entry in entries)
 		{
 			if (consent)
-				Assert.Contains("new-url", entry.Message);
+				Assert.Contains("new-url", entry);
 			else
-				Assert.DoesNotContain("new-url", entry.Message);
+				Assert.DoesNotContain("new-url", entry);
 		}
 	}
 
 	[Fact]
-	public void TrackEventLogsDebugWithoutConsent()
+	public void TrackEventLogsWithoutConsent()
 	{
-		var logger = new RecordingLogger();
-		using var serviceProvider = new ServiceCollection()
-			.AddSingleton<ILogger<AnalyticsService>>(logger)
-			.BuildServiceProvider();
-		var service = new AnalyticsService(serviceProvider);
+		var entries = new List<string>();
+		var service = new AnalyticsService(entries.Add);
 
-		service.TrackEvent((EventEnum)1);
-		service.TrackEvent((EventEnum)2, new Dictionary<string, string> { ["screen"] = "dashboard" });
-		service.TrackEvent((EventEnum)3, "url", null);
+		service.TrackEvent(EventEnum.AppResume);
+		service.TrackEvent(EventEnum.AppSleep, new Dictionary<string, string> { ["screen"] = "dashboard" });
+		service.TrackEvent(EventEnum.PageView, "new-url", null);
 
-		Assert.Equal(3, logger.Entries.Count);
-		Assert.All(logger.Entries, entry => Assert.Equal(LogLevel.Debug, entry.Level));
-		Assert.Contains("1", logger.Entries[0].Message);
-		Assert.Contains("\"screen\":\"dashboard\"", logger.Entries[1].Message);
-		Assert.DoesNotContain("url", logger.Entries[2].Message);
+		Assert.Equal(3, entries.Count);
+		Assert.Contains("Analytics event AppResume.", entries[0]);
+		Assert.Contains("screen: dashboard", entries[1]);
+		Assert.DoesNotContain("new-url", entries[2]);
 	}
 
 	[Fact]
 	public void TrackErrorLogsExceptionAndProperties()
 	{
-		var logger = new RecordingLogger();
-		using var serviceProvider = new ServiceCollection()
-			.AddSingleton<ILogger<AnalyticsService>>(logger)
-			.BuildServiceProvider();
-		var service = new AnalyticsService(serviceProvider);
-		var exception = new InvalidOperationException("Example error");
+		var entries = new List<string>();
+		var service = new AnalyticsService(entries.Add);
+		Exception exception;
+		try
+		{
+			throw new InvalidOperationException("Example error", new ArgumentException("Inner error"));
+		}
+		catch (Exception caught)
+		{
+			exception = caught;
+		}
 		var properties = new Dictionary<string, string> { ["operation"] = "save" };
 
 		service.TrackError(exception, properties);
 		service.TrackError(exception);
 
-		Assert.Equal(2, logger.Entries.Count);
-		Assert.All(logger.Entries, entry =>
+		Assert.Equal(2, entries.Count);
+		Assert.All(entries, entry =>
 		{
-			Assert.Equal(LogLevel.Error, entry.Level);
-			Assert.Same(exception, entry.Exception);
+			Assert.Contains("Example error", entry);
+			Assert.Contains("Inner error", entry);
+			Assert.Contains(exception.StackTrace!, entry);
 		});
-		Assert.Contains("\"operation\":\"save\"", logger.Entries[0].Message);
+		Assert.Contains("operation: save", entries[0]);
 	}
 
 	[Fact]
@@ -121,25 +112,5 @@ public class AnalyticsServiceTests
 			.BuildServiceProvider();
 
 		Assert.IsType<AnalyticsService>(serviceProvider.GetRequiredService<IAnalyticsService>());
-	}
-
-	private class RecordingLogger : ILogger<AnalyticsService>
-	{
-		public RecordingLogger()
-		{
-			Entries = new List<(LogLevel Level, string Message, Exception? Exception)>();
-		}
-
-		public List<(LogLevel Level, string Message, Exception? Exception)> Entries { get; }
-
-		public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
-
-		public bool IsEnabled(LogLevel logLevel) => true;
-
-		public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
-								Func<TState, Exception?, string> formatter)
-		{
-			Entries.Add((logLevel, formatter(state, exception), exception));
-		}
 	}
 }

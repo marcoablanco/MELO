@@ -87,15 +87,44 @@ public class ChessResultsServiceTests
 		Assert.Equal(player.StartDate, player.EndDate);
 		Assert.Equal("tnr1403730", player.ChrTournamentId);
 		Assert.Equal("42", player.ChrPlayerNumber);
-		Assert.Equal("https://chess-results.com/tnr1403730.aspx?art=9&snr=42", player.ChrUrl);
+		Assert.Equal("https://s2.chess-results.com/tnr1403730.aspx?lan=2&art=9&snr=42", player.ChrUrl);
 		Assert.NotNull(player.UpdatedAt);
 		Assert.Equal(2, requests.Count);
 		Assert.Equal(HttpMethod.Get, requests[0].Method);
 		Assert.Equal(HttpMethod.Post, requests[1].Method);
+		Assert.Equal("s2.chess-results.com", requests[0].Url!.Host);
+		Assert.Equal("s2.chess-results.com", requests[1].Url!.Host);
 		Assert.Equal("/tnr1403730.aspx", requests[1].Url!.AbsolutePath);
 		Assert.Contains("__VIEWSTATE=", requests[1].Body);
 		Assert.Contains("__EVENTVALIDATION=", requests[1].Body);
 		Assert.Contains("cb_alleDetails=", requests[1].Body);
+	}
+
+	[Theory]
+	[InlineData("https://chess-results.com/tnr1403730.aspx?art=9&snr=42")]
+	[InlineData("https://s1.chess-results.com/tnr1403730.aspx?lan=2&art=9&snr=42&flag=30")]
+	[InlineData("https://s2.chess-results.com/tnr1403730.aspx?art=9&snr=42")]
+	public async Task PreservesOriginalUrlWhenDownloadingAgain(string url)
+	{
+		var requests = new List<Uri>();
+		var handler = new TestHttpMessageHandler(request =>
+		{
+			requests.Add(request.RequestUri!);
+			return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+			{
+				Content = new StringContent(ReadFixture("marco-blanco-chiclana-con-detalles.html")),
+				RequestMessage = request
+			});
+		});
+		var service = CreateService(new HttpClient(handler));
+
+		var player = await service.GetAsync($" {url} ");
+		var updated = await service.GetAsync(player.ChrUrl);
+
+		Assert.Equal(url, player.ChrUrl);
+		Assert.Equal(url, updated.ChrUrl);
+		Assert.Equal(new Uri(url).Host, requests[0].Host);
+		Assert.Equal(new Uri(url).Host, requests[1].Host);
 	}
 
 	[Fact]
@@ -214,6 +243,32 @@ public class ChessResultsServiceTests
 		Assert.Null(game.OpponentFideRating);
 		Assert.Null(game.OpponentNationalRating);
 		Assert.Equal("½", game.Result);
+	}
+
+	[Theory]
+	[InlineData("Rtg", "", "", "1600", null, 1600)]
+	[InlineData("Elo", "", "", "1600", null, 1600)]
+	[InlineData("Rtg", "1700", "", "1600", 1700, 1600)]
+	[InlineData("Rtg", "", "1500", "1600", 1600, 1500)]
+	[InlineData("Rtg", "1700", "1500", "1600", 1700, 1500)]
+	[InlineData("Rtg", "", "", "0", null, null)]
+	public void AssignsGenericRatingToMissingRating(string header, string fide, string national, string rating,
+												   int? expectedFide, int? expectedNational)
+	{
+		var html = $"""
+			<div id="F7"><div><h2>Open</h2></div>
+			  <table class="CRs1"><tr><td>Name</td><td>Player</td></tr></table>
+			  <table class="CRs1">
+			    <tr><th>Rd.</th><th>Name</th><th>FIDE</th><th>EloN</th><th>{header}</th><th>Res.</th></tr>
+			    <tr><td>1</td><td>Opponent</td><td>{fide}</td><td>{national}</td><td>{rating}</td><td>1</td></tr>
+			  </table>
+			</div>
+			""";
+
+		var game = Assert.Single(CreateService().Parse(html).Games);
+
+		Assert.Equal(expectedFide, game.OpponentFideRating);
+		Assert.Equal(expectedNational, game.OpponentNationalRating);
 	}
 
 	[Theory]
