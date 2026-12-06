@@ -1,10 +1,8 @@
 namespace Melo.Logic.Models;
 
-using Melo.Logic.Services.Database.Models;
-
 public class PlayerTournamentModel
 {
-	public PlayerTournamentModel(string tournamentName, List<TournamentGameModel> games, string playerName = "", int? fideRating = null, int? nationalRating = null, DateOnly? startDate = null, DateOnly? endDate = null, uint? dbPlayerTournamentId = null, uint? dbProfileId = null, string chrTournamentId = "", string chrPlayerNumber = "", string chrUrl = "", DateTimeOffset? updatedAt = null)
+	public PlayerTournamentModel(string tournamentName, List<TournamentGameModel> games, string playerName = "", int? fideRating = null, int? nationalRating = null, DateOnly? startDate = null, DateOnly? endDate = null, uint? dbPlayerTournamentId = null, uint? dbProfileId = null, string chrTournamentId = "", string chrPlayerNumber = "", string chrUrl = "", DateTimeOffset? updatedAt = null, string? location = null)
 	{
 		TournamentName = tournamentName;
 		Games = games;
@@ -13,6 +11,7 @@ public class PlayerTournamentModel
 		NationalRating = nationalRating;
 		StartDate = startDate;
 		EndDate = endDate;
+		Location = location;
 		DbPlayerTournamentId = dbPlayerTournamentId;
 		DbProfileId = dbProfileId;
 		ChrTournamentId = chrTournamentId;
@@ -34,18 +33,6 @@ public class PlayerTournamentModel
 	public int? NationalRating { get; }
 	public DateOnly? StartDate { get; }
 	public DateOnly? EndDate { get; }
+	public string? Location { get; }
 
-	internal static PlayerTournamentModel From(PlayerTournamentDb playerTournament)
-	{
-		playerTournament.EnsureNotNull();
-		playerTournament.ChrTournamentId.EnsureNotNullOrEmpty();
-		playerTournament.ChrPlayerNumber.EnsureNotNullOrEmpty();
-
-		var games = playerTournament.Games
-									.OrderBy(g => g.Round)
-									.Select(g => new TournamentGameModel(g.Round, g.Opponent, g.Result, g.OpponentFideRating, g.OpponentNationalRating))
-									.ToList();
-
-		return new PlayerTournamentModel(playerTournament.TournamentName, games, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt);
-	}
 }

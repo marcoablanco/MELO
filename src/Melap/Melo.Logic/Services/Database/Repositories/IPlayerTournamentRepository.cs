@@ -1,9 +1,12 @@
 namespace Melo.Logic.Services.Database.Repositories;
 
-using Melo.Logic.Services.Database.Models;
+using Melo.Logic.Models;
 
 internal interface IPlayerTournamentRepository
 {
-	Task<PlayerTournamentDb> GetAsync(uint id);
-	Task<PlayerTournamentDb> SaveOrUpdateAsync(PlayerTournamentDb tournamentToDb);
+	Task<PlayerTournamentModel> GetAsync(uint id);
+	Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId, int quantity);
+
+
+	Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament);
 }

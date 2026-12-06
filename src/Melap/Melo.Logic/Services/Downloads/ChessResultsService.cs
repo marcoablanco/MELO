@@ -165,11 +165,14 @@ internal class ChessResultsService : IChessResultsService
 		var fideRating = ReadRating(ReadField(tables[0], "Rating international", "Elo internacional"));
 		var nationalRating = ReadRating(ReadField(tables[0], "Rating national", "Elo nacional"));
 		var (startDate, endDate) = ReadDates(title!.ParentNode);
+		var location = ReadField(title.ParentNode, "Location", "Lugar");
+		if (string.IsNullOrWhiteSpace(location))
+			location = null;
 		if (tables.Count > 1)
 			ReadGames(tables[1], games);
 
 		return new PlayerTournamentModel(tournamentName, games, playerName,
-			fideRating, nationalRating, startDate, endDate);
+			fideRating, nationalRating, startDate, endDate, location: location);
 	}
 
 	private string? ReadField(HtmlNode container, params string[] labels)

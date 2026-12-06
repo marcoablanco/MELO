@@ -34,6 +34,9 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<int?>("FideRating")
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("Location")
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("NationalRating")
                     .HasColumnType("INTEGER");
 

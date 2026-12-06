@@ -40,3 +40,6 @@ de la feature, pero no la lógica que también necesitaría otra salida.
 Las interfaces y las implementaciones de repositorios son `internal`. Las
 features acceden a los datos mediante servicios públicos de `Melo.Logic`, que
 llaman a los repositorios y no exponen entidades de base de datos.
+- Las entidades de base de datos y su conversión quedan dentro de
+  `Services\Database`. Los repositorios reciben y devuelven modelos de lógica,
+  no entidades de base de datos.

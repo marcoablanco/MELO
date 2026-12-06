@@ -1,6 +1,5 @@
 namespace Melo.Logic.Services.Profiles;
 
-using Melo.Logic.Services.Database.Models;
 using Melo.Logic.Services.Database.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Melo.Logic.Models;
@@ -16,7 +15,7 @@ internal class ProfileService : IProfileService
 
 	public async Task<ProfileModel> CreateAsync(string name)
 	{
-		return ToModel(await repository.CreateAsync(name));
+		return await repository.CreateAsync(name);
 	}
 
 	public async Task<ProfileModel> GetProfileAsync(uint? profileId)
@@ -24,22 +23,17 @@ internal class ProfileService : IProfileService
 		var profile = await repository.GetProfileAsync(profileId);
 		profile.EnsureNotNull();
 
-		return ToModel(profile);
+		return profile;
 	}
 
 	public async Task<List<ProfileModel>> GetAllAsync()
 	{
-		var profiles = await repository.GetAllAsync();
-
-		return profiles.Select(ToModel)
-					   .ToList();
+		return await repository.GetAllAsync();
 	}
 
 	public async Task<ProfileModel?> GetActiveAsync()
 	{
-		var profile = await repository.GetActiveAsync();
-
-		return profile is null ? null : ToModel(profile);
+		return await repository.GetActiveAsync();
 	}
 
 	public Task RenameAsync(uint profileId, string name)
@@ -52,8 +46,4 @@ internal class ProfileService : IProfileService
 		return repository.SetActiveAsync(profileId);
 	}
 
-	private ProfileModel ToModel(ProfileDb profile)
-	{
-		return new ProfileModel(profile.Id, profile.Name, profile.IsActive, profile.CreatedAt);
-	}
 }

@@ -83,6 +83,7 @@ public class ChessResultsServiceTests
 		var player = await service.GetAsync("https://s2.chess-results.com/tnr1403730.aspx?lan=2&art=9&snr=42");
 
 		Assert.Equal(new DateOnly(2026, 5, 23), player.StartDate);
+		Assert.Equal("Chiclana", player.Location);
 		Assert.Equal(player.StartDate, player.EndDate);
 		Assert.Equal("tnr1403730", player.ChrTournamentId);
 		Assert.Equal("42", player.ChrPlayerNumber);
@@ -135,6 +136,30 @@ public class ChessResultsServiceTests
 		await Assert.ThrowsAsync<InvalidDataException>(() =>
 			CreateService(new HttpClient(handler)).GetAsync("https://s2.chess-results.com/tnr1403730.aspx?art=9&snr=42"));
 		Assert.Equal(1, calls);
+	}
+
+	[Fact]
+	public void MissingTournamentLocationDoesNotUsePlayerClub()
+	{
+		const string html = """
+			<div id="F7"><div><h2>Open</h2></div>
+			<table class="CRs1"><tr><td>Name</td><td>Player</td></tr><tr><td>Club/Ciudad</td><td>Club</td></tr></table></div>
+			""";
+
+		Assert.Null(CreateService().Parse(html).Location);
+	}
+
+	[Theory]
+	[InlineData("Location", "  Chess Hall  ", "Chess Hall")]
+	[InlineData("Lugar", "  ", null)]
+	public void ParsesOptionalTournamentLocation(string label, string value, string? expected)
+	{
+		var html = $"""
+			<div id="F7"><div><h2>Open</h2><table><tr><td>{label}</td><td>{value}</td></tr></table></div>
+			<table class="CRs1"><tr><td>Name</td><td>Player</td></tr></table></div>
+			""";
+
+		Assert.Equal(expected, CreateService().Parse(html).Location);
 	}
 
 	[Fact]

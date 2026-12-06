@@ -1,6 +1,8 @@
 namespace Melo.Logic.Services.Database.Repositories;
 
 using Melo.Logic.Services.Database.Models;
+using Melo.Logic.Services.Database.Models.Builders;
+using Melo.Logic.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -14,17 +16,34 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 	}
 
 
-	public async Task<PlayerTournamentDb> GetAsync(uint id)
+	public async Task<PlayerTournamentModel> GetAsync(uint id)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
-		return await context.PlayerTournaments
+		var tournament = await context.PlayerTournaments
 							.AsNoTracking()
 							.Include(item => item.Games.OrderBy(game => game.Round))
 							.SingleAsync(item => item.Id == id);
+		return new PlayerTournamentModelBuilder(tournament).Build();
 	}
 
-	public async Task<PlayerTournamentDb> SaveOrUpdateAsync(PlayerTournamentDb tournamentToDb)
+	public async Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId, int quantity)
 	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var tournaments = await context.PlayerTournaments
+								.AsNoTracking()
+								.Where(item => item.ProfileId == profileId)
+								.OrderByDescending(item => item.UpdatedAt)
+								.Take(quantity)
+								.ToListAsync();
+		return tournaments.Select(t => ResumePlayerTournamentModel.From(t.Id, t.TournamentName, t.PlayerName, t.StartDate))
+						  .ToList();
+	}
+
+
+
+	public async Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament)
+	{
+		var tournamentToDb = new PlayerTournamentDbBuilder(tournament).Build();
 		await using var context = await contextFactory.CreateDbContextAsync();
 
 		PlayerTournamentDb? localTournament;
@@ -42,10 +61,10 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 																	 && item.ChrPlayerNumber == tournamentToDb.ChrPlayerNumber);
 		}
 
-		if (localTournament.IsNotNull())
-			return await UpdateAsync(context, localTournament, tournamentToDb);
-
-		return await CreateAsync(context, tournamentToDb);
+		var savedTournament = localTournament.IsNotNull()
+			? await UpdateAsync(context, localTournament, tournamentToDb)
+			: await CreateAsync(context, tournamentToDb);
+		return new PlayerTournamentModelBuilder(savedTournament).Build();
 	}
 
 	private async Task<PlayerTournamentDb> CreateAsync(ContextDb context, PlayerTournamentDb tournamentToDb)
@@ -58,9 +77,8 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 
 	private async Task<PlayerTournamentDb> UpdateAsync(ContextDb context, PlayerTournamentDb localTournament, PlayerTournamentDb tournamentToDb)
 	{
-		if (localTournament.ProfileId.HasValue && tournamentToDb.ProfileId.HasValue
-			&& localTournament.ProfileId != tournamentToDb.ProfileId)
-			throw new InvalidOperationException("The player is already associated with a different profile.");
+		localTournament.EnsureThat(tournament => !tournament.ProfileId.HasValue || !tournamentToDb.ProfileId.HasValue
+			|| tournament.ProfileId == tournamentToDb.ProfileId, "The player is already associated with a different profile.");
 
 		await using var transaction = await context.Database.BeginTransactionAsync();
 		context.TournamentGames.RemoveRange(localTournament.Games);
@@ -76,6 +94,7 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		localTournament.NationalRating = tournamentToDb.NationalRating;
 		localTournament.StartDate = tournamentToDb.StartDate;
 		localTournament.EndDate = tournamentToDb.EndDate;
+		localTournament.Location = tournamentToDb.Location;
 		localTournament.UpdatedAt = tournamentToDb.UpdatedAt;
 		localTournament.Games = tournamentToDb.Games.OrderBy(game => game.Round)
 											.Select(game => new TournamentGameDb

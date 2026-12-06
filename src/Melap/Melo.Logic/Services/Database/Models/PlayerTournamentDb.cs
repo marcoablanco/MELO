@@ -21,6 +21,7 @@ public class PlayerTournamentDb
 	public int? NationalRating { get; set; }
 	public DateOnly? StartDate { get; set; }
 	public DateOnly? EndDate { get; set; }
+	public string? Location { get; set; }
 	public List<TournamentGameDb> Games { get; set; }
 	public DateTimeOffset UpdatedAt { get; set; }
 }

@@ -76,11 +76,85 @@ public class PlayerTournamentIntegrationTests
 		Assert.NotNull(result.DbPlayerTournamentId);
 		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
 		var saved = await repository.GetAsync(result.DbPlayerTournamentId.Value);
-		Assert.Equal(1u, saved.ProfileId);
+		Assert.Equal(1u, saved.DbProfileId);
 		Assert.Equal(1700, saved.FideRating);
 		Assert.Equal(new DateOnly(2026, 5, 23), saved.StartDate);
 		Assert.Equal(1500, Assert.Single(saved.Games).OpponentFideRating);
 		await chess.Received(1).GetAsync(url, cancellation.Token);
+	}
+
+	[Fact]
+	public async Task ExplicitUpdateDownloadsSavedUrlAndReplacesTheSameTournament()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Profiles.Add(new ProfileDb("Alex"));
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		var chess = Substitute.For<IChessResultsService>();
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton(chess)
+			.AddSingleton<IPlayerTournamentRepository, PlayerTournamentRepository>()
+			.BuildServiceProvider();
+		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
+		var original = CreateTournament();
+		original.Games.Add(new TournamentGameModel(1, "Original", "0"));
+		var saved = await repository.SaveOrUpdateAsync(original);
+		var downloaded = CreateTournament(profileId: null, tournamentName: "Updated", location: "Cádiz");
+		downloaded.Games.Add(new TournamentGameModel(2, "New opponent", "1"));
+		using var cancellation = new CancellationTokenSource();
+		chess.GetAsync(saved.ChrUrl, cancellation.Token).Returns(downloaded);
+		ITournamentService service = new TournamentService(services);
+
+		var updated = await service.UpdatePlayerTournamentAsync(saved.DbPlayerTournamentId!.Value, 1, cancellation.Token);
+
+		Assert.Equal(saved.DbPlayerTournamentId, updated.DbPlayerTournamentId);
+		Assert.Equal(1u, updated.DbProfileId);
+		Assert.Equal("Updated", updated.TournamentName);
+		Assert.Equal("Cádiz", updated.Location);
+		Assert.Equal("New opponent", Assert.Single(updated.Games).Opponent);
+		var reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
+		Assert.Equal("Updated", reloaded.TournamentName);
+		Assert.Equal("New opponent", Assert.Single(reloaded.Games).Opponent);
+		await chess.Received(1).GetAsync(saved.ChrUrl, cancellation.Token);
+		await using var verification = new ContextDb(options);
+		Assert.Equal(1, await verification.PlayerTournaments.CountAsync());
+	}
+
+	[Fact]
+	public async Task ExplicitUpdateRejectsDifferentProfileWithoutSaving()
+	{
+		var existing = CreateTournament(dbId: 7);
+		var repository = new TestPlayerTournamentRepository(existing);
+		var chess = Substitute.For<IChessResultsService>();
+		using var services = new ServiceCollection().AddSingleton<IPlayerTournamentRepository>(repository).AddSingleton(chess).BuildServiceProvider();
+		ITournamentService service = new TournamentService(services);
+
+		await Assert.ThrowsAsync<InvalidOperationException>(() => service.UpdatePlayerTournamentAsync(7, 2));
+		await chess.DidNotReceive().GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
+		Assert.False(repository.Saved);
+	}
+
+	[Fact]
+	public async Task ExplicitUpdateDoesNotSaveWhenDownloadFails()
+	{
+		var existing = CreateTournament(dbId: 7);
+		var repository = new TestPlayerTournamentRepository(existing);
+		var chess = Substitute.For<IChessResultsService>();
+		chess.GetAsync(existing.ChrUrl, Arg.Any<CancellationToken>()).Returns(_ => Task.FromException<PlayerTournamentModel>(new HttpRequestException()));
+		using var services = new ServiceCollection().AddSingleton<IPlayerTournamentRepository>(repository).AddSingleton(chess).BuildServiceProvider();
+		ITournamentService service = new TournamentService(services);
+
+		await Assert.ThrowsAsync<HttpRequestException>(() => service.UpdatePlayerTournamentAsync(7, 1));
+		Assert.False(repository.Saved);
 	}
 
 	[Fact]
@@ -101,12 +175,12 @@ public class PlayerTournamentIntegrationTests
 		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
 		var repository = new PlayerTournamentRepository(services);
 		var item = CreateTournament();
-		item.Games.Add(new TournamentGameDb { Round = 10, Opponent = "Tenth", Result = "1" });
-		item.Games.Add(new TournamentGameDb { Round = 2, Opponent = "Second", Result = "0", OpponentNationalRating = 1400 });
-		item.Games.Add(new TournamentGameDb { Round = 1, Opponent = "First", Result = "1", OpponentFideRating = 1500 });
+		item.Games.Add(new TournamentGameModel(10, "Tenth", "1"));
+		item.Games.Add(new TournamentGameModel(2, "Second", "0", opponentNationalRating: 1400));
+		item.Games.Add(new TournamentGameModel(1, "First", "1", opponentFideRating: 1500));
 
 		var saved = await repository.SaveOrUpdateAsync(item);
-		var loaded = await repository.GetAsync(saved.Id);
+		var loaded = await repository.GetAsync(saved.DbPlayerTournamentId!.Value);
 		Assert.Equal(new[] { "First", "Second", "Tenth" }, loaded.Games.Select(game => game.Opponent));
 		Assert.Equal(1500, loaded.Games[0].OpponentFideRating);
 		Assert.Equal(1400, loaded.Games[1].OpponentNationalRating);
@@ -114,22 +188,24 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal(1600, loaded.NationalRating);
 		Assert.Equal(new DateOnly(2026, 5, 23), loaded.StartDate);
 		Assert.Equal(new DateOnly(2026, 5, 24), loaded.EndDate);
+		Assert.Equal("Chiclana", loaded.Location);
 
-		var update = CreateTournament();
-		update.TournamentName = "Updated";
-		update.FideRating = null;
-		update.Games.Add(new TournamentGameDb { Round = 1, Opponent = "New", Result = "½" });
+		var update = CreateTournament(tournamentName: "Updated", fideRating: null, location: "Cádiz");
+		update.Games.Add(new TournamentGameModel(1, "New", "½"));
 		await repository.SaveOrUpdateAsync(update);
 
-		loaded = await repository.GetAsync(saved.Id);
-		Assert.Equal(1u, loaded.ProfileId);
+		loaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
+		Assert.Equal(1u, loaded.DbProfileId);
 		Assert.Equal("Updated", loaded.TournamentName);
 		Assert.Null(loaded.FideRating);
+		Assert.Equal("Cádiz", loaded.Location);
 		Assert.Equal("New", Assert.Single(loaded.Games).Opponent);
 		var updatedAgain = await repository.SaveOrUpdateAsync(update);
 		Assert.Equal("New", Assert.Single(updatedAgain.Games).Opponent);
+		await repository.SaveOrUpdateAsync(CreateTournament(location: null));
+		Assert.Null((await repository.GetAsync(saved.DbPlayerTournamentId.Value)).Location);
 		await using var verification = new ContextDb(options);
-		Assert.Single(await verification.TournamentGames.ToListAsync());
+		Assert.Empty(await verification.TournamentGames.ToListAsync());
 	}
 
 	[Fact]
@@ -150,17 +226,14 @@ public class PlayerTournamentIntegrationTests
 		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
 		var repository = new PlayerTournamentRepository(services);
 		var saved = await repository.SaveOrUpdateAsync(CreateTournament());
-		var update = CreateTournament();
-		update.Id = saved.Id;
-		update.ProfileId = null;
-		update.TournamentName = "Updated";
+		var update = CreateTournament(dbId: saved.DbPlayerTournamentId, profileId: null, tournamentName: "Updated");
 		var updated = await repository.SaveOrUpdateAsync(update);
 
-		Assert.Equal(saved.Id, updated.Id);
-		Assert.Equal(1u, updated.ProfileId);
-		update.ProfileId = 2;
+		Assert.Equal(saved.DbPlayerTournamentId, updated.DbPlayerTournamentId);
+		Assert.Equal(1u, updated.DbProfileId);
+		update.DbProfileId = 2;
 		await Assert.ThrowsAsync<InvalidOperationException>(() => repository.SaveOrUpdateAsync(update));
-		Assert.Equal(1u, (await repository.GetAsync(saved.Id)).ProfileId);
+		Assert.Equal(1u, (await repository.GetAsync(saved.DbPlayerTournamentId!.Value)).DbProfileId);
 	}
 
 	[Fact]
@@ -181,16 +254,15 @@ public class PlayerTournamentIntegrationTests
 		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
 		var repository = new PlayerTournamentRepository(services);
 		var item = CreateTournament();
-		item.Games.Add(new TournamentGameDb { Round = 1, Opponent = "Original" });
+		item.Games.Add(new TournamentGameModel(1, "Original", ""));
 		var saved = await repository.SaveOrUpdateAsync(item);
 
-		var invalidUpdate = CreateTournament();
-		invalidUpdate.TournamentName = "Invalid update";
-		invalidUpdate.Games.Add(new TournamentGameDb { Round = 1, Opponent = "First" });
-		invalidUpdate.Games.Add(new TournamentGameDb { Round = 1, Opponent = "Second" });
+		var invalidUpdate = CreateTournament(tournamentName: "Invalid update");
+		invalidUpdate.Games.Add(new TournamentGameModel(1, "First", ""));
+		invalidUpdate.Games.Add(new TournamentGameModel(1, "Second", ""));
 		await Assert.ThrowsAsync<DbUpdateException>(() => repository.SaveOrUpdateAsync(invalidUpdate));
 
-		var loaded = await repository.GetAsync(saved.Id);
+		var loaded = await repository.GetAsync(saved.DbPlayerTournamentId!.Value);
 		Assert.Equal("Open", loaded.TournamentName);
 		Assert.Equal("Original", Assert.Single(loaded.Games).Opponent);
 	}
@@ -203,21 +275,38 @@ public class PlayerTournamentIntegrationTests
 		Assert.NotNull(services.GetRequiredService<ITournamentService>());
 	}
 
-	private static PlayerTournamentDb CreateTournament()
+	private static PlayerTournamentModel CreateTournament(uint? dbId = null, uint? profileId = 1, string tournamentName = "Open", int? fideRating = 1700, string? location = "Chiclana")
 	{
-		return new PlayerTournamentDb
+		return new PlayerTournamentModel(tournamentName, new List<TournamentGameModel>(), "Alex", fideRating, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24), dbId, profileId, "tnr123", "1", "https://chess-results.com/tnr123.aspx?art=9&snr=1", new DateTimeOffset(2026, 5, 24, 0, 0, 0, TimeSpan.Zero), location);
+	}
+
+	private class TestPlayerTournamentRepository : IPlayerTournamentRepository
+	{
+		private readonly PlayerTournamentModel existing;
+
+		public TestPlayerTournamentRepository(PlayerTournamentModel existing)
 		{
-			ProfileId = 1,
-			ChrTournamentId = "tnr123",
-			ChrPlayerNumber = "1",
-			TournamentName = "Open",
-			PlayerName = "Alex",
-			ChrUrl = "https://chess-results.com/tnr123.aspx?art=9&snr=1",
-			FideRating = 1700,
-			NationalRating = 1600,
-			StartDate = new DateOnly(2026, 5, 23),
-			EndDate = new DateOnly(2026, 5, 24),
-			UpdatedAt = new DateTimeOffset(2026, 5, 24, 0, 0, 0, TimeSpan.Zero)
-		};
+			this.existing = existing;
+		}
+
+		public bool Saved { get; private set; }
+
+		public Task<PlayerTournamentModel> GetAsync(uint id)
+		{
+			if (existing.DbPlayerTournamentId != id)
+				throw new InvalidOperationException("Player tournament not found.");
+			return Task.FromResult(existing);
+		}
+
+		public Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId, int quantity)
+		{
+			throw new NotSupportedException();
+		}
+
+		public Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament)
+		{
+			Saved = true;
+			return Task.FromResult(tournament);
+		}
 	}
 }

@@ -32,6 +32,9 @@ partial class _20261205203938_Initial
                 b.Property<int?>("FideRating")
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("Location")
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("NationalRating")
                     .HasColumnType("INTEGER");
 

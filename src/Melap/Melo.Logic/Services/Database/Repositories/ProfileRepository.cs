@@ -3,6 +3,7 @@ namespace Melo.Logic.Services.Database.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Melo.Logic.Services.Database.Models;
+using Melo.Logic.Models;
 
 internal class ProfileRepository : IProfileRepository
 {
@@ -13,7 +14,7 @@ internal class ProfileRepository : IProfileRepository
 		contextFactory = serviceProvider.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
-	public async Task<ProfileDb> CreateAsync(string name)
+	public async Task<ProfileModel> CreateAsync(string name)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
@@ -22,35 +23,38 @@ internal class ProfileRepository : IProfileRepository
 		context.Profiles.Add(profile);
 		await context.SaveChangesAsync();
 
-		return profile;
+		return ToModel(profile);
 	}
 
-	public async Task<ProfileDb?> GetProfileAsync(uint? profileId)
+	public async Task<ProfileModel?> GetProfileAsync(uint? profileId)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 
-		return await context.Profiles
+		var profile = await context.Profiles
 							.AsNoTracking()
 							.FirstOrDefaultAsync(p => p.Id == profileId);
+		return profile is null ? null : ToModel(profile);
 	}
 
-	public async Task<List<ProfileDb>> GetAllAsync()
+	public async Task<List<ProfileModel>> GetAllAsync()
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 
-		return await context.Profiles
+		var profiles = await context.Profiles
 							.AsNoTracking()
 							.OrderBy(profile => profile.Id)
 							.ToListAsync();
+		return profiles.Select(ToModel).ToList();
 	}
 
-	public async Task<ProfileDb?> GetActiveAsync()
+	public async Task<ProfileModel?> GetActiveAsync()
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 
-		return await context.Profiles
+		var profile = await context.Profiles
 							.AsNoTracking()
 							.SingleOrDefaultAsync(profile => profile.IsActive);
+		return profile is null ? null : ToModel(profile);
 	}
 
 	public async Task RenameAsync(uint profileId, string name)
@@ -83,5 +87,10 @@ internal class ProfileRepository : IProfileRepository
 			throw new InvalidOperationException($"Profile {profileId} does not exist.");
 
 		await transaction.CommitAsync();
+	}
+
+	private static ProfileModel ToModel(ProfileDb profile)
+	{
+		return new ProfileModel(profile.Id, profile.Name, profile.IsActive, profile.CreatedAt);
 	}
 }

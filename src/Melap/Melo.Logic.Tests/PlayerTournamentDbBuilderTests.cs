@@ -16,9 +16,8 @@ public class PlayerTournamentDbBuilderTests
 				new TournamentGameModel(1, "Opponent", "1", 1500, 1400),
 				new TournamentGameModel(2, "Another opponent", "0")
 			},
-			"Player", 1700, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24))
+			"Player", 1700, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24), dbPlayerTournamentId: 10, location: "Chiclana")
 		{
-			DbPlayerTournamentId = 10,
 			DbProfileId = 2,
 			ChrTournamentId = "tnr123",
 			ChrPlayerNumber = "42",
@@ -40,6 +39,7 @@ public class PlayerTournamentDbBuilderTests
 		Assert.Equal(1600, record.NationalRating);
 		Assert.Equal(model.StartDate, record.StartDate);
 		Assert.Equal(model.EndDate, record.EndDate);
+		Assert.Equal("Chiclana", record.Location);
 		Assert.Equal(2, record.Games.Count);
 		Assert.Equal(1, record.Games[0].Round);
 		Assert.Equal(1500, record.Games[0].OpponentFideRating);

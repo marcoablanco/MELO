@@ -2,6 +2,7 @@ namespace Melo.Logic.Tests;
 
 using Melo.Logic.Models;
 using Melo.Logic.Services.Database.Models;
+using Melo.Logic.Services.Database.Models.Builders;
 using Xunit;
 
 public class PlayerTournamentModelTests
@@ -23,6 +24,7 @@ public class PlayerTournamentModelTests
 			NationalRating = 1600,
 			StartDate = new DateOnly(2026, 5, 23),
 			EndDate = new DateOnly(2026, 5, 24),
+			Location = "Chiclana",
 			UpdatedAt = updatedAt,
 			Games = new List<TournamentGameDb>
 			{
@@ -31,7 +33,7 @@ public class PlayerTournamentModelTests
 			}
 		};
 
-		var model = PlayerTournamentModel.From(record);
+		var model = new PlayerTournamentModelBuilder(record).Build();
 
 		Assert.Equal(10u, model.DbPlayerTournamentId);
 		Assert.Equal(2u, model.DbProfileId);
@@ -44,6 +46,7 @@ public class PlayerTournamentModelTests
 		Assert.Equal(record.NationalRating, model.NationalRating);
 		Assert.Equal(record.StartDate, model.StartDate);
 		Assert.Equal(record.EndDate, model.EndDate);
+		Assert.Equal("Chiclana", model.Location);
 		Assert.Equal(updatedAt, model.UpdatedAt);
 		Assert.Equal(new[] { 2, 10 }, model.Games.Select(game => game.Round));
 		Assert.Equal("First", model.Games[0].Opponent);
@@ -57,6 +60,6 @@ public class PlayerTournamentModelTests
 	[Fact]
 	public void FromRejectsMissingChessResultsIdentifiers()
 	{
-		Assert.Throws<ArgumentNullException>(() => PlayerTournamentModel.From(new PlayerTournamentDb()));
+		Assert.Throws<ArgumentNullException>(() => new PlayerTournamentModelBuilder(new PlayerTournamentDb()).Build());
 	}
 }

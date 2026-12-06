@@ -33,6 +33,7 @@ public class PlayerTournamentDbBuilder
 					   NationalRating = playerTournamentModel.NationalRating,
 					   StartDate = playerTournamentModel.StartDate,
 					   EndDate = playerTournamentModel.EndDate,
+					   Location = playerTournamentModel.Location,
 					   Games = playerTournamentModel.Games
 													.Select(game => new TournamentGameDbBuilder(game).Build())
 													.ToList(),

@@ -1,8 +1,6 @@
 namespace Melo.Logic.Services.Tournaments;
 
 using Melo.Logic.Models;
-using Melo.Logic.Services.Database.Models;
-using Melo.Logic.Services.Database.Models.Builders;
 using Melo.Logic.Services.Database.Repositories;
 using Melo.Logic.Services.Downloads;
 using Microsoft.Extensions.DependencyInjection;
@@ -23,9 +21,23 @@ internal class TournamentService : ITournamentService
 		var tournament = await chessResultsService.GetAsync(link, cancellationToken);
 		tournament.DbProfileId = profileId;
 
-		PlayerTournamentDb tournamentToDb = new PlayerTournamentDbBuilder(tournament).Build();
-		var savedTournament = await playerTournamentRepository.SaveOrUpdateAsync(tournamentToDb);
+		return await playerTournamentRepository.SaveOrUpdateAsync(tournament);
+	}
 
-		return PlayerTournamentModel.From(savedTournament);
+	public async Task<PlayerTournamentModel> UpdatePlayerTournamentAsync(uint dbPlayerTournamentId, uint profileId, CancellationToken cancellationToken = default)
+	{
+		var localPlayerTournament = await playerTournamentRepository.GetAsync(dbPlayerTournamentId);
+
+		localPlayerTournament.DbProfileId.EnsureNotNull("The player tournament is not associated with a profile.");
+		localPlayerTournament.EnsureThat(tournament => tournament.DbProfileId == profileId, "The player is already associated with a different profile.");
+
+		return await GetFromLinkAsync(localPlayerTournament.ChrUrl, profileId, cancellationToken);
+	}
+
+	public async Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId)
+	{
+		var resumePlayerTournament = await playerTournamentRepository.GetLastQueriesAsync(profileId, 5);
+
+		return resumePlayerTournament;
 	}
 }

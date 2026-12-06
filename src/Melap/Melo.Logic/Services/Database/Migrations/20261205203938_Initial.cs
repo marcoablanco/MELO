@@ -54,6 +54,7 @@ public partial class _20261205203938_Initial : Migration
                 NationalRating = table.Column<int>(type: "INTEGER", nullable: true),
                 StartDate = table.Column<DateOnly>(type: "TEXT", nullable: true),
                 EndDate = table.Column<DateOnly>(type: "TEXT", nullable: true),
+                Location = table.Column<string>(type: "TEXT", nullable: true),
                 UpdatedAt = table.Column<long>(type: "INTEGER", nullable: false)
             },
             constraints: table =>
