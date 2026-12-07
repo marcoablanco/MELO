@@ -115,7 +115,7 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Update from Chess-Results.
+        ///   Busca una cadena traducida similar a Update tournament.
         /// </summary>
         internal static string Refresh {
             get {

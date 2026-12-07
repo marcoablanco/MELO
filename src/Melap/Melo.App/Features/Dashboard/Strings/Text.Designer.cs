@@ -61,15 +61,6 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Active profile.
-        /// </summary>
-        internal static string ActiveProfile {
-            get {
-                return ResourceManager.GetString("ActiveProfile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Busca una cadena traducida similar a OK.
         /// </summary>
         internal static string Dismiss {
@@ -97,7 +88,7 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Enter a valid Chess-Results player tournament link..
+        ///   Busca una cadena traducida similar a Enter a valid player tournament link..
         /// </summary>
         internal static string InvalidUrl {
             get {
@@ -120,15 +111,6 @@ namespace Melo.App.Features.Dashboard.Strings {
         internal static string OpenTournamentUrl {
             get {
                 return ResourceManager.GetString("OpenTournamentUrl", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Dashboard is not available yet..
-        /// </summary>
-        internal static string Placeholder {
-            get {
-                return ResourceManager.GetString("Placeholder", resourceCulture);
             }
         }
         
@@ -196,16 +178,7 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Tournament data is not available yet..
-        /// </summary>
-        internal static string TournamentsUnavailable {
-            get {
-                return ResourceManager.GetString("TournamentsUnavailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Paste a Chess-Results player tournament link.
+        ///   Busca una cadena traducida similar a Paste a player tournament link.
         /// </summary>
         internal static string TournamentUrl {
             get {
