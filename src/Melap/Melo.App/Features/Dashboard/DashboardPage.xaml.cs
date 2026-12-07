@@ -1,7 +1,5 @@
 namespace Melo.App.Features.Dashboard;
 
-using Melo.App.Controls;
-using Melo.Logic.Models;
 using Melo.Logic.Services.Analytics;
 
 public partial class DashboardPage

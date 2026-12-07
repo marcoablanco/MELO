@@ -28,6 +28,8 @@ public class PlayerTournamentModel
 	public DateTimeOffset? UpdatedAt { get; set; }
 	public decimal? FideRatingChange { get; set; }
 	public decimal? NationalRatingChange { get; set; }
+	public TimeSpan? GameDuration { get; set; }
+	public TimeSpan? GameIncrement { get; set; }
 	public string TournamentName { get; }
 	public List<TournamentGameModel> Games { get; }
 	public string PlayerName { get; }

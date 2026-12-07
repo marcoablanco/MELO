@@ -15,7 +15,7 @@ partial class ContextDbModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207121312_TournamentRatings";
+    public override string LastMigrationId => "20261207175853_TournamentTimeControl";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -130,7 +130,16 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("TEXT");
 
+                b.Property<TimeSpan?>("GameDuration")
+                    .HasColumnType("TEXT");
+
+                b.Property<TimeSpan?>("GameIncrement")
+                    .HasColumnType("TEXT");
+
                 b.Property<bool?>("IsFide")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int?>("NationalKFactor")
                     .HasColumnType("INTEGER");
 
                 b.Property<string>("TournamentName")

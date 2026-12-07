@@ -84,6 +84,8 @@ public class ChessResultsServiceTests
 
 		Assert.Equal(new DateOnly(2026, 5, 23), player.StartDate);
 		Assert.Equal("Chiclana", player.Location);
+		Assert.Equal(TimeSpan.FromMinutes(8), player.GameDuration);
+		Assert.Equal(TimeSpan.FromSeconds(3), player.GameIncrement);
 		Assert.Equal(player.StartDate, player.EndDate);
 		Assert.Equal("tnr1403730", player.ChrTournamentId);
 		Assert.Equal("42", player.ChrPlayerNumber);
@@ -340,6 +342,43 @@ public class ChessResultsServiceTests
 		var player = CreateService().Parse(ReadFixture("marco-blanco-chiclana-con-detalles.html"));
 
 		Assert.Null(player.FideRatingChange);
+	}
+
+	[Theory]
+	[InlineData("Control de tiempo (Rapid)", "8 min + 3 seg.", 8, 3)]
+	[InlineData("Time control (Rapid)", "10 minutes + 5 seconds", 10, 5)]
+	[InlineData("Time control (Rapid)", "Rapid: 10 minutes for game with 3 seconds increment from move 1", 10, 3)]
+	[InlineData("Time control (Rapid)", "10 minutes with 5 seconds cumulative increment for each move starting from first move.", 10, 5)]
+	[InlineData("Control de tiempo", "90 minutos + 0 segundos", 90, 0)]
+	public void ParsesTournamentTimeControl(string label, string value, int minutes, int seconds)
+	{
+		var html = $"""
+			<div id="F7"><div><h2>Open</h2><table><tr><td>{label}</td><td>{value}</td></tr></table></div>
+			<table class="CRs1"><tr><td>Nombre</td><td>Jugador</td></tr></table></div>
+			""";
+
+		var player = CreateService().Parse(html);
+
+		Assert.Equal(TimeSpan.FromMinutes(minutes), player.GameDuration);
+		Assert.Equal(TimeSpan.FromSeconds(seconds), player.GameIncrement);
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData("90 min + 30 seg after move 40")]
+	[InlineData("999999999999999999999 min + 3 seg")]
+	[InlineData("0 min + 3 seg")]
+	public void UnknownTournamentTimeControlRemainsNull(string value)
+	{
+		var html = $"""
+			<div id="F7"><div><h2>Open</h2><table><tr><td>Control de tiempo (Rapid)</td><td>{value}</td></tr></table></div>
+			<table class="CRs1"><tr><td>Nombre</td><td>Jugador</td></tr></table></div>
+			""";
+
+		var player = CreateService().Parse(html);
+
+		Assert.Null(player.GameDuration);
+		Assert.Null(player.GameIncrement);
 	}
 
 	[Theory]

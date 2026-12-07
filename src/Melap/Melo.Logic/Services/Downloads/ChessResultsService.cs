@@ -167,6 +167,7 @@ internal class ChessResultsService : IChessResultsService
 		var fideRatingChange = ReadRatingChange(ReadField(tables[0], "FIDE elo +/-"));
 		var (startDate, endDate) = ReadDates(title!.ParentNode);
 		var location = ReadField(title.ParentNode, "Location", "Lugar");
+		var (gameDuration, gameIncrement) = ReadTimeControl(title.ParentNode);
 		if (string.IsNullOrWhiteSpace(location))
 			location = null;
 		if (tables.Count > 1)
@@ -175,8 +176,43 @@ internal class ChessResultsService : IChessResultsService
 		return new PlayerTournamentModel(tournamentName, games, playerName,
 			fideRating, nationalRating, startDate, endDate, location: location)
 		{
-			FideRatingChange = fideRatingChange
+			FideRatingChange = fideRatingChange,
+			GameDuration = gameDuration,
+			GameIncrement = gameIncrement
 		};
+	}
+
+	private (TimeSpan? Duration, TimeSpan? Increment) ReadTimeControl(HtmlNode tournament)
+	{
+		foreach (var row in tournament.SelectNodes(".//tr") ?? Enumerable.Empty<HtmlNode>())
+		{
+			var cells = row.SelectNodes("./td");
+			if (cells is not { Count: 2 })
+				continue;
+
+			var label = ReadText(cells[0]);
+			if (!Regex.IsMatch(label, @"^(?:Control de tiempo|Time control)(?:\s*\([^)]*\))?$",
+							   RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+				continue;
+
+			var value = ReadText(cells[1]);
+			var match = Regex.Match(value,
+				@"^\s*(?<minutes>\d+)\s*(?:min(?:ute|uto)?s?)\.?\s*\+\s*(?<seconds>\d+)\s*(?:seg(?:undo)?s?|sec(?:ond)?s?)\.?\s*$",
+				RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+			if (!match.Success)
+				match = Regex.Match(value,
+					@"^\s*(?:Rapid:\s*)?(?<minutes>\d+)\s+minutes?\s+(?:for (?:the )?game\s+)?with\s+(?<seconds>\d+)\s+seconds?\s+(?:cumulative\s+)?increment\s+(?:from move 1|for each move starting from first move)\.?\s*$",
+					RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+			if (!match.Success
+				|| !int.TryParse(match.Groups["minutes"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)
+				|| !int.TryParse(match.Groups["seconds"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+				|| minutes <= 0)
+				return (null, null);
+
+			return (TimeSpan.FromMinutes(minutes), TimeSpan.FromSeconds(seconds));
+		}
+
+		return (null, null);
 	}
 
 	private decimal? ReadRatingChange(string? value)

@@ -90,6 +90,8 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 
 		var tournamentId = tournamentToDb.Tournament.ChrTournamentId;
 		var tournamentName = tournamentToDb.Tournament.TournamentName;
+		var gameDuration = tournamentToDb.Tournament.GameDuration;
+		var gameIncrement = tournamentToDb.Tournament.GameIncrement;
 		var existingTournament = await context.Tournaments.SingleOrDefaultAsync(item => item.ChrTournamentId == tournamentId);
 		if (existingTournament is not null)
 			tournamentToDb.Tournament = existingTournament;
@@ -111,6 +113,8 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		if (localTournament is not null)
 			localTournament.EnsureThat(item => item.Tournament.ChrTournamentId == tournamentId, "The tournament cannot be changed.");
 		tournamentToDb.Tournament.TournamentName = tournamentName;
+		tournamentToDb.Tournament.GameDuration = gameDuration;
+		tournamentToDb.Tournament.GameIncrement = gameIncrement;
 		var savedTournament = localTournament.IsNotNull()
 			? await UpdateAsync(context, localTournament, tournamentToDb)
 			: await CreateAsync(context, tournamentToDb);

@@ -38,7 +38,7 @@ public class DatabaseServiceTests : BaseService
 		await service.MigrateAsync();
 
 		await using var verificationContext = new ContextDb(options);
-		Assert.Single(await verificationContext.Database.GetAppliedMigrationsAsync());
+		Assert.Equal(verificationContext.Database.GetMigrations(), await verificationContext.Database.GetAppliedMigrationsAsync());
 		Assert.Empty(await verificationContext.Database.GetPendingMigrationsAsync());
 		Assert.False(verificationContext.Database.HasPendingModelChanges());
 

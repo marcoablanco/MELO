@@ -25,7 +25,9 @@ internal class PlayerTournamentModelBuilder
 		return new PlayerTournamentModel(playerTournament.Tournament.TournamentName, games, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.Tournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt, playerTournament.Location)
 		{
 			FideRatingChange = playerTournament.FideRatingChange,
-			NationalRatingChange = playerTournament.NationalRatingChange
+			NationalRatingChange = playerTournament.NationalRatingChange,
+			GameDuration = playerTournament.Tournament.GameDuration,
+			GameIncrement = playerTournament.Tournament.GameIncrement
 		};
 	}
 }

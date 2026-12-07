@@ -12,4 +12,7 @@ public class TournamentDb
 	public string ChrTournamentId { get; set; }
 	public string TournamentName { get; set; }
 	public bool? IsFide { get; set; }
+	public TimeSpan? GameDuration { get; set; }
+	public TimeSpan? GameIncrement { get; set; }
+	public int? NationalKFactor { get; set; }
 }

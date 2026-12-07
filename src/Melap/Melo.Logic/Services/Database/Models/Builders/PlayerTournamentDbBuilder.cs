@@ -27,7 +27,9 @@ public class PlayerTournamentDbBuilder
 					   Tournament = new TournamentDb
 					   {
 						   ChrTournamentId = playerTournamentModel.ChrTournamentId,
-						   TournamentName = playerTournamentModel.TournamentName
+						   TournamentName = playerTournamentModel.TournamentName,
+						   GameDuration = playerTournamentModel.GameDuration,
+						   GameIncrement = playerTournamentModel.GameIncrement
 					   },
 					   ChrPlayerNumber = playerTournamentModel.ChrPlayerNumber,
 					   PlayerName = playerTournamentModel.PlayerName,

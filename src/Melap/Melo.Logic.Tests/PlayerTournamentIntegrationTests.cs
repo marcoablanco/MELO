@@ -18,6 +18,54 @@ using Xunit;
 public class PlayerTournamentIntegrationTests
 {
 	[Fact]
+	public async Task MigratesAndPersistsTournamentTimeControl()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			var migrator = context.GetService<IMigrator>();
+			await migrator.MigrateAsync("20261207121312_TournamentRatings");
+			await context.Database.ExecuteSqlRawAsync("""
+				INSERT INTO "Tournaments" ("ChrTournamentId", "TournamentName", "IsFide")
+				VALUES ('tnr1', 'Open', 1);
+				""");
+			await migrator.MigrateAsync();
+
+			var tournament = await context.Tournaments.SingleAsync();
+			Assert.Equal("Open", tournament.TournamentName);
+			Assert.True(tournament.IsFide);
+			Assert.Null(tournament.GameDuration);
+			Assert.Null(tournament.GameIncrement);
+			Assert.Null(tournament.NationalKFactor);
+			tournament.GameDuration = TimeSpan.FromMinutes(90);
+			tournament.GameIncrement = TimeSpan.FromSeconds(30);
+			tournament.NationalKFactor = 20;
+			await context.SaveChangesAsync();
+		}
+
+		await using (var verification = new ContextDb(options))
+		{
+			var tournament = await verification.Tournaments.SingleAsync();
+			Assert.Equal(TimeSpan.FromMinutes(90), tournament.GameDuration);
+			Assert.Equal(TimeSpan.FromSeconds(30), tournament.GameIncrement);
+			Assert.Equal(20, tournament.NationalKFactor);
+			Assert.False(verification.Database.HasPendingModelChanges());
+			await verification.GetService<IMigrator>().MigrateAsync("20261207121312_TournamentRatings");
+			await verification.GetService<IMigrator>().MigrateAsync();
+		}
+
+		await using var restored = new ContextDb(options);
+		var restoredTournament = await restored.Tournaments.SingleAsync();
+		Assert.Equal("Open", restoredTournament.TournamentName);
+		Assert.True(restoredTournament.IsFide);
+		Assert.Null(restoredTournament.GameDuration);
+		Assert.Null(restoredTournament.GameIncrement);
+		Assert.Null(restoredTournament.NationalKFactor);
+	}
+
+	[Fact]
 	public async Task MigratesExistingParticipationsToSharedTournament()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -249,12 +297,18 @@ public class PlayerTournamentIntegrationTests
 			.BuildServiceProvider();
 		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
 		var original = CreateTournament();
+		original.GameDuration = TimeSpan.FromMinutes(8);
+		original.GameIncrement = TimeSpan.FromSeconds(3);
 		original.ChrUrl = "https://s2.chess-results.com/tnr123.aspx?lan=2&art=9&snr=1";
 		original.FideRatingChange = 4.5m;
 		original.Games.Add(new TournamentGameModel(1, "Original", "0"));
 		var saved = await repository.SaveOrUpdateAsync(original);
+		Assert.Equal(original.GameDuration, saved.GameDuration);
+		Assert.Equal(original.GameIncrement, saved.GameIncrement);
 		await repository.SetTournamentIsFideAsync(saved.DbPlayerTournamentId!.Value, false);
 		var downloaded = CreateTournament(profileId: null, tournamentName: "Updated", location: "Cádiz");
+		downloaded.GameDuration = TimeSpan.FromMinutes(15);
+		downloaded.GameIncrement = TimeSpan.FromSeconds(10);
 		downloaded.ChrUrl = original.ChrUrl;
 		downloaded.FideRatingChange = -16.125m;
 		downloaded.Games.Add(new TournamentGameModel(2, "New opponent", "1"));
@@ -268,18 +322,39 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal(1u, updated.DbProfileId);
 		Assert.Equal("Updated", updated.TournamentName);
 		Assert.Equal("Cádiz", updated.Location);
+		Assert.Equal(downloaded.GameDuration, updated.GameDuration);
+		Assert.Equal(downloaded.GameIncrement, updated.GameIncrement);
 		Assert.Equal("New opponent", Assert.Single(updated.Games).Opponent);
 		var reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
 		Assert.Equal("Updated", reloaded.TournamentName);
 		Assert.Equal(original.ChrUrl, reloaded.ChrUrl);
 		Assert.Equal("New opponent", Assert.Single(reloaded.Games).Opponent);
 		Assert.Equal(-16.125m, reloaded.FideRatingChange);
+		Assert.Equal(downloaded.GameDuration, reloaded.GameDuration);
+		Assert.Equal(downloaded.GameIncrement, reloaded.GameIncrement);
 		var summary = Assert.Single(await service.GetLastQueriesAsync(1));
 		Assert.False(summary.IsFide);
 		Assert.Equal(-16.125m, summary.EloFide!.Value.Value);
 		await chess.Received(1).GetAsync(saved.ChrUrl, cancellation.Token);
 		await using var verification = new ContextDb(options);
 		Assert.Equal(1, await verification.PlayerTournaments.CountAsync());
+
+		var secondPlayer = CreateTournament(profileId: null);
+		secondPlayer.ChrPlayerNumber = "2";
+		secondPlayer.GameDuration = TimeSpan.FromMinutes(30);
+		secondPlayer.GameIncrement = TimeSpan.FromSeconds(5);
+		await repository.SaveOrUpdateAsync(secondPlayer);
+		reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
+		Assert.Equal(secondPlayer.GameDuration, reloaded.GameDuration);
+		Assert.Equal(secondPlayer.GameIncrement, reloaded.GameIncrement);
+
+		secondPlayer.GameDuration = null;
+		secondPlayer.GameIncrement = null;
+		await repository.SaveOrUpdateAsync(secondPlayer);
+		reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
+		Assert.Null(reloaded.GameDuration);
+		Assert.Null(reloaded.GameIncrement);
+		Assert.False(Assert.Single(await service.GetLastQueriesAsync(1)).IsFide);
 	}
 
 	[Fact]
