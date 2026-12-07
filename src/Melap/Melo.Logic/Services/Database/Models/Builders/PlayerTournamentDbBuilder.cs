@@ -24,13 +24,18 @@ public class PlayerTournamentDbBuilder
 				   {
 					   Id = playerTournamentModel.DbPlayerTournamentId.GetValueOrDefault(),
 					   ProfileId = playerTournamentModel.DbProfileId,
-					   ChrTournamentId = playerTournamentModel.ChrTournamentId,
+					   Tournament = new TournamentDb
+					   {
+						   ChrTournamentId = playerTournamentModel.ChrTournamentId,
+						   TournamentName = playerTournamentModel.TournamentName
+					   },
 					   ChrPlayerNumber = playerTournamentModel.ChrPlayerNumber,
-					   TournamentName = playerTournamentModel.TournamentName,
 					   PlayerName = playerTournamentModel.PlayerName,
 					   ChrUrl = playerTournamentModel.ChrUrl,
 					   FideRating = playerTournamentModel.FideRating,
 					   NationalRating = playerTournamentModel.NationalRating,
+					   FideRatingChange = playerTournamentModel.FideRatingChange,
+					   NationalRatingChange = playerTournamentModel.NationalRatingChange,
 					   StartDate = playerTournamentModel.StartDate,
 					   EndDate = playerTournamentModel.EndDate,
 					   Location = playerTournamentModel.Location,

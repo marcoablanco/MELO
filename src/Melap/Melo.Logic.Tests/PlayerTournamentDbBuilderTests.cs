@@ -29,10 +29,10 @@ public class PlayerTournamentDbBuilderTests
 
 		Assert.Equal(10u, record.Id);
 		Assert.Equal(2u, record.ProfileId);
-		Assert.Equal("tnr123", record.ChrTournamentId);
+		Assert.Equal("tnr123", record.Tournament.ChrTournamentId);
 		Assert.Equal("42", record.ChrPlayerNumber);
 		Assert.Equal(model.ChrUrl, record.ChrUrl);
-		Assert.Equal("Open", record.TournamentName);
+		Assert.Equal("Open", record.Tournament.TournamentName);
 		Assert.Equal("Player", record.PlayerName);
 		Assert.Equal(updatedAt, record.UpdatedAt);
 		Assert.Equal(1700, record.FideRating);

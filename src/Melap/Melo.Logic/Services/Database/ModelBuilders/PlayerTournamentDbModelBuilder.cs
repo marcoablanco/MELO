@@ -28,15 +28,19 @@ public class PlayerTournamentDbModelBuilder : IEntityTypeConfiguration<PlayerTou
 			   .WithMany()
 			   .HasForeignKey(playerTournament => playerTournament.ProfileId);
 
+		builder.HasOne(playerTournament => playerTournament.Tournament)
+			   .WithMany()
+			   .HasForeignKey(playerTournament => playerTournament.TournamentId);
+
 		builder.HasMany(playerTournament => playerTournament.Games)
 			   .WithOne()
 			   .HasForeignKey(game => game.PlayerTournamentId)
 			   .OnDelete(DeleteBehavior.Cascade);
 
 		builder.HasIndex(playerTournament => new { playerTournament.ProfileId, playerTournament.UpdatedAt });
-		builder.HasIndex(playerTournament => new { playerTournament.ChrTournamentId, playerTournament.ChrPlayerNumber })
+		builder.HasIndex(playerTournament => new { playerTournament.TournamentId, playerTournament.ChrPlayerNumber })
 			   .IsUnique();
-		builder.HasIndex(playerTournament => new { playerTournament.ProfileId, playerTournament.ChrTournamentId })
+		builder.HasIndex(playerTournament => new { playerTournament.ProfileId, playerTournament.TournamentId })
 			   .IsUnique();
 	}
 }

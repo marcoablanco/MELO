@@ -9,4 +9,5 @@ public interface ITournamentService
 	Task<PlayerTournamentModel> GetAsync(uint dbPlayerTournamentId);
 	Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId);
 	Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated);
+	Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide);
 }

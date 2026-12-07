@@ -16,6 +16,8 @@ public class ContextDb : DbContext
 
 	public DbSet<PlayerTournamentDb> PlayerTournaments => Set<PlayerTournamentDb>();
 
+	public DbSet<TournamentDb> Tournaments => Set<TournamentDb>();
+
 	public DbSet<TournamentGameDb> TournamentGames => Set<TournamentGameDb>();
 
 	protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -24,6 +26,7 @@ public class ContextDb : DbContext
 		modelBuilder.ApplyConfiguration(new ProfileDbModelBuilder());
 		modelBuilder.ApplyConfiguration(new SettingsDbModelBuilder());
 		modelBuilder.ApplyConfiguration(new PlayerTournamentDbModelBuilder());
+		modelBuilder.ApplyConfiguration(new TournamentDbModelBuilder());
 		modelBuilder.ApplyConfiguration(new TournamentGameDbModelBuilder());
 	}
 }

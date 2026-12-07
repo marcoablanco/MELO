@@ -15,10 +15,9 @@ public class PlayerTournamentModelTests
 		{
 			Id = 10,
 			ProfileId = 2,
-			ChrTournamentId = "tnr123",
+			Tournament = new TournamentDb { ChrTournamentId = "tnr123", TournamentName = "Open" },
 			ChrPlayerNumber = "42",
 			ChrUrl = "https://chess-results.com/tnr123.aspx?art=9&snr=42",
-			TournamentName = "Open",
 			PlayerName = "Player",
 			FideRating = 1700,
 			NationalRating = 1600,
@@ -37,10 +36,10 @@ public class PlayerTournamentModelTests
 
 		Assert.Equal(10u, model.DbPlayerTournamentId);
 		Assert.Equal(2u, model.DbProfileId);
-		Assert.Equal(record.ChrTournamentId, model.ChrTournamentId);
+		Assert.Equal(record.Tournament.ChrTournamentId, model.ChrTournamentId);
 		Assert.Equal(record.ChrPlayerNumber, model.ChrPlayerNumber);
 		Assert.Equal(record.ChrUrl, model.ChrUrl);
-		Assert.Equal(record.TournamentName, model.TournamentName);
+		Assert.Equal(record.Tournament.TournamentName, model.TournamentName);
 		Assert.Equal(record.PlayerName, model.PlayerName);
 		Assert.Equal(record.FideRating, model.FideRating);
 		Assert.Equal(record.NationalRating, model.NationalRating);
@@ -60,6 +59,6 @@ public class PlayerTournamentModelTests
 	[Fact]
 	public void FromRejectsMissingChessResultsIdentifiers()
 	{
-		Assert.Throws<ArgumentNullException>(() => new PlayerTournamentModelBuilder(new PlayerTournamentDb()).Build());
+		Assert.Throws<ArgumentException>(() => new PlayerTournamentModelBuilder(new PlayerTournamentDb()).Build());
 	}
 }

@@ -15,7 +15,7 @@ partial class ContextDbModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205203938_Initial";
+    public override string LastMigrationId => "20261207121312_TournamentRatings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,11 +28,21 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
+                b.Property<string>("ChrPlayerNumber")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ChrUrl")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
                 b.Property<DateOnly?>("EndDate")
                     .HasColumnType("TEXT");
 
                 b.Property<int?>("FideRating")
                     .HasColumnType("INTEGER");
+
+                b.Property<decimal?>("FideRatingChange")
+                    .HasColumnType("TEXT");
 
                 b.Property<string>("Location")
                     .HasColumnType("TEXT");
@@ -40,7 +50,7 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<int?>("NationalRating")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ChrPlayerNumber")
+                b.Property<decimal?>("NationalRatingChange")
                     .HasColumnType("TEXT");
 
                 b.Property<string>("PlayerName")
@@ -53,28 +63,20 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("StartDate")
                     .HasColumnType("TEXT");
 
-                b.Property<string>("ChrTournamentId")
-                    .HasColumnType("TEXT");
-
-                b.Property<string>("TournamentName")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
+                b.Property<uint>("TournamentId")
+                    .HasColumnType("INTEGER");
 
                 b.Property<long>("UpdatedAt")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("ChrUrl")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
-
                 b.HasKey("Id");
 
-                b.HasIndex("ProfileId", "ChrTournamentId")
+                b.HasIndex("ProfileId", "TournamentId")
                     .IsUnique();
 
                 b.HasIndex("ProfileId", "UpdatedAt");
 
-                b.HasIndex("ChrTournamentId", "ChrPlayerNumber")
+                b.HasIndex("TournamentId", "ChrPlayerNumber")
                     .IsUnique();
 
                 b.ToTable("PlayerTournaments");
@@ -118,6 +120,31 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.ToTable("Settings");
             });
 
+        modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentDb", b =>
+            {
+                b.Property<uint>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("ChrTournamentId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<bool?>("IsFide")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("TournamentName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChrTournamentId")
+                    .IsUnique();
+
+                b.ToTable("Tournaments");
+            });
+
         modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentGameDb", b =>
             {
                 b.Property<uint>("Id")
@@ -157,6 +184,14 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.HasOne("Melo.Logic.Services.Database.Models.ProfileDb", null)
                     .WithMany()
                     .HasForeignKey("ProfileId");
+
+                b.HasOne("Melo.Logic.Services.Database.Models.TournamentDb", "Tournament")
+                    .WithMany()
+                    .HasForeignKey("TournamentId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Tournament");
             });
 
         modelBuilder.Entity("Melo.Logic.Services.Database.Models.TournamentGameDb", b =>

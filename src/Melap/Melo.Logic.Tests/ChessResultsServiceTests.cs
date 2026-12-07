@@ -322,6 +322,27 @@ public class ChessResultsServiceTests
 	}
 
 	[Theory]
+	[InlineData("20,8", "20.8")]
+	[InlineData("-16,125", "-16.125")]
+	[InlineData("+0.25", "0.25")]
+	public void ParsesFideRatingChange(string text, string expected)
+	{
+		var html = ReadFixture("nimay-agrawal-blue-chevaliers.html").Replace("20,8", text);
+
+		var player = CreateService().Parse(html);
+
+		Assert.Equal(decimal.Parse(expected, System.Globalization.CultureInfo.InvariantCulture), player.FideRatingChange);
+	}
+
+	[Fact]
+	public void MissingFideRatingChangeRemainsUnknown()
+	{
+		var player = CreateService().Parse(ReadFixture("marco-blanco-chiclana-con-detalles.html"));
+
+		Assert.Null(player.FideRatingChange);
+	}
+
+	[Theory]
 	[InlineData("2026/09/04 al 2026/09/13", 2026, 9, 4, 2026, 9, 13)]
 	[InlineData("2026/09/04", 2026, 9, 4, 2026, 9, 4)]
 	public void ParsesTournamentDates(string value, int startYear, int startMonth, int startDay,

@@ -164,6 +164,7 @@ internal class ChessResultsService : IChessResultsService
 
 		var fideRating = ReadRating(ReadField(tables[0], "Rating international", "Elo internacional"));
 		var nationalRating = ReadRating(ReadField(tables[0], "Rating national", "Elo nacional"));
+		var fideRatingChange = ReadRatingChange(ReadField(tables[0], "FIDE elo +/-"));
 		var (startDate, endDate) = ReadDates(title!.ParentNode);
 		var location = ReadField(title.ParentNode, "Location", "Lugar");
 		if (string.IsNullOrWhiteSpace(location))
@@ -172,7 +173,22 @@ internal class ChessResultsService : IChessResultsService
 			ReadGames(tables[1], games);
 
 		return new PlayerTournamentModel(tournamentName, games, playerName,
-			fideRating, nationalRating, startDate, endDate, location: location);
+			fideRating, nationalRating, startDate, endDate, location: location)
+		{
+			FideRatingChange = fideRatingChange
+		};
+	}
+
+	private decimal? ReadRatingChange(string? value)
+	{
+		if (string.IsNullOrWhiteSpace(value))
+			return null;
+
+		if (!decimal.TryParse(value.Replace(',', '.'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
+							  CultureInfo.InvariantCulture, out var change))
+			throw new InvalidDataException("The FIDE rating change has an unexpected format.");
+
+		return change;
 	}
 
 	private string? ReadField(HtmlNode container, params string[] labels)

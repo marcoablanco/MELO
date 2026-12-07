@@ -9,12 +9,105 @@ using Melo.Logic.Services.Downloads;
 using Melo.Logic.Services.Tournaments;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Xunit;
 
 public class PlayerTournamentIntegrationTests
 {
+	[Fact]
+	public async Task MigratesExistingParticipationsToSharedTournament()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var context = new ContextDb(options);
+		var migrator = context.GetService<IMigrator>();
+		await migrator.MigrateAsync("20261205203938_Initial");
+		await context.Database.ExecuteSqlRawAsync("""
+			INSERT INTO "PlayerTournaments" ("ChrTournamentId", "ChrPlayerNumber", "TournamentName", "PlayerName", "ChrUrl", "UpdatedAt")
+			VALUES ('tnr1', '1', 'Old name', 'Alex', 'url1', 1),
+			       ('tnr1', '2', 'New name', 'Sam', 'url2', 2);
+			INSERT INTO "TournamentGames" ("PlayerTournamentId", "Round", "Opponent", "Result")
+			VALUES (1, 1, 'Opponent', '1');
+			""");
+
+		await migrator.MigrateAsync();
+
+		var players = await context.PlayerTournaments.Include(item => item.Tournament).OrderBy(item => item.Id).ToListAsync();
+		Assert.Equal(2, players.Count);
+		Assert.Equal(players[0].TournamentId, players[1].TournamentId);
+		Assert.Equal("tnr1", players[0].Tournament.ChrTournamentId);
+		Assert.Equal("New name", players[0].Tournament.TournamentName);
+		Assert.Null(players[0].Tournament.IsFide);
+		Assert.Null(players[0].FideRatingChange);
+
+		await migrator.MigrateAsync("20261205203938_Initial");
+		await using (var command = connection.CreateCommand())
+		{
+			command.CommandText = "SELECT \"ChrTournamentId\", \"TournamentName\" FROM \"PlayerTournaments\" ORDER BY \"Id\"";
+			await using var reader = await command.ExecuteReaderAsync();
+			Assert.True(await reader.ReadAsync());
+			Assert.Equal("tnr1", reader.GetString(0));
+			Assert.Equal("New name", reader.GetString(1));
+			Assert.True(await reader.ReadAsync());
+			Assert.Equal("tnr1", reader.GetString(0));
+			Assert.Equal("New name", reader.GetString(1));
+		}
+
+		await migrator.MigrateAsync();
+		Assert.Equal(1, await context.TournamentGames.CountAsync());
+		await using var pragma = connection.CreateCommand();
+		pragma.CommandText = "PRAGMA foreign_keys";
+		Assert.Equal(1L, await pragma.ExecuteScalarAsync());
+	}
+
+	[Fact]
+	public async Task SummaryReadsRatingsAndSharesFideStatusAcrossTournament()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Profiles.Add(new ProfileDb("Alex"));
+			var tournament = new TournamentDb { ChrTournamentId = "tnr1", TournamentName = "Open" };
+			context.PlayerTournaments.AddRange(
+				new PlayerTournamentDb { ProfileId = 1, Tournament = tournament, ChrPlayerNumber = "1", ChrUrl = "url1", PlayerName = "Alex", UpdatedAt = DateTimeOffset.UtcNow, FideRating = 1700, NationalRating = 1600, FideRatingChange = 20.8m },
+				new PlayerTournamentDb { Tournament = tournament, ChrPlayerNumber = "2", ChrUrl = "url2", PlayerName = "Sam", UpdatedAt = DateTimeOffset.UtcNow, FideRating = 1800, FideRatingChange = -16.125m });
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton<IPlayerTournamentRepository, PlayerTournamentRepository>()
+			.AddSingleton(Substitute.For<IChessResultsService>())
+			.BuildServiceProvider();
+		ITournamentService service = new TournamentService(services);
+
+		var initial = await service.SearchAsync("", "", true);
+		Assert.All(initial, item => Assert.Null(item.IsFide));
+		var alex = Assert.Single(initial, item => item.PlayerName == "Alex");
+		var sam = Assert.Single(initial, item => item.PlayerName == "Sam");
+		Assert.Equal(new KeyValuePair<int, decimal?>(1700, 20.8m), alex.EloFide);
+		Assert.Equal(new KeyValuePair<int, decimal?>(1600, null), alex.EloNational);
+		Assert.Equal(new KeyValuePair<int, decimal?>(1800, -16.125m), sam.EloFide);
+		Assert.Null(sam.EloNational);
+
+		await service.SetTournamentIsFideAsync(alex.DbId, false);
+		Assert.All(await service.SearchAsync("", "", true), item => Assert.False(item.IsFide));
+		Assert.False(Assert.Single(await service.GetLastQueriesAsync(1)).IsFide);
+		await service.SetTournamentIsFideAsync(sam.DbId, true);
+		Assert.All(await service.SearchAsync("", "", true), item => Assert.True(item.IsFide));
+		await service.SetTournamentIsFideAsync(alex.DbId, null);
+		Assert.All(await service.SearchAsync("", "", true), item => Assert.Null(item.IsFide));
+	}
+
 	[Fact]
 	public async Task InitialMigrationCreatesProfilesSettingsAndPlayerTournaments()
 	{
@@ -98,9 +191,9 @@ public class PlayerTournamentIntegrationTests
 			context.Profiles.Add(new ProfileDb("Alex"));
 			await context.SaveChangesAsync();
 			context.PlayerTournaments.AddRange(
-				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr1", ChrPlayerNumber = "1", ChrUrl = "url1", TournamentName = "First", PlayerName = "García, Álex", UpdatedAt = firstUpdatedAt },
-				new PlayerTournamentDb { ChrTournamentId = "tnr2", ChrPlayerNumber = "2", ChrUrl = "url2", TournamentName = "Second", PlayerName = "García, Álex", UpdatedAt = secondUpdatedAt },
-				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr3", ChrPlayerNumber = "3", ChrUrl = "url3", TournamentName = "Third", PlayerName = "García, María", UpdatedAt = thirdUpdatedAt });
+				new PlayerTournamentDb { ProfileId = 1, Tournament = new TournamentDb { ChrTournamentId = "tnr1", TournamentName = "First" }, ChrPlayerNumber = "1", ChrUrl = "url1", PlayerName = "García, Álex", UpdatedAt = firstUpdatedAt },
+				new PlayerTournamentDb { Tournament = new TournamentDb { ChrTournamentId = "tnr2", TournamentName = "Second" }, ChrPlayerNumber = "2", ChrUrl = "url2", PlayerName = "García, Álex", UpdatedAt = secondUpdatedAt },
+				new PlayerTournamentDb { ProfileId = 1, Tournament = new TournamentDb { ChrTournamentId = "tnr3", TournamentName = "Third" }, ChrPlayerNumber = "3", ChrUrl = "url3", PlayerName = "García, María", UpdatedAt = thirdUpdatedAt });
 			await context.SaveChangesAsync();
 		}
 
@@ -157,10 +250,13 @@ public class PlayerTournamentIntegrationTests
 		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
 		var original = CreateTournament();
 		original.ChrUrl = "https://s2.chess-results.com/tnr123.aspx?lan=2&art=9&snr=1";
+		original.FideRatingChange = 4.5m;
 		original.Games.Add(new TournamentGameModel(1, "Original", "0"));
 		var saved = await repository.SaveOrUpdateAsync(original);
+		await repository.SetTournamentIsFideAsync(saved.DbPlayerTournamentId!.Value, false);
 		var downloaded = CreateTournament(profileId: null, tournamentName: "Updated", location: "Cádiz");
 		downloaded.ChrUrl = original.ChrUrl;
+		downloaded.FideRatingChange = -16.125m;
 		downloaded.Games.Add(new TournamentGameModel(2, "New opponent", "1"));
 		using var cancellation = new CancellationTokenSource();
 		chess.GetAsync(saved.ChrUrl, cancellation.Token).Returns(downloaded);
@@ -177,6 +273,10 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal("Updated", reloaded.TournamentName);
 		Assert.Equal(original.ChrUrl, reloaded.ChrUrl);
 		Assert.Equal("New opponent", Assert.Single(reloaded.Games).Opponent);
+		Assert.Equal(-16.125m, reloaded.FideRatingChange);
+		var summary = Assert.Single(await service.GetLastQueriesAsync(1));
+		Assert.False(summary.IsFide);
+		Assert.Equal(-16.125m, summary.EloFide!.Value.Value);
 		await chess.Received(1).GetAsync(saved.ChrUrl, cancellation.Token);
 		await using var verification = new ContextDb(options);
 		Assert.Equal(1, await verification.PlayerTournaments.CountAsync());
@@ -357,6 +457,11 @@ public class PlayerTournamentIntegrationTests
 		}
 
 		public Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+		{
+			throw new NotSupportedException();
+		}
+
+		public Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide)
 		{
 			throw new NotSupportedException();
 		}

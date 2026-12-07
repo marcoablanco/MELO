@@ -26,6 +26,8 @@ public class PlayerTournamentModel
 	public string ChrPlayerNumber { get; set; }
 	public string ChrUrl { get; set; }
 	public DateTimeOffset? UpdatedAt { get; set; }
+	public decimal? FideRatingChange { get; set; }
+	public decimal? NationalRatingChange { get; set; }
 	public string TournamentName { get; }
 	public List<TournamentGameModel> Games { get; }
 	public string PlayerName { get; }

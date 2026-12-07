@@ -6,6 +6,10 @@ La mantenibilidad y la legibilidad del código son la máxima prioridad del
 proyecto y su única regla inquebrantable. Las demás guías están al servicio
 de ese principio.
 
+Limita los cambios a lo solicitado y respeta las decisiones y el código existentes.
+No sustituyas `CultureInfo.CurrentUICulture` por `CultureInfo.CurrentCulture`
+ni cambies el comportamiento sin que se haya pedido.
+
 Además de las reglas generales de este archivo, consulta las reglas específicas
 de cada sección al trabajar en ella:
 

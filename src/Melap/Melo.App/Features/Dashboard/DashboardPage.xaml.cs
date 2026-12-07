@@ -19,12 +19,12 @@ public partial class DashboardPage
 	{
 		base.OnActivated(disposables);
 
-		BtnSearch.Command = ViewModel.SearchCommand;
-		BtnOpenTournamentUrl.Command = ViewModel.OpenTournamentUrlCommand;
-		BtnProfiles.Command = ViewModel.ProfilesCommand;
-		BtnSettings.Command = ViewModel.SettingsCommand;
-
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchCommand, v => v.BtnSearch.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenTournamentUrlCommand, v => v.BtnOpenTournamentUrl.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.TournamentUrl, v => v.BtnOpenTournamentUrl.CommandParameter));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ProfilesCommand, v => v.BtnProfiles.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SettingsCommand, v => v.BtnSettings.Command));
+
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ActiveProfileName, v => v.LblProfile.Text));
 
 		disposables.Add(this.Bind(ViewModel, vm => vm.TournamentUrl, v => v.TxtTournamentUrl.Text));

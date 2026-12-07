@@ -27,4 +27,10 @@
 	<Color x:Key="SurfaceBorderColor">#B4C9B9</Color>
 	<SolidColorBrush x:Key="SurfaceBorderBrush" Color="{StaticResource SurfaceBorderColor}" />
 
+	<Color x:Key="GoodColor">#4CAF50</Color>
+	<SolidColorBrush x:Key="GoodBrush" Color="{StaticResource GoodColor}" />
+
+	<Color x:Key="BadColor">#F44336</Color>
+	<SolidColorBrush x:Key="BadBrush" Color="{StaticResource BadColor}" />
+
 </ResourceDictionary>

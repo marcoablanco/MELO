@@ -45,24 +45,42 @@
 			</LabelControl>
 		</VerticalStackLayout>
 
-		<VerticalStackLayout Grid.Row="2" Grid.Column="1">
+		<VerticalStackLayout Grid.Row="2" Grid.Column="1"
+							 VerticalOptions="End">
 
-			<Grid ColumnDefinitions="*,Auto,Auto">
+			<Grid x:Name="GridFide"
+				  ColumnDefinitions="3*,2*,2*"
+				  ColumnSpacing="8">
 				<LabelControl Grid.Column="0" StyleType="Bold"
+							  MaxLines="1" LineBreakMode="TailTruncation"
 							  Text="{Static s:Text.OriginalFide}" />
+
 				<LabelControl x:Name="LblOriginalFide"
-							  Grid.Column="1" />
+							  Grid.Column="1"
+							  MaxLines="1" LineBreakMode="TailTruncation"
+							  HorizontalTextAlignment="End" />
+
 				<LabelControl x:Name="LblVariationFide"
-							  Grid.Column="2" />
+							  Grid.Column="2"
+							  MaxLines="1" LineBreakMode="TailTruncation"
+							  HorizontalTextAlignment="End" />
 			</Grid>
 
-			<Grid ColumnDefinitions="*,Auto,Auto">
+			<Grid ColumnDefinitions="3*,2*,2*"
+				  ColumnSpacing="8">
 				<LabelControl Grid.Column="0" StyleType="Bold"
+							  MaxLines="1" LineBreakMode="TailTruncation"
 							  Text="{Static s:Text.OriginalNational}" />
+
 				<LabelControl x:Name="LblOriginalNational"
-							  Grid.Column="1" />
+							  MaxLines="1" LineBreakMode="TailTruncation"
+							  Grid.Column="1"
+							  HorizontalTextAlignment="End" />
+
 				<LabelControl x:Name="LblVariationNational"
-							  Grid.Column="2" />
+							  MaxLines="1" LineBreakMode="TailTruncation"
+							  Grid.Column="2"
+							  HorizontalTextAlignment="End" />
 			</Grid>
 
 

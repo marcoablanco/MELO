@@ -50,4 +50,9 @@ internal class TournamentService : ITournamentService
 	{
 		return playerTournamentRepository.SearchAsync(lastName, firstName, includeUnassociated);
 	}
+
+	public Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide)
+	{
+		return playerTournamentRepository.SetTournamentIsFideAsync(playerTournamentId, isFide);
+	}
 }

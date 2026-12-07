@@ -14,7 +14,7 @@ internal class PlayerTournamentModelBuilder
 	public PlayerTournamentModel Build()
 	{
 		playerTournament.EnsureNotNull();
-		playerTournament.ChrTournamentId.EnsureNotNullOrEmpty();
+		playerTournament.Tournament.ChrTournamentId.EnsureNotNullOrEmpty();
 		playerTournament.ChrPlayerNumber.EnsureNotNullOrEmpty();
 
 		var games = playerTournament.Games
@@ -22,6 +22,10 @@ internal class PlayerTournamentModelBuilder
 									.Select(game => new TournamentGameModelBuilder(game).Build())
 									.ToList();
 
-		return new PlayerTournamentModel(playerTournament.TournamentName, games, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt, playerTournament.Location);
+		return new PlayerTournamentModel(playerTournament.Tournament.TournamentName, games, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.Tournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt, playerTournament.Location)
+		{
+			FideRatingChange = playerTournament.FideRatingChange,
+			NationalRatingChange = playerTournament.NationalRatingChange
+		};
 	}
 }

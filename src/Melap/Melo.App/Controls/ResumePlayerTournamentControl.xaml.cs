@@ -7,9 +7,19 @@ using System.Globalization;
 
 public partial class ResumePlayerTournamentControl
 {
+	private readonly Color goodColor;
+	private readonly Color badColor;
+	private readonly Color primaryTextColor;
+
 	public ResumePlayerTournamentControl()
 	{
+		var app = Application.Current.EnsureNotNull();
+		goodColor = (Color)app.Resources["GoodColor"];
+		badColor = (Color)app.Resources["BadColor"];
+		primaryTextColor = (Color)app.Resources["PrimaryTextColor"];
+
 		InitializeComponent();
+
 		TournamentName = string.Empty;
 		PlayerName = string.Empty;
 	}
@@ -27,10 +37,13 @@ public partial class ResumePlayerTournamentControl
 	public partial DateOnly? StartTournamentDate { get; set; }
 
 	[BindableProperty]
-	public partial KeyValuePair<int, int?> EloFide { get; set; }
+	public partial bool? IsFide { get; set; }
 
 	[BindableProperty]
-	public partial KeyValuePair<int, int?> EloNational { get; set; }
+	public partial KeyValuePair<int, decimal?>? EloFide { get; set; }
+
+	[BindableProperty]
+	public partial KeyValuePair<int, decimal?>? EloNational { get; set; }
 
 	[BindableProperty]
 	public partial ReactiveCommand<ResumePlayerTournamentModel, RxVoid>? Command { get; set; }
@@ -48,6 +61,7 @@ public partial class ResumePlayerTournamentControl
 		TournamentName = model.Model.TournamentName;
 		PlayerName = model.Model.PlayerName;
 		StartTournamentDate = model.Model.StartTournamentDate;
+		IsFide = model.Model.IsFide;
 		Command = model.Command;
 		CommandParameter = model.Model;
 		EloFide = model.Model.EloFide;
@@ -66,6 +80,8 @@ public partial class ResumePlayerTournamentControl
 			LblPlayedBy.Text = PlayerName;
 		else if (propertyName == StartTournamentDateProperty.PropertyName)
 			SpanStartDate.Text = StartTournamentDate.HasValue ? StartTournamentDate.Value.ToString("d", CultureInfo.CurrentUICulture) : "-";
+		else if (propertyName == IsFideProperty.PropertyName)
+			GridFide.IsVisible = IsFide != false;
 		else if (propertyName == EloFideProperty.PropertyName)
 			EloFidePropertyChanged();
 		else if (propertyName == EloNationalProperty.PropertyName)
@@ -78,31 +94,79 @@ public partial class ResumePlayerTournamentControl
 
 	private void EloFidePropertyChanged()
 	{
-		LblOriginalFide.Text = EloFide.IsNull() ? "-" : EloFide.Key.ToString(CultureInfo.CurrentUICulture);
-
-		if (EloFide.Value.IsNull())
+		if (EloFide.HasValue)
 		{
-			LblVariationFide.Text = "-";
+			var eloFide = EloFide.Value;
+			LblOriginalFide.Text = eloFide.Key.ToString(CultureInfo.CurrentUICulture);
+
+			if (eloFide.Value.IsNull())
+			{
+				LblVariationFide.Text = "-";
+			}
+			else
+			{
+				string symbol;
+				if (eloFide.Value > 0)
+				{
+					LblVariationFide.TextColor = goodColor;
+					symbol = "+";
+				}
+				else if (eloFide.Value == 0)
+				{
+					LblVariationFide.TextColor = primaryTextColor;
+					symbol = string.Empty;
+				}
+				else
+				{
+					LblVariationFide.TextColor = badColor;
+					symbol = "-";
+				}
+
+				LblVariationFide.Text = $"({symbol}{eloFide.Value.ToString()})";
+			}
 		}
 		else
 		{
-			char symbol = EloFide.Value.Value >= 0 ? '+' : '-';
-			LblVariationFide.Text = $"{symbol}{EloFide.Value.Value.ToString(CultureInfo.CurrentUICulture)}";
+			LblOriginalFide.Text = "-";
 		}
 	}
 
 	private void EloNationalPropertyChanged()
 	{
-		LblOriginalNational.Text = EloNational.IsNull() ? "-" : EloNational.Key.ToString(CultureInfo.CurrentUICulture);
-
-		if (EloNational.Value.IsNull())
+		if (EloNational.HasValue)
 		{
-			LblVariationNational.Text = "-";
+			var eloNational = EloNational.Value;
+			LblOriginalNational.Text = eloNational.Key.ToString(CultureInfo.CurrentUICulture);
+
+			if (eloNational.Value.IsNull())
+			{
+				LblVariationNational.Text = "-";
+			}
+			else
+			{
+				string symbol;
+				if (eloNational.Value > 0)
+				{
+					LblVariationNational.TextColor = goodColor;
+					symbol = "+";
+				}
+				else if (eloNational.Value == 0)
+				{
+					LblVariationNational.TextColor = primaryTextColor;
+					symbol = string.Empty;
+				}
+				else
+				{
+					LblVariationNational.TextColor = badColor;
+					symbol = "-";
+				}
+
+				LblVariationNational.Text = $"({symbol}{eloNational.Value.ToString()})";
+			}
 		}
 		else
 		{
-			char symbol = EloNational.Value.Value >= 0 ? '+' : '-';
-			LblVariationNational.Text = $"{symbol}{EloNational.Value.Value.ToString(CultureInfo.CurrentUICulture)}";
+			LblOriginalNational.Text = "-";
 		}
 	}
 }
