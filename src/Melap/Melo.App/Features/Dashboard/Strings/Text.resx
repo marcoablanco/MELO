@@ -10,6 +10,7 @@
 	<data name="TournamentsUnavailable" xml:space="preserve"><value>Tournament data is not available yet.</value></data>
 	<data name="Search" xml:space="preserve"><value>Search tournaments</value></data>
 	<data name="TournamentUrl" xml:space="preserve"><value>Paste a Chess-Results player tournament link</value></data>
+	<data name="PlaceholderUrl" xml:space="preserve"><value>https://...</value></data>
 	<data name="OpenTournamentUrl" xml:space="preserve"><value>Open link</value></data>
 	<data name="InvalidUrl" xml:space="preserve"><value>Enter a valid Chess-Results player tournament link.</value></data>
 	<data name="TournamentLoadFailed" xml:space="preserve"><value>The tournament could not be loaded. Check your connection and try again.</value></data>

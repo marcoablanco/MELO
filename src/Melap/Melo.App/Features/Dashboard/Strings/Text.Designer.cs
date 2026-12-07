@@ -133,6 +133,15 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a https://....
+        /// </summary>
+        internal static string PlaceholderUrl {
+            get {
+                return ResourceManager.GetString("PlaceholderUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Recently updated tournaments.
         /// </summary>
         internal static string PlayerTournaments {

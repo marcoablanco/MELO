@@ -8,29 +8,50 @@
 
 	<ScrollView>
 
-		<VerticalStackLayout Padding="24" Spacing="12">
+		<VerticalStackLayout Padding="24" Spacing="20">
 
-			<LabelControl Text="{Static strings:Text.ActiveProfile}" />
+			<Grid ColumnDefinitions="*, Auto">
+				<LabelControl x:Name="LblProfile" StyleType="Title"
+							  VerticalTextAlignment="Center" />
 
-			<LabelControl x:Name="LblProfile" />
+				<ButtonControl x:Name="BtnProfiles" StyleType="Icon"
+							   Grid.Column="1"
+							   FontImage="{Static MaterialSymbols.Person}"
+							   Description="{Static strings:Text.Profiles}" />
+			</Grid>
 
-			<ButtonControl x:Name="BtnSearch"
-						   Text="{Static strings:Text.Search}" />
 
-			<EntryControl x:Name="TxtTournamentUrl"
-						  Placeholder="{Static strings:Text.TournamentUrl}"
-						  Keyboard="Url" />
+			<Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto"
+				  ColumnSpacing="8">
+				<LabelControl StyleType="Small"
+							  Grid.ColumnSpan="2"
+							  Text="{Static strings:Text.TournamentUrl}" />
 
-			<ButtonControl x:Name="BtnOpenTournamentUrl"
-						   Text="{Static strings:Text.OpenTournamentUrl}" />
+				<EntryControl x:Name="TxtTournamentUrl"
+							  Grid.Column="0" Grid.Row="1"
+							  Placeholder="{Static strings:Text.PlaceholderUrl}"
+							  Keyboard="Url" />
 
-			<ButtonControl x:Name="BtnProfiles"
-						   Text="{Static strings:Text.Profiles}" />
+				<ButtonControl x:Name="BtnOpenTournamentUrl" StyleType="Icon"
+							   Grid.Column="1" Grid.Row="1"
+							   FontImage="{Static MaterialSymbols.OpenInNew}"
+							   Description="{Static strings:Text.OpenTournamentUrl}" />
+			</Grid>
 
-			<ButtonControl x:Name="BtnSettings"
-						   Text="{Static strings:Text.Settings}" />
 
-			<LabelControl Text="{Static strings:Text.PlayerTournaments}" />
+			<Grid ColumnDefinitions="*, *" ColumnSpacing="8">
+				<ButtonControl x:Name="BtnSearch" StyleType="IconTop"
+							   FontImage="{Static MaterialSymbols.Search}"
+							   Text="{Static strings:Text.Search}" />
+
+				<ButtonControl x:Name="BtnSettings" StyleType="IconTop"
+							   Grid.Column="1"
+							   FontImage="{Static MaterialSymbols.Settings}"
+							   Text="{Static strings:Text.Settings}" />
+			</Grid>
+
+			<LabelControl StyleType="Subtitle"
+						  Text="{Static strings:Text.PlayerTournaments}" />
 
 			<LabelControl x:Name="LblNoPlayerTournaments"
 						  Text="{Static strings:Text.NoPlayerTournaments}" />

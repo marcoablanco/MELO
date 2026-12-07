@@ -119,6 +119,7 @@ public partial class DashboardViewModel : BaseViewModel
 			playerTournament.DbPlayerTournamentId.EnsureNotNull();
 
 			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbPlayerTournamentId);
+			TournamentUrl = string.Empty;
 		}
 		catch (ArgumentException ex)
 		{
