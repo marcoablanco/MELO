@@ -42,10 +42,13 @@ public partial class PlayerTournamentDetailPage
 		var fideRating = game.OpponentFideRating?.ToString() ?? Text.Unavailable;
 		var nationalRating = game.OpponentNationalRating?.ToString() ?? Text.Unavailable;
 		var result = string.IsNullOrWhiteSpace(game.Result) ? Text.Unavailable : game.Result;
+		var app = Application.Current.EnsureNotNull();
 
 		return new Border
 		{
 			Padding = 12,
+			BackgroundColor = (Color)app.Resources["SurfaceBackgroundColor"],
+			Stroke = (Brush)app.Resources["SurfaceBorderBrush"],
 			Content = new VerticalStackLayout
 			{
 				Spacing = 4,
@@ -59,5 +62,6 @@ public partial class PlayerTournamentDetailPage
 				}
 			}
 		};
+
 	}
 }

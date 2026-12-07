@@ -15,7 +15,8 @@
 						  Placeholder="{Static strings:Text.FirstName}" />
 
 			<HorizontalStackLayout Spacing="8">
-				<Switch x:Name="SwitchIncludeUnassociated" />
+				<Switch x:Name="SwitchIncludeUnassociated"
+						OnColor="{StaticResource HeaderBackgroundColor}" />
 				<LabelControl Text="{Static strings:Text.IncludeUnassociated}"
 							  VerticalOptions="Center" />
 			</HorizontalStackLayout>

@@ -7,6 +7,8 @@ public partial class LabelControl : Label
 {
 	public LabelControl()
 	{
+		var app = Application.Current.EnsureNotNull();
+		TextColor = (Color)app.Resources["PrimaryTextColor"];
 		StyleType = LabelStyle.Body;
 	}
 

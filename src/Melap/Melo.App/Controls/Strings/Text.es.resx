@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+	<data name="UpdateDate" xml:space="preserve"><value>Actualizado</value></data>
+	<data name="OriginalFide" xml:space="preserve"><value>FIDE</value></data>
+	<data name="OriginalNational" xml:space="preserve"><value>Nacional</value></data>
+</root>

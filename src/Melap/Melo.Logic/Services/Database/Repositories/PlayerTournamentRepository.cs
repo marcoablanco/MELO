@@ -43,7 +43,7 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 								.OrderByDescending(item => item.UpdatedAt)
 								.Take(quantity)
 								.ToListAsync();
-		return tournaments.Select(t => ResumePlayerTournamentModel.From(t.Id, t.TournamentName, t.PlayerName, t.StartDate))
+		return tournaments.Select(t => ResumePlayerTournamentModel.From(t.Id, t.TournamentName, t.PlayerName, t.StartDate, t.UpdatedAt))
 						  .ToList();
 	}
 
@@ -53,14 +53,14 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		var tournaments = await context.PlayerTournaments
 			.AsNoTracking()
 			.Where(item => includeUnassociated || item.ProfileId != null)
-			.Select(item => new { item.Id, item.TournamentName, item.PlayerName, item.StartDate })
+			.Select(item => new { item.Id, item.TournamentName, item.PlayerName, item.StartDate, item.UpdatedAt })
 			.ToListAsync();
 
 		lastName = lastName.Trim();
 		firstName = firstName.Trim();
 		return tournaments
 			.Where(item => MatchesName(item.PlayerName, lastName, firstName))
-			.Select(item => ResumePlayerTournamentModel.From(item.Id, item.TournamentName, item.PlayerName, item.StartDate))
+			.Select(item => ResumePlayerTournamentModel.From(item.Id, item.TournamentName, item.PlayerName, item.StartDate, item.UpdatedAt))
 			.ToList();
 	}
 

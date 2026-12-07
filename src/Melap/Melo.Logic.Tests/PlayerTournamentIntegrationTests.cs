@@ -86,6 +86,9 @@ public class PlayerTournamentIntegrationTests
 	[Fact]
 	public async Task OfflineSearchAndDetailUseSavedParticipations()
 	{
+		var firstUpdatedAt = new DateTimeOffset(2026, 5, 23, 10, 30, 0, TimeSpan.Zero);
+		var secondUpdatedAt = firstUpdatedAt.AddDays(1);
+		var thirdUpdatedAt = firstUpdatedAt.AddDays(2);
 		await using var connection = new SqliteConnection("Data Source=:memory:");
 		await connection.OpenAsync();
 		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
@@ -95,9 +98,9 @@ public class PlayerTournamentIntegrationTests
 			context.Profiles.Add(new ProfileDb("Alex"));
 			await context.SaveChangesAsync();
 			context.PlayerTournaments.AddRange(
-				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr1", ChrPlayerNumber = "1", ChrUrl = "url1", TournamentName = "First", PlayerName = "García, Álex", UpdatedAt = DateTimeOffset.UtcNow },
-				new PlayerTournamentDb { ChrTournamentId = "tnr2", ChrPlayerNumber = "2", ChrUrl = "url2", TournamentName = "Second", PlayerName = "García, Álex", UpdatedAt = DateTimeOffset.UtcNow },
-				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr3", ChrPlayerNumber = "3", ChrUrl = "url3", TournamentName = "Third", PlayerName = "García, María", UpdatedAt = DateTimeOffset.UtcNow });
+				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr1", ChrPlayerNumber = "1", ChrUrl = "url1", TournamentName = "First", PlayerName = "García, Álex", UpdatedAt = firstUpdatedAt },
+				new PlayerTournamentDb { ChrTournamentId = "tnr2", ChrPlayerNumber = "2", ChrUrl = "url2", TournamentName = "Second", PlayerName = "García, Álex", UpdatedAt = secondUpdatedAt },
+				new PlayerTournamentDb { ProfileId = 1, ChrTournamentId = "tnr3", ChrPlayerNumber = "3", ChrUrl = "url3", TournamentName = "Third", PlayerName = "García, María", UpdatedAt = thirdUpdatedAt });
 			await context.SaveChangesAsync();
 		}
 
@@ -114,8 +117,13 @@ public class PlayerTournamentIntegrationTests
 		var associated = await service.SearchAsync(" GARCÍA ", "álex", false);
 		var all = await service.SearchAsync("garcía", "ÁLEX", true);
 		Assert.Equal("First", Assert.Single(associated).TournamentName);
+		Assert.Equal(firstUpdatedAt, associated[0].UpdatedAt);
 		Assert.Equal(2, all.Count);
-		Assert.Contains(all, item => item.TournamentName == "Second");
+		Assert.Equal(secondUpdatedAt, Assert.Single(all, item => item.TournamentName == "Second").UpdatedAt);
+		var recent = await service.GetLastQueriesAsync(1);
+		Assert.Equal(new[] { "Third", "First" }, recent.Select(item => item.TournamentName));
+		Assert.Equal(thirdUpdatedAt, recent[0].UpdatedAt);
+		Assert.Equal(firstUpdatedAt, recent[1].UpdatedAt);
 		Assert.Equal(2, (await service.SearchAsync("garcía", "", false)).Count);
 		Assert.Equal(2, (await service.SearchAsync("", "álex", true)).Count);
 		Assert.Equal(2, (await service.SearchAsync("", "", false)).Count);

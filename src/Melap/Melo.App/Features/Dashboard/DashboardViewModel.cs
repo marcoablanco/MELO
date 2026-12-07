@@ -32,9 +32,10 @@ public partial class DashboardViewModel : BaseViewModel
 		SettingsCommand = CreateCommand(OpenSettingsAsync);
 		OpenPlayerTournamentCommand = CreateCommand<ResumePlayerTournamentModel>(OpenPlayerTournamentAsync);
 
+
 		ActiveProfileName = string.Empty;
 		TournamentUrl = string.Empty;
-		PlayerTournaments = new List<ResumePlayerTournamentModel>();
+		PlayerTournaments = new List<ResumePlayerTournamentUIModel>();
 	}
 
 	[Reactive]
@@ -44,7 +45,7 @@ public partial class DashboardViewModel : BaseViewModel
 	public partial string TournamentUrl { get; set; }
 
 	[Reactive]
-	public partial List<ResumePlayerTournamentModel> PlayerTournaments { get; set; }
+	public partial List<ResumePlayerTournamentUIModel> PlayerTournaments { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
 	public ReactiveCommand<string, RxVoid> OpenTournamentUrlCommand { get; }
@@ -62,7 +63,7 @@ public partial class DashboardViewModel : BaseViewModel
 	private async Task LoadDashboardAsync()
 	{
 		ActiveProfileName = string.Empty;
-		PlayerTournaments = new List<ResumePlayerTournamentModel>();
+		PlayerTournaments = new List<ResumePlayerTournamentUIModel>();
 
 		try
 		{
@@ -74,7 +75,8 @@ public partial class DashboardViewModel : BaseViewModel
 			}
 
 			ActiveProfileName = profile.Name;
-			PlayerTournaments = await tournamentService.GetLastQueriesAsync(profile.DbProfileId);
+			var result = await tournamentService.GetLastQueriesAsync(profile.DbProfileId);
+			PlayerTournaments = result.Select(rt => ResumePlayerTournamentUIModel.From(rt, OpenPlayerTournamentCommand)).ToList();
 		}
 		catch (Exception exception)
 		{

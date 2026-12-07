@@ -7,6 +7,9 @@ public partial class ButtonControl : Button
 {
 	public ButtonControl()
 	{
+		var app = Application.Current.EnsureNotNull();
+		BackgroundColor = (Color)app.Resources["SurfaceBackgroundColor"];
+		TextColor = (Color)app.Resources["PrimaryTextColor"];
 		StyleType = ButtonStyle.Default;
 		FontImage = null;
 		Description = null;
@@ -29,6 +32,8 @@ public partial class ButtonControl : Button
 			StyleTypePropertyChanged();
 		else if (propertyName == FontImageProperty.PropertyName)
 			FontImagePropertyChanged();
+		else if (propertyName == TextColorProperty.PropertyName)
+			TextColorPropertyChanged();
 		else if (propertyName == DescriptionProperty.PropertyName)
 			SemanticProperties.SetDescription(this, Description);
 	}
@@ -39,8 +44,15 @@ public partial class ButtonControl : Button
 					  {
 						  Glyph = FontImage.OrEmpty(),
 						  FontFamily = "MaterialSymbolsOutlined",
-						  Size = 24
+						  Color = TextColor,
+						  Size = 18
 					  };
+	}
+
+	private void TextColorPropertyChanged()
+	{
+		if (FontImage.IsNotNull() && ImageSource is FontImageSource image)
+			image.Color = TextColor;
 	}
 
 	private void StyleTypePropertyChanged()
@@ -48,7 +60,7 @@ public partial class ButtonControl : Button
 		switch (StyleType)
 		{
 			case ButtonStyle.Icon:
-				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Left, 10);
+				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Left, 4);
 				break;
 			case ButtonStyle.IconTop:
 				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Top, 4);

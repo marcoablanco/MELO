@@ -1,0 +1,72 @@
+<Border xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+		xmlns:s="clr-namespace:Melo.App.Controls.Strings"
+		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+		x:Class="Melo.App.Controls.ResumePlayerTournamentControl"
+		BackgroundColor="{StaticResource SurfaceBackgroundColor}"
+		Stroke="{StaticResource SurfaceBorderBrush}" StrokeShape="RoundRectangle 10"
+		Padding="12">
+	<Border.GestureRecognizers>
+		<TapGestureRecognizer x:Name="TapMain" />
+	</Border.GestureRecognizers>
+
+
+	<Grid RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,*">
+
+		<LabelControl Grid.ColumnSpan="2"
+					  HorizontalTextAlignment="End">
+			<LabelControl.FormattedText>
+				<FormattedString>
+					<SpanControl StyleType="Small"
+								 Text="{Static s:Text.UpdateDate}" />
+					<SpanControl StyleType="Small"
+								 Text=": " />
+					<SpanControl x:Name="SpanUpdateDate" StyleType="Small" />
+				</FormattedString>
+			</LabelControl.FormattedText>
+		</LabelControl>
+
+		<LabelControl x:Name="LblTournamentName" StyleType="Bold"
+					  Grid.Row="1" Grid.ColumnSpan="2"
+					  MaxLines="2" LineBreakMode="TailTruncation"
+					  HorizontalTextAlignment="Center" />
+
+		<VerticalStackLayout Grid.Row="2" Grid.Column="0">
+			<LabelControl x:Name="LblPlayedBy"
+						  MaxLines="2" LineBreakMode="TailTruncation" />
+
+			<LabelControl>
+				<LabelControl.FormattedText>
+					<FormattedString>
+						<SpanControl Text="{Static s:Text.StartDate}" />
+						<SpanControl Text=": " />
+						<SpanControl x:Name="SpanStartDate" />
+					</FormattedString>
+				</LabelControl.FormattedText>
+			</LabelControl>
+		</VerticalStackLayout>
+
+		<VerticalStackLayout Grid.Row="2" Grid.Column="1">
+
+			<Grid ColumnDefinitions="*,Auto,Auto">
+				<LabelControl Grid.Column="0" StyleType="Bold"
+							  Text="{Static s:Text.OriginalFide}" />
+				<LabelControl x:Name="LblOriginalFide"
+							  Grid.Column="1" />
+				<LabelControl x:Name="LblVariationFide"
+							  Grid.Column="2" />
+			</Grid>
+
+			<Grid ColumnDefinitions="*,Auto,Auto">
+				<LabelControl Grid.Column="0" StyleType="Bold"
+							  Text="{Static s:Text.OriginalNational}" />
+				<LabelControl x:Name="LblOriginalNational"
+							  Grid.Column="1" />
+				<LabelControl x:Name="LblVariationNational"
+							  Grid.Column="2" />
+			</Grid>
+
+
+		</VerticalStackLayout>
+
+	</Grid>
+</Border>

@@ -13,6 +13,7 @@ public partial class App : Application
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		this.serviceProvider = serviceProvider;
 
+		UserAppTheme = AppTheme.Light;
 		InitializeComponent();
 	}
 

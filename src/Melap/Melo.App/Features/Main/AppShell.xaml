@@ -5,7 +5,10 @@
        xmlns:splash="clr-namespace:Melo.App.Features.ExtendedSplash"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        x:Class="Melo.App.Features.Main.AppShell"
-       FlyoutBehavior="Disabled">
+       FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{StaticResource HeaderBackgroundColor}"
+       Shell.ForegroundColor="{StaticResource HeaderTextColor}"
+       Shell.TitleColor="{StaticResource HeaderTextColor}">
 
 	<ShellContent Route="ExtendedSplash" ContentTemplate="{DataTemplate splash:ExtendedSplashPage}"
 	              Shell.NavBarIsVisible="False" Shell.TabBarIsVisible="False" />

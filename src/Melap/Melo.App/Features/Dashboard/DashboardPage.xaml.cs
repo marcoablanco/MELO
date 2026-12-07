@@ -2,11 +2,16 @@ namespace Melo.App.Features.Dashboard;
 
 using Melo.App.Controls;
 using Melo.Logic.Models;
+using Melo.Logic.Services.Analytics;
 
 public partial class DashboardPage
 {
+	private readonly IAnalyticsService analyticsService;
+
 	public DashboardPage(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
+
 		InitializeComponent();
 	}
 
@@ -25,22 +30,7 @@ public partial class DashboardPage
 		disposables.Add(this.Bind(ViewModel, vm => vm.TournamentUrl, v => v.TxtTournamentUrl.Text));
 
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournaments)
-								 .Subscribe(ShowPlayerTournaments));
-	}
-
-	private void ShowPlayerTournaments(List<ResumePlayerTournamentModel> playerTournaments)
-	{
-		StackPlayerTournaments.Children.Clear();
-		LblNoPlayerTournaments.IsVisible = playerTournaments.Count == 0;
-
-		foreach (var playerTournament in playerTournaments)
-		{
-			StackPlayerTournaments.Children.Add(new ButtonControl
-												{
-													Text = playerTournament.TournamentName,
-													Command = ViewModel.OpenPlayerTournamentCommand,
-													CommandParameter = playerTournament
-												});
-		}
+								 .Do(pt => LblNoPlayerTournaments.IsVisible = pt.Count == 0, analyticsService.TrackError)
+								 .Subscribe(pt => BindableLayout.SetItemsSource(StackPlayerTournaments, pt), analyticsService.TrackError));
 	}
 }

@@ -73,7 +73,7 @@
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Text.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
-		<EmbeddedResource Update="Bases\Strings\Text.resx;Features\Profiles\ProfileDetail\Strings\Text.resx;Features\Profiles\SelectProfileForPlayer\Strings\Text.resx;Features\Settings\Strings\Text.resx;Features\Tournaments\TournamentDetail\Strings\Text.resx;Features\Tournaments\PlayerTournamentDetail\Strings\Text.resx">
+		<EmbeddedResource Update="Controls\Strings\Text.resx;Bases\Strings\Text.resx;Features\Profiles\ProfileDetail\Strings\Text.resx;Features\Profiles\SelectProfileForPlayer\Strings\Text.resx;Features\Settings\Strings\Text.resx;Features\Tournaments\TournamentDetail\Strings\Text.resx;Features\Tournaments\PlayerTournamentDetail\Strings\Text.resx">
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Text.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
@@ -95,7 +95,7 @@
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Text.resx</DependentUpon>
 		</Compile>
-		<Compile Update="Bases\Strings\Text.Designer.cs;Features\Profiles\ProfileDetail\Strings\Text.Designer.cs;Features\Profiles\SelectProfileForPlayer\Strings\Text.Designer.cs;Features\Settings\Strings\Text.Designer.cs;Features\Tournaments\Strings\Text.Designer.cs;Features\Tournaments\TournamentDetail\Strings\Text.Designer.cs;Features\Tournaments\PlayerTournamentDetail\Strings\Text.Designer.cs">
+		<Compile Update="Controls\Strings\Text.Designer.cs;Bases\Strings\Text.Designer.cs;Features\Profiles\ProfileDetail\Strings\Text.Designer.cs;Features\Profiles\SelectProfileForPlayer\Strings\Text.Designer.cs;Features\Settings\Strings\Text.Designer.cs;Features\Tournaments\Strings\Text.Designer.cs;Features\Tournaments\TournamentDetail\Strings\Text.Designer.cs;Features\Tournaments\PlayerTournamentDetail\Strings\Text.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Text.resx</DependentUpon>
@@ -111,6 +111,11 @@
 	  <MauiXaml Update="Features\Tournaments\TournamentSearchPage.xaml">
 	    <SubType>Designer</SubType>
 	  </MauiXaml>
+	</ItemGroup>
+
+
+	<ItemGroup>
+	  <Folder Include="Controls\Strings\" />
 	</ItemGroup>
 
 </Project>

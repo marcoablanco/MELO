@@ -6,61 +6,74 @@
 				 x:TypeArguments="dashboard:DashboardViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
-	<ScrollView>
+	<Grid RowDefinitions="Auto, Auto, Auto, Auto, Auto, *"
+		  Padding="24" RowSpacing="20">
 
-		<VerticalStackLayout Padding="24" Spacing="20">
+		<Grid ColumnDefinitions="*, Auto">
+			<LabelControl x:Name="LblProfile" StyleType="Title"
+						  VerticalTextAlignment="Center" />
 
-			<Grid ColumnDefinitions="*, Auto">
-				<LabelControl x:Name="LblProfile" StyleType="Title"
-							  VerticalTextAlignment="Center" />
-
-				<ButtonControl x:Name="BtnProfiles" StyleType="Icon"
-							   Grid.Column="1"
-							   FontImage="{Static MaterialSymbols.Person}"
-							   Description="{Static strings:Text.Profiles}" />
-			</Grid>
-
-
-			<Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto"
-				  ColumnSpacing="8">
-				<LabelControl StyleType="Small"
-							  Grid.ColumnSpan="2"
-							  Text="{Static strings:Text.TournamentUrl}" />
-
-				<EntryControl x:Name="TxtTournamentUrl"
-							  Grid.Column="0" Grid.Row="1"
-							  Placeholder="{Static strings:Text.PlaceholderUrl}"
-							  Keyboard="Url" />
-
-				<ButtonControl x:Name="BtnOpenTournamentUrl" StyleType="Icon"
-							   Grid.Column="1" Grid.Row="1"
-							   FontImage="{Static MaterialSymbols.OpenInNew}"
-							   Description="{Static strings:Text.OpenTournamentUrl}" />
-			</Grid>
+			<ButtonControl x:Name="BtnProfiles" StyleType="Icon"
+						   Grid.Column="1"
+						   FontImage="{Static MaterialSymbols.Person}"
+						   Description="{Static strings:Text.Profiles}" />
+		</Grid>
 
 
-			<Grid ColumnDefinitions="*, *" ColumnSpacing="8">
-				<ButtonControl x:Name="BtnSearch" StyleType="IconTop"
-							   FontImage="{Static MaterialSymbols.Search}"
-							   Text="{Static strings:Text.Search}" />
+		<Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto"
+			  Grid.Row="1"
+			  ColumnSpacing="8">
+			<LabelControl StyleType="Small"
+						  Grid.ColumnSpan="2"
+						  Text="{Static strings:Text.TournamentUrl}" />
 
-				<ButtonControl x:Name="BtnSettings" StyleType="IconTop"
-							   Grid.Column="1"
-							   FontImage="{Static MaterialSymbols.Settings}"
-							   Text="{Static strings:Text.Settings}" />
-			</Grid>
+			<EntryControl x:Name="TxtTournamentUrl"
+						  Grid.Column="0" Grid.Row="1"
+						  Placeholder="{Static strings:Text.PlaceholderUrl}"
+						  Keyboard="Url" />
 
-			<LabelControl StyleType="Subtitle"
-						  Text="{Static strings:Text.PlayerTournaments}" />
+			<ButtonControl x:Name="BtnOpenTournamentUrl" StyleType="Icon"
+						   Grid.Column="1" Grid.Row="1"
+						   FontImage="{Static MaterialSymbols.OpenInNew}"
+						   Description="{Static strings:Text.OpenTournamentUrl}" />
+		</Grid>
 
-			<LabelControl x:Name="LblNoPlayerTournaments"
-						  Text="{Static strings:Text.NoPlayerTournaments}" />
 
+		<Grid Grid.Row="2"
+			  ColumnDefinitions="*, *" ColumnSpacing="8">
+			<ButtonControl x:Name="BtnSearch" StyleType="IconTop"
+						   FontImage="{Static MaterialSymbols.Search}"
+						   Text="{Static strings:Text.Search}" />
+
+			<ButtonControl x:Name="BtnSettings" StyleType="IconTop"
+						   Grid.Column="1"
+						   FontImage="{Static MaterialSymbols.Settings}"
+						   Text="{Static strings:Text.Settings}" />
+		</Grid>
+
+		<LabelControl StyleType="Subtitle"
+					  Grid.Row="3"
+					  Text="{Static strings:Text.PlayerTournaments}"
+					  HorizontalTextAlignment="Center"
+					  Margin="0,20,0,0" />
+
+		<LabelControl x:Name="LblNoPlayerTournaments"
+					  Grid.Row="4"
+					  Text="{Static strings:Text.NoPlayerTournaments}"
+					  HorizontalTextAlignment="Center" />
+
+		<ScrollView Grid.Row="5">
 			<VerticalStackLayout x:Name="StackPlayerTournaments"
-								 Spacing="8" />
+								 Spacing="8">
+				<BindableLayout.ItemTemplate>
+					<DataTemplate>
+						<ResumePlayerTournamentControl />
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+			</VerticalStackLayout>
+		</ScrollView>
 
-		</VerticalStackLayout>
+	</Grid>
 
-	</ScrollView>
 
 </BaseContentPage>

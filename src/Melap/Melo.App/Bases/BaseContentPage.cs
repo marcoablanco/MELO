@@ -16,6 +16,8 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 
 		pageName = GetType().Name;
 
+		var app = Application.Current.EnsureNotNull();
+		BackgroundColor = (Color)app.Resources["PageBackgroundColor"];
 		this.WhenActivated(OnActivated);
 	}
 

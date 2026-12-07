@@ -1,4 +1,30 @@
 <?xaml-comp compile="true" ?>
+
 <ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+					xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+	<Color x:Key="PageBackgroundColor">#F5F7F2</Color>
+	<SolidColorBrush x:Key="PageBackgroundBrush" Color="{StaticResource PageBackgroundColor}" />
+
+	<Color x:Key="SurfaceBackgroundColor">#E3ECE2</Color>
+	<SolidColorBrush x:Key="SurfaceBackgroundBrush" Color="{StaticResource SurfaceBackgroundColor}" />
+
+	<Color x:Key="AccentBackgroundColor">#79B89A</Color>
+	<SolidColorBrush x:Key="AccentBackgroundBrush" Color="{StaticResource AccentBackgroundColor}" />
+
+	<Color x:Key="PrimaryTextColor">#193329</Color>
+	<SolidColorBrush x:Key="PrimaryTextBrush" Color="{StaticResource PrimaryTextColor}" />
+
+	<Color x:Key="SecondaryTextColor">#53665B</Color>
+	<SolidColorBrush x:Key="SecondaryTextBrush" Color="{StaticResource SecondaryTextColor}" />
+
+	<Color x:Key="HeaderBackgroundColor">#285C43</Color>
+	<SolidColorBrush x:Key="HeaderBackgroundBrush" Color="{StaticResource HeaderBackgroundColor}" />
+
+	<Color x:Key="HeaderTextColor">#FFFFFF</Color>
+	<SolidColorBrush x:Key="HeaderTextBrush" Color="{StaticResource HeaderTextColor}" />
+
+	<Color x:Key="SurfaceBorderColor">#B4C9B9</Color>
+	<SolidColorBrush x:Key="SurfaceBorderBrush" Color="{StaticResource SurfaceBorderColor}" />
+
 </ResourceDictionary>

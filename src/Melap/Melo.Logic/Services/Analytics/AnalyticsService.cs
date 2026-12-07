@@ -39,7 +39,7 @@ public class AnalyticsService : IAnalyticsService
 		{
 		}
 
-		WriteLineLog($"Analytics event {eventName}", properties);
+		WriteLineLog(eventName.ToString(), properties);
 	}
 
 
@@ -72,13 +72,13 @@ public class AnalyticsService : IAnalyticsService
 
 	public void TrackError(Exception exception, Dictionary<string, string>? properties)
 	{
-		WriteLineLog($"Analytics error. Exception: {GetExceptionString(exception)}", properties);
+		WriteLineLog($"Exception: {GetExceptionString(exception)}", properties);
 	}
 
 	private void WriteLineLog(string message, Dictionary<string, string>? properties)
 	{
 		lineCounter++;
-		Debug.WriteLine($"#######-{lineCounter:D6}: {message}. {GetPropertiesString(properties)}");
+		Debug.WriteLine($"### {lineCounter:D6} ### {DateTimeOffset.Now:s} ### {message}. ### {GetPropertiesString(properties)}");
 	}
 
 	private string GetPropertiesString(Dictionary<string, string>? properties)
@@ -86,7 +86,8 @@ public class AnalyticsService : IAnalyticsService
 		if (properties.IsNull())
 			return string.Empty;
 
-		StringBuilder sb = new StringBuilder("Properties:");
+		StringBuilder sb = new StringBuilder();
+		sb.AppendLine("Properties:");
 		foreach (var kvp in properties)
 			sb.AppendLine($"{kvp.Key}: {kvp.Value}.");
 

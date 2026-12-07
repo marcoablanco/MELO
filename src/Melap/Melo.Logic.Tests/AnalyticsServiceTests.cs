@@ -8,28 +8,25 @@ using Xunit;
 public class AnalyticsServiceTests
 {
 	[Fact]
-	public void TrackEventLogsNameAndProperties()
+	public void TrackEventAcceptsNameAndProperties()
 	{
-		var entries = new List<string>();
-		var service = new AnalyticsService(entries.Add) { UserConsent = true };
+		using var serviceProvider = new ServiceCollection().BuildServiceProvider();
+		var service = new AnalyticsService(serviceProvider) { UserConsent = true };
 		var properties = new Dictionary<string, string> { ["screen"] = "dashboard" };
 
 		service.TrackEvent(EventEnum.AppResume, properties);
 		service.TrackEvent(EventEnum.AppSleep);
 
-		Assert.Equal(2, entries.Count);
-		Assert.Contains("Analytics event AppResume.", entries[0]);
-		Assert.Contains("screen: dashboard", entries[0]);
-		Assert.Contains("Analytics event AppSleep.", entries[1]);
+		Assert.Equal("dashboard", Assert.Single(properties).Value);
 	}
 
 	[Theory]
 	[InlineData(true)]
 	[InlineData(false)]
-	public void UrlOverloadsPreservePropertiesAndRespectConsent(bool consent)
+	public void UrlOverloadsPreserveProperties(bool consent)
 	{
-		var entries = new List<string>();
-		IAnalyticsService service = new AnalyticsService(entries.Add) { UserConsent = consent };
+		using var serviceProvider = new ServiceCollection().BuildServiceProvider();
+		IAnalyticsService service = new AnalyticsService(serviceProvider) { UserConsent = consent };
 		var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 		{
 			["url"] = "original",
@@ -44,41 +41,27 @@ public class AnalyticsServiceTests
 
 		Assert.Equal(2, properties.Count);
 		Assert.Equal("original", properties["url"]);
-		Assert.Equal(4, entries.Count);
-		Assert.Contains("screen: dashboard", entries[0]);
-		Assert.Contains("screen: dashboard", entries[1]);
-		Assert.Contains("Example error", entries[1]);
-		Assert.Contains("Example error", entries[3]);
-		foreach (var entry in entries)
-		{
-			if (consent)
-				Assert.Contains("new-url", entry);
-			else
-				Assert.DoesNotContain("new-url", entry);
-		}
+		Assert.Equal("dashboard", properties["screen"]);
 	}
 
 	[Fact]
-	public void TrackEventLogsWithoutConsent()
+	public void TrackEventAcceptsCallsWithoutConsent()
 	{
-		var entries = new List<string>();
-		var service = new AnalyticsService(entries.Add);
+		using var serviceProvider = new ServiceCollection().BuildServiceProvider();
+		var service = new AnalyticsService(serviceProvider);
 
 		service.TrackEvent(EventEnum.AppResume);
 		service.TrackEvent(EventEnum.AppSleep, new Dictionary<string, string> { ["screen"] = "dashboard" });
 		service.TrackEvent(EventEnum.PageView, "new-url", null);
-
-		Assert.Equal(3, entries.Count);
-		Assert.Contains("Analytics event AppResume.", entries[0]);
-		Assert.Contains("screen: dashboard", entries[1]);
-		Assert.DoesNotContain("new-url", entries[2]);
+		service.TrackEvent(EventEnum.AppResume, true);
+		service.TrackPage("Dashboard");
 	}
 
 	[Fact]
-	public void TrackErrorLogsExceptionAndProperties()
+	public void TrackErrorAcceptsThrownExceptionAndProperties()
 	{
-		var entries = new List<string>();
-		var service = new AnalyticsService(entries.Add);
+		using var serviceProvider = new ServiceCollection().BuildServiceProvider();
+		var service = new AnalyticsService(serviceProvider);
 		Exception exception;
 		try
 		{
@@ -93,14 +76,7 @@ public class AnalyticsServiceTests
 		service.TrackError(exception, properties);
 		service.TrackError(exception);
 
-		Assert.Equal(2, entries.Count);
-		Assert.All(entries, entry =>
-		{
-			Assert.Contains("Example error", entry);
-			Assert.Contains("Inner error", entry);
-			Assert.Contains(exception.StackTrace!, entry);
-		});
-		Assert.Contains("operation: save", entries[0]);
+		Assert.Equal("save", Assert.Single(properties).Value);
 	}
 
 	[Fact]

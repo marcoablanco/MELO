@@ -20,6 +20,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Copilot", "01.Copilot", 
 		..\..\.copilot\copilot.md = ..\..\.copilot\copilot.md
 		.github\copilot-instructions.md = .github\copilot-instructions.md
 		.github\git-commit-instructions.md = .github\git-commit-instructions.md
+		..\..\.copilot\temp.log = ..\..\.copilot\temp.log
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Tests", "01.Tests", "{B2A00003-0003-0003-0003-000000000003}"
