@@ -66,6 +66,8 @@ public partial class ResumePlayerTournamentControl
 		CommandParameter = model.Model;
 		EloFide = model.Model.EloFide;
 		EloNational = model.Model.EloNational;
+		EloFidePropertyChanged();
+		EloNationalPropertyChanged();
 	}
 
 	protected override void OnPropertyChanged(string? propertyName = null)
@@ -122,12 +124,13 @@ public partial class ResumePlayerTournamentControl
 					symbol = "-";
 				}
 
-				LblVariationFide.Text = $"({symbol}{eloFide.Value.ToString()})";
+				LblVariationFide.Text = $"({symbol}{Math.Abs(eloFide.Value.Value).ToString("0.##", CultureInfo.CurrentUICulture)})";
 			}
 		}
 		else
 		{
 			LblOriginalFide.Text = "-";
+			LblVariationFide.Text = "-";
 		}
 	}
 
@@ -161,12 +164,13 @@ public partial class ResumePlayerTournamentControl
 					symbol = "-";
 				}
 
-				LblVariationNational.Text = $"({symbol}{eloNational.Value.ToString()})";
+				LblVariationNational.Text = $"({symbol}{Math.Abs(eloNational.Value.Value).ToString("0.##", CultureInfo.CurrentUICulture)})";
 			}
 		}
 		else
 		{
 			LblOriginalNational.Text = "-";
+			LblVariationNational.Text = "-";
 		}
 	}
 }

@@ -21,7 +21,16 @@ internal class TournamentService : ITournamentService
 		var tournament = await chessResultsService.GetAsync(link, cancellationToken);
 		tournament.DbProfileId = profileId;
 
+		var existing = await playerTournamentRepository.GetForProfileAsync(tournament.ChrTournamentId, profileId);
+		if (existing is not null && existing.ChrPlayerNumber != tournament.ChrPlayerNumber)
+			throw new PlayerTournamentConflictException(existing, tournament);
+
 		return await playerTournamentRepository.SaveOrUpdateAsync(tournament);
+	}
+
+	public Task<PlayerTournamentModel> ReplacePlayerAsync(PlayerTournamentModel replacement, uint existingPlayerTournamentId)
+	{
+		return playerTournamentRepository.SaveOrUpdateAsync(replacement, existingPlayerTournamentId);
 	}
 
 	public async Task<PlayerTournamentModel> UpdatePlayerTournamentAsync(uint dbPlayerTournamentId, uint profileId, CancellationToken cancellationToken = default)
@@ -54,5 +63,10 @@ internal class TournamentService : ITournamentService
 	public Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide)
 	{
 		return playerTournamentRepository.SetTournamentIsFideAsync(playerTournamentId, isFide);
+	}
+
+	public Task SetTimeControlAsync(uint playerTournamentId, TimeSpan gameDuration, TimeSpan gameIncrement)
+	{
+		return playerTournamentRepository.SetTimeControlAsync(playerTournamentId, gameDuration, gameIncrement);
 	}
 }

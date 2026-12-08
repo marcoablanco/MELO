@@ -13,6 +13,23 @@ public class RatingsService : IRatingsService
 		playerTournamentRepository = serviceProvider.GetRequiredService<IPlayerTournamentRepository>();
 	}
 
+	public int? GetNationalKFactor(TimeSpan gameDuration, TimeSpan gameIncrement)
+	{
+		ArgumentOutOfRangeException.ThrowIfLessThan(gameDuration, TimeSpan.Zero);
+		ArgumentOutOfRangeException.ThrowIfLessThan(gameIncrement, TimeSpan.Zero);
+
+		var totalTicks = (decimal)gameDuration.Ticks + (decimal)gameIncrement.Ticks * 60;
+		if (totalTicks >= TimeSpan.FromMinutes(60).Ticks)
+			return 30;
+		if (totalTicks >= TimeSpan.FromMinutes(21).Ticks)
+			return 15;
+		if (totalTicks >= TimeSpan.FromMinutes(11).Ticks)
+			return 10;
+		if (totalTicks >= TimeSpan.FromMinutes(3).Ticks)
+			return 5;
+		return null;
+	}
+
 	public async Task<decimal?> GetVariationAsync(TournamentGameModel game)
 	{
 		game.EnsureNotNull();

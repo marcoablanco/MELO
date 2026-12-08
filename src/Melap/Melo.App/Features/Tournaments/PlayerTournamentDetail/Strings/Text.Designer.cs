@@ -61,6 +61,24 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Calculate national Elo for game.
+        /// </summary>
+        internal static string CalculateGame {
+            get {
+                return ResourceManager.GetString("CalculateGame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Calculate national Elo for tournament.
+        /// </summary>
+        internal static string CalculateTournament {
+            get {
+                return ResourceManager.GetString("CalculateTournament", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Opponent FIDE rating: {0}.
         /// </summary>
         internal static string FideRatingFormat {
@@ -70,11 +88,65 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Initial time per player (minutes).
+        /// </summary>
+        internal static string GameMinutes {
+            get {
+                return ResourceManager.GetString("GameMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Enter minutes.
+        /// </summary>
+        internal static string GameMinutesPlaceholder {
+            get {
+                return ResourceManager.GetString("GameMinutesPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Games.
         /// </summary>
         internal static string Games {
             get {
                 return ResourceManager.GetString("Games", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Increment per move (seconds).
+        /// </summary>
+        internal static string IncrementSeconds {
+            get {
+                return ResourceManager.GetString("IncrementSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Enter seconds, or 0 if there is no increment.
+        /// </summary>
+        internal static string IncrementSecondsPlaceholder {
+            get {
+                return ResourceManager.GetString("IncrementSecondsPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Enter non-negative whole numbers for minutes and increment..
+        /// </summary>
+        internal static string InvalidTimeControl {
+            get {
+                return ResourceManager.GetString("InvalidTimeControl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Some games could not be calculated because the national rating or result is missing..
+        /// </summary>
+        internal static string MissingRatingData {
+            get {
+                return ResourceManager.GetString("MissingRatingData", resourceCulture);
             }
         }
         
@@ -106,7 +178,7 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Example player and tournament. Elo calculations are not available yet..
+        ///   Busca una cadena traducida similar a Player tournament details are not available..
         /// </summary>
         internal static string Placeholder {
             get {
@@ -156,6 +228,24 @@ namespace Melo.App.Features.Tournaments.PlayerTournamentDetail.Strings {
         internal static string Unavailable {
             get {
                 return ResourceManager.GetString("Unavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a The equivalent time must be at least 3 minutes to calculate national Elo..
+        /// </summary>
+        internal static string UnsupportedTimeControl {
+            get {
+                return ResourceManager.GetString("UnsupportedTimeControl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a National Elo change: {0}.
+        /// </summary>
+        internal static string VariationFormat {
+            get {
+                return ResourceManager.GetString("VariationFormat", resourceCulture);
             }
         }
     }

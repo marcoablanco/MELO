@@ -117,7 +117,25 @@ public partial class DashboardViewModel : BaseViewModel
 			var profile = await profileService.GetActiveAsync();
 			profile.EnsureNotNull();
 
-			var playerTournament = await tournamentService.GetFromLinkAsync(url, profile.DbProfileId);
+			PlayerTournamentModel playerTournament;
+			try
+			{
+				playerTournament = await tournamentService.GetFromLinkAsync(url, profile.DbProfileId);
+			}
+			catch (PlayerTournamentConflictException conflict)
+			{
+				var confirmed = await alertService.ShowConfirmationAsync(
+					Text.ReplacePlayerTitle,
+					string.Format(Text.ReplacePlayerMessage, conflict.Existing.PlayerName, conflict.Replacement.PlayerName, conflict.Existing.TournamentName),
+					Text.ReplacePlayerAccept,
+					Text.ReplacePlayerCancel);
+				if (!confirmed)
+					return;
+
+				var existingId = conflict.Existing.DbPlayerTournamentId
+					?? throw new InvalidOperationException("The existing player tournament has no database identifier.");
+				playerTournament = await tournamentService.ReplacePlayerAsync(conflict.Replacement, existingId);
+			}
 			playerTournament.DbPlayerTournamentId.EnsureNotNull();
 
 			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbPlayerTournamentId);

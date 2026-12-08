@@ -18,6 +18,133 @@ using Xunit;
 public class PlayerTournamentIntegrationTests
 {
 	[Fact]
+	public async Task ReplacingPlayerRequiresConfirmationAndPreservesPreviousGames()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.EnsureCreatedAsync();
+			context.Profiles.Add(new ProfileDb("Alex"));
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		var chess = Substitute.For<IChessResultsService>();
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton(chess)
+			.AddSingleton<IPlayerTournamentRepository, PlayerTournamentRepository>()
+			.BuildServiceProvider();
+		var repository = services.GetRequiredService<IPlayerTournamentRepository>();
+		var original = CreateTournament();
+		original.AddGame(new TournamentGameModel(original, 1, "Opponent", GameResultModel.Win)
+		{
+			NationalRatingChange = 4m
+		});
+		var saved = await repository.SaveOrUpdateAsync(original);
+		var replacement = CreateTournament(profileId: null);
+		replacement.ChrPlayerNumber = "2";
+		replacement.AddGame(new TournamentGameModel(replacement, 1, "Other opponent", GameResultModel.Draw));
+		chess.GetAsync("link", Arg.Any<CancellationToken>()).Returns(replacement);
+		var service = new TournamentService(services);
+
+		var conflict = await Assert.ThrowsAsync<PlayerTournamentConflictException>(() => service.GetFromLinkAsync("link", 1));
+		Assert.Equal(saved.DbPlayerTournamentId, conflict.Existing.DbPlayerTournamentId);
+		Assert.Equal(1u, (await repository.GetAsync(saved.DbPlayerTournamentId!.Value)).DbProfileId);
+		Assert.Single(await repository.SearchAsync("", "", true));
+
+		var result = await service.ReplacePlayerAsync(conflict.Replacement, conflict.Existing.DbPlayerTournamentId!.Value);
+
+		Assert.Equal(1u, result.DbProfileId);
+		Assert.Equal("2", result.ChrPlayerNumber);
+		var previous = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
+		Assert.Null(previous.DbProfileId);
+		Assert.Equal(4m, Assert.Single(previous.Games).NationalRatingChange);
+		Assert.Equal(result.DbPlayerTournamentId, Assert.Single(await repository.GetLastQueriesAsync(1, 5)).DbId);
+	}
+
+	[Fact]
+	public async Task ReplacementFailureKeepsOriginalAssociation()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.EnsureCreatedAsync();
+			context.Profiles.AddRange(new ProfileDb("Alex"), new ProfileDb("Sam"));
+			await context.SaveChangesAsync();
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
+		var repository = new PlayerTournamentRepository(services);
+		var original = await repository.SaveOrUpdateAsync(CreateTournament());
+		var other = CreateTournament(profileId: 2);
+		other.ChrPlayerNumber = "2";
+		await repository.SaveOrUpdateAsync(other);
+		var replacement = CreateTournament();
+		replacement.ChrPlayerNumber = "2";
+
+		await Assert.ThrowsAsync<InvalidOperationException>(() => repository.SaveOrUpdateAsync(replacement, original.DbPlayerTournamentId));
+		Assert.Equal(1u, (await repository.GetAsync(original.DbPlayerTournamentId!.Value)).DbProfileId);
+	}
+
+	[Fact]
+	public async Task RefreshPreservesCachedChangesForUnchangedGamesAndShowsPartialTotal()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.EnsureCreatedAsync();
+			context.Profiles.Add(new ProfileDb("Alex"));
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
+		var repository = new PlayerTournamentRepository(services);
+		var original = CreateTournament();
+		original.AddGame(new TournamentGameModel(original, 1, "First", GameResultModel.Win, opponentNationalRating: 1500, fideRatingChange: 2m)
+		{
+			NationalRatingChange = 4.25m
+		});
+		original.AddGame(new TournamentGameModel(original, 2, "Second", GameResultModel.Draw, opponentNationalRating: 1500)
+		{
+			NationalRatingChange = 0m
+		});
+		original.AddGame(new TournamentGameModel(original, 3, "Third", GameResultModel.Win, opponentNationalRating: 1500)
+		{
+			NationalRatingChange = 3m
+		});
+		var saved = await repository.SaveOrUpdateAsync(original);
+		var downloaded = CreateTournament();
+		downloaded.AddGame(new TournamentGameModel(downloaded, 1, "First", GameResultModel.Win, opponentNationalRating: 1500));
+		downloaded.AddGame(new TournamentGameModel(downloaded, 2, "Second", GameResultModel.Draw, opponentNationalRating: 1500));
+		downloaded.AddGame(new TournamentGameModel(downloaded, 3, "Third", GameResultModel.Loss, opponentNationalRating: 1500));
+		downloaded.AddGame(new TournamentGameModel(downloaded, 4, "Fourth", GameResultModel.Win, opponentNationalRating: 1500));
+
+		await repository.SaveOrUpdateAsync(downloaded);
+
+		var loaded = await repository.GetAsync(saved.DbPlayerTournamentId!.Value);
+		Assert.Equal(4.25m, loaded.Games[0].NationalRatingChange);
+		Assert.Equal(2m, loaded.Games[0].FideRatingChange);
+		Assert.Equal(0m, loaded.Games[1].NationalRatingChange);
+		Assert.Null(loaded.Games[2].NationalRatingChange);
+		Assert.Null(loaded.Games[3].NationalRatingChange);
+		var summary = Assert.Single(await repository.GetLastQueriesAsync(1, 5));
+		Assert.Equal(4.25m, summary.EloNational!.Value.Value);
+		var search = Assert.Single(await repository.SearchAsync("", "", true));
+		Assert.Equal(4.25m, search.EloNational!.Value.Value);
+	}
+
+	[Fact]
 	public async Task RemovingPlayerTournamentTotalPreservesGameChanges()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -436,12 +563,13 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal(secondPlayer.GameDuration, reloaded.GameDuration);
 		Assert.Equal(secondPlayer.GameIncrement, reloaded.GameIncrement);
 
+		await service.SetTimeControlAsync(saved.DbPlayerTournamentId.Value, TimeSpan.FromMinutes(8), TimeSpan.FromSeconds(3));
 		secondPlayer.GameDuration = null;
 		secondPlayer.GameIncrement = null;
 		await repository.SaveOrUpdateAsync(secondPlayer);
 		reloaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
-		Assert.Null(reloaded.GameDuration);
-		Assert.Null(reloaded.GameIncrement);
+		Assert.Equal(TimeSpan.FromMinutes(8), reloaded.GameDuration);
+		Assert.Equal(TimeSpan.FromSeconds(3), reloaded.GameIncrement);
 		Assert.False(Assert.Single(await service.GetLastQueriesAsync(1)).IsFide);
 	}
 
@@ -642,12 +770,22 @@ public class PlayerTournamentIntegrationTests
 			throw new NotSupportedException();
 		}
 
+		public Task SetTimeControlAsync(uint playerTournamentId, TimeSpan gameDuration, TimeSpan gameIncrement)
+		{
+			throw new NotSupportedException();
+		}
+
 		public Task SaveNationalRatingChangesAsync(List<TournamentGameModel> games)
 		{
 			throw new NotSupportedException();
 		}
 
-		public Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament)
+		public Task<PlayerTournamentModel?> GetForProfileAsync(string tournamentId, uint profileId)
+		{
+			return Task.FromResult<PlayerTournamentModel?>(null);
+		}
+
+		public Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament, uint? replacedPlayerTournamentId = null)
 		{
 			Saved = true;
 			return Task.FromResult(tournament);

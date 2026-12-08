@@ -142,6 +142,42 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
+        ///   Busca una cadena traducida similar a Replace.
+        /// </summary>
+        internal static string ReplacePlayerAccept {
+            get {
+                return ResourceManager.GetString("ReplacePlayerAccept", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Cancel.
+        /// </summary>
+        internal static string ReplacePlayerCancel {
+            get {
+                return ResourceManager.GetString("ReplacePlayerCancel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a This profile is associated with {0} in {2}. Replace that association with {1}? The previous player&apos;s saved games will be kept..
+        /// </summary>
+        internal static string ReplacePlayerMessage {
+            get {
+                return ResourceManager.GetString("ReplacePlayerMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Replace player.
+        /// </summary>
+        internal static string ReplacePlayerTitle {
+            get {
+                return ResourceManager.GetString("ReplacePlayerTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Busca una cadena traducida similar a Search tournaments.
         /// </summary>
         internal static string Search {

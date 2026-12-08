@@ -20,6 +20,17 @@
 
 			<VerticalStackLayout x:Name="StackDetails" Spacing="6" />
 
+			<LabelControl Text="{Static strings:Text.GameMinutes}" />
+			<EntryControl x:Name="TxtGameMinutes"
+						  Placeholder="{Static strings:Text.GameMinutesPlaceholder}"
+						  Keyboard="Numeric" />
+			<LabelControl Text="{Static strings:Text.IncrementSeconds}" />
+			<EntryControl x:Name="TxtIncrementSeconds"
+						  Placeholder="{Static strings:Text.IncrementSecondsPlaceholder}"
+						  Keyboard="Numeric" />
+			<ButtonControl x:Name="BtnCalculateTournament"
+						   Text="{Static strings:Text.CalculateTournament}" />
+
 			<LabelControl x:Name="LblGames"
 						  Text="{Static strings:Text.Games}" />
 

@@ -14,6 +14,69 @@ using Xunit;
 public class RatingsServiceTests
 {
 	[Theory]
+	[InlineData(2, 0, null)]
+	[InlineData(3, 0, 5)]
+	[InlineData(10, 0, 5)]
+	[InlineData(10, 1, 10)]
+	[InlineData(11, 0, 10)]
+	[InlineData(20, 0, 10)]
+	[InlineData(20, 1, 15)]
+	[InlineData(21, 0, 15)]
+	[InlineData(59, 0, 15)]
+	[InlineData(59, 1, 30)]
+	[InlineData(60, 0, 30)]
+	[InlineData(0, 3, 5)]
+	public async Task NationalKFactorUsesTimeAfterSixtyIncrements(int minutes, int seconds, int? expected)
+	{
+		await using var fixture = await Fixture.CreateAsync(1500, 1500, null);
+		Assert.Equal(expected, fixture.Service.GetNationalKFactor(TimeSpan.FromMinutes(minutes), TimeSpan.FromSeconds(seconds)));
+	}
+
+	[Theory]
+	[InlineData(10, 30, 5)]
+	[InlineData(20, 30, 10)]
+	[InlineData(59, 30, 15)]
+	public async Task NationalKFactorUsesLowerRangeForPartialMinutes(int minutes, int seconds, int expected)
+	{
+		await using var fixture = await Fixture.CreateAsync(1500, 1500, null);
+		var duration = TimeSpan.FromMinutes(minutes) + TimeSpan.FromSeconds(seconds);
+		Assert.Equal(expected, fixture.Service.GetNationalKFactor(duration, TimeSpan.Zero));
+	}
+
+	[Fact]
+	public async Task NationalKFactorRejectsNegativeTime()
+	{
+		await using var fixture = await Fixture.CreateAsync(1500, 1500, null);
+		Assert.Throws<ArgumentOutOfRangeException>(() => fixture.Service.GetNationalKFactor(TimeSpan.FromSeconds(-1), TimeSpan.Zero));
+		Assert.Throws<ArgumentOutOfRangeException>(() => fixture.Service.GetNationalKFactor(TimeSpan.Zero, TimeSpan.FromSeconds(-1)));
+	}
+
+	[Fact]
+	public async Task SummaryDistinguishesZeroFromMissingNationalChanges()
+	{
+		await using var fixture = await Fixture.CreateAsync(1500, 1500, 15);
+		await using (var context = new ContextDb(fixture.Options))
+		{
+			var games = await context.TournamentGames.ToListAsync();
+			games[0].NationalRatingChange = 0m;
+			games[1].NationalRatingChange = null;
+			await context.SaveChangesAsync();
+		}
+
+		var summary = Assert.Single(await fixture.Repository.SearchAsync("", "", true));
+		Assert.Equal(0m, summary.EloNational!.Value.Value);
+
+		await using (var context = new ContextDb(fixture.Options))
+		{
+			var game = await context.TournamentGames.SingleAsync(item => item.Round == 1);
+			game.NationalRatingChange = null;
+			await context.SaveChangesAsync();
+		}
+		summary = Assert.Single(await fixture.Repository.SearchAsync("", "", true));
+		Assert.Null(summary.EloNational!.Value.Value);
+	}
+
+	[Theory]
 	[InlineData(1500, 1500, 30, 15)]
 	[InlineData(1500, 1600, 10, 6.40064999802885)]
 	[InlineData(2000, 1500, 30, 2.72727272727273)]

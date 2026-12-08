@@ -49,8 +49,8 @@
 							 VerticalOptions="End">
 
 			<Grid x:Name="GridFide"
-				  ColumnDefinitions="3*,2*,2*"
-				  ColumnSpacing="8">
+				  ColumnDefinitions="*,*,*"
+				  ColumnSpacing="1">
 				<LabelControl Grid.Column="0" StyleType="Bold"
 							  MaxLines="1" LineBreakMode="TailTruncation"
 							  Text="{Static s:Text.OriginalFide}" />
@@ -66,8 +66,8 @@
 							  HorizontalTextAlignment="End" />
 			</Grid>
 
-			<Grid ColumnDefinitions="3*,2*,2*"
-				  ColumnSpacing="8">
+			<Grid ColumnDefinitions="*,*,*"
+				  ColumnSpacing="1">
 				<LabelControl Grid.Column="0" StyleType="Bold"
 							  MaxLines="1" LineBreakMode="TailTruncation"
 							  Text="{Static s:Text.OriginalNational}" />

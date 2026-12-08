@@ -11,6 +11,10 @@
 	<data name="OpenTournamentUrl" xml:space="preserve"><value>Abrir enlace</value></data>
 	<data name="InvalidUrl" xml:space="preserve"><value>Introduce un enlace válido de jugador en un torneo.</value></data>
 	<data name="TournamentLoadFailed" xml:space="preserve"><value>No se ha podido cargar el torneo. Comprueba la conexión e inténtalo de nuevo.</value></data>
+	<data name="ReplacePlayerTitle" xml:space="preserve"><value>Sustituir jugador</value></data>
+	<data name="ReplacePlayerMessage" xml:space="preserve"><value>Este perfil está asociado a {0} en {2}. ¿Quieres asociarlo a {1} en su lugar? Las partidas guardadas del jugador anterior se conservarán.</value></data>
+	<data name="ReplacePlayerAccept" xml:space="preserve"><value>Sustituir</value></data>
+	<data name="ReplacePlayerCancel" xml:space="preserve"><value>Cancelar</value></data>
 	<data name="Profiles" xml:space="preserve"><value>Gestionar perfiles</value></data>
 	<data name="Settings" xml:space="preserve"><value>Ajustes</value></data>
 	<data name="ErrorTitle" xml:space="preserve"><value>Error del panel principal</value></data>
