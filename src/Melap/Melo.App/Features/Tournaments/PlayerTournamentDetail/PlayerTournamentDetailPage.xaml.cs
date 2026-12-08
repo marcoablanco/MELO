@@ -41,7 +41,14 @@ public partial class PlayerTournamentDetailPage
 		var opponent = string.IsNullOrWhiteSpace(game.Opponent) ? Text.Unavailable : game.Opponent;
 		var fideRating = game.OpponentFideRating?.ToString() ?? Text.Unavailable;
 		var nationalRating = game.OpponentNationalRating?.ToString() ?? Text.Unavailable;
-		var result = string.IsNullOrWhiteSpace(game.Result) ? Text.Unavailable : game.Result;
+		var result = game.Result?.Points switch
+		{
+			1 => "1",
+			0.5 => "½",
+			0 => "0",
+			null => Text.Unavailable,
+			_ => throw new InvalidOperationException("Unrecognized game result.")
+		};
 		var app = Application.Current.EnsureNotNull();
 
 		return new Border

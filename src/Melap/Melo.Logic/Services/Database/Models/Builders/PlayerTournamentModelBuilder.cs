@@ -17,17 +17,15 @@ internal class PlayerTournamentModelBuilder
 		playerTournament.Tournament.ChrTournamentId.EnsureNotNullOrEmpty();
 		playerTournament.ChrPlayerNumber.EnsureNotNullOrEmpty();
 
-		var games = playerTournament.Games
-									.OrderBy(game => game.Round)
-									.Select(game => new TournamentGameModelBuilder(game).Build())
-									.ToList();
-
-		return new PlayerTournamentModel(playerTournament.Tournament.TournamentName, games, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.Tournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt, playerTournament.Location)
+		var model = new PlayerTournamentModel(playerTournament.Tournament.TournamentName, playerTournament.PlayerName, playerTournament.FideRating, playerTournament.NationalRating, playerTournament.StartDate, playerTournament.EndDate, playerTournament.Id, playerTournament.ProfileId, playerTournament.Tournament.ChrTournamentId, playerTournament.ChrPlayerNumber, playerTournament.ChrUrl, playerTournament.UpdatedAt, playerTournament.Location)
 		{
 			FideRatingChange = playerTournament.FideRatingChange,
-			NationalRatingChange = playerTournament.NationalRatingChange,
+			NationalKFactor = playerTournament.Tournament.NationalKFactor,
 			GameDuration = playerTournament.Tournament.GameDuration,
 			GameIncrement = playerTournament.Tournament.GameIncrement
 		};
+		foreach (var game in playerTournament.Games.OrderBy(game => game.Round))
+			model.AddGame(new TournamentGameModelBuilder(game).Build(model));
+		return model;
 	}
 }

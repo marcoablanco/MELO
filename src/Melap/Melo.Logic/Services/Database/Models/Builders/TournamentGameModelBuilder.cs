@@ -11,9 +11,12 @@ internal class TournamentGameModelBuilder
 		this.game = game;
 	}
 
-	public TournamentGameModel Build()
+	public TournamentGameModel Build(PlayerTournamentModel playerTournament)
 	{
 		game.EnsureNotNull();
-		return new TournamentGameModel(game.Round, game.Opponent, game.Result, game.OpponentFideRating, game.OpponentNationalRating);
+		return new TournamentGameModel(playerTournament, game.Round, game.Opponent, GameResultSerializer.ToModel(game.Result), game.OpponentFideRating, game.OpponentNationalRating, game.FideRatingChange)
+		{
+			NationalRatingChange = game.NationalRatingChange
+		};
 	}
 }

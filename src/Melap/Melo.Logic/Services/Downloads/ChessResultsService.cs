@@ -153,7 +153,6 @@ internal class ChessResultsService : IChessResultsService
 		if (string.IsNullOrWhiteSpace(tournamentName))
 			throw new InvalidDataException("The tournament name is missing.");
 
-		var games = new List<TournamentGameModel>();
 		var tables = content.SelectNodes(".//table[contains(concat(' ', normalize-space(@class), ' '), ' CRs1 ')]");
 		if (tables is null || tables.Count == 0)
 			throw new InvalidDataException("The player details are missing.");
@@ -170,16 +169,16 @@ internal class ChessResultsService : IChessResultsService
 		var (gameDuration, gameIncrement) = ReadTimeControl(title.ParentNode);
 		if (string.IsNullOrWhiteSpace(location))
 			location = null;
-		if (tables.Count > 1)
-			ReadGames(tables[1], games);
-
-		return new PlayerTournamentModel(tournamentName, games, playerName,
+		var playerTournament = new PlayerTournamentModel(tournamentName, playerName,
 			fideRating, nationalRating, startDate, endDate, location: location)
 		{
 			FideRatingChange = fideRatingChange,
 			GameDuration = gameDuration,
 			GameIncrement = gameIncrement
 		};
+		if (tables.Count > 1)
+			ReadGames(tables[1], playerTournament);
+		return playerTournament;
 	}
 
 	private (TimeSpan? Duration, TimeSpan? Increment) ReadTimeControl(HtmlNode tournament)
@@ -267,7 +266,7 @@ internal class ChessResultsService : IChessResultsService
 		return (start, end);
 	}
 
-	private void ReadGames(HtmlNode table, List<TournamentGameModel> games)
+	private void ReadGames(HtmlNode table, PlayerTournamentModel playerTournament)
 	{
 		var headers = table.SelectNodes("./tr[1]/*[self::th or self::td]")
 					  ?? throw new InvalidDataException("The player games have an unexpected format.");
@@ -302,13 +301,26 @@ internal class ChessResultsService : IChessResultsService
 					fideRating = rating;
 			}
 
-			games.Add(new TournamentGameModel(
+			playerTournament.AddGame(new TournamentGameModel(
+				playerTournament,
 				round,
 				ReadText(cells[opponentIndex]),
-				ReadText(cells[resultIndex]),
+				ReadGameResult(ReadText(cells[resultIndex])),
 				fideRating,
 				nationalRating));
 		}
+	}
+
+	private GameResultModel? ReadGameResult(string result)
+	{
+		return result switch
+		{
+			"1" => GameResultModel.Win,
+			"½" or "1/2" => GameResultModel.Draw,
+			"0" => GameResultModel.Loss,
+			"" or "+" or "-" or "+/-" or "-/+" or "- ½" or "- 0" or "- 1" => null,
+			_ => throw new InvalidDataException($"Unrecognized game result: {result}")
+		};
 	}
 
 	private int FindColumn(List<string> headers, params string[] names)

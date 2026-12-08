@@ -13,7 +13,6 @@ public interface INavigationService
 
 	Task GoToSettingsAsync();
 	Task GoToTournamentSearchAsync();
-	Task GoToTournamentDetailAsync();
 	Task GoToPlayerTournamentDetailAsync(uint? playerTournamentId = null);
 	Task GoToSelectProfileForPlayerAsync();
 	Task GoBackAsync();

@@ -20,7 +20,6 @@ public class PlayerTournamentDb
 	public int? FideRating { get; set; }
 	public int? NationalRating { get; set; }
 	public decimal? FideRatingChange { get; set; }
-	public decimal? NationalRatingChange { get; set; }
 	public DateOnly? StartDate { get; set; }
 	public DateOnly? EndDate { get; set; }
 	public string? Location { get; set; }

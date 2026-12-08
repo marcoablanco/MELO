@@ -27,8 +27,8 @@ public class PlayerTournamentModelTests
 			UpdatedAt = updatedAt,
 			Games = new List<TournamentGameDb>
 			{
-				new TournamentGameDb { Round = 10, Opponent = "Second", Result = "0" },
-				new TournamentGameDb { Round = 2, Opponent = "First", Result = "1", OpponentFideRating = 1500, OpponentNationalRating = 1400 }
+				new TournamentGameDb { Round = 10, Opponent = "Second", Result = GameResultDb.Loss },
+				new TournamentGameDb { Round = 2, Opponent = "First", Result = GameResultDb.Win, OpponentFideRating = 1500, OpponentNationalRating = 1400 }
 			}
 		};
 
@@ -49,7 +49,7 @@ public class PlayerTournamentModelTests
 		Assert.Equal(updatedAt, model.UpdatedAt);
 		Assert.Equal(new[] { 2, 10 }, model.Games.Select(game => game.Round));
 		Assert.Equal("First", model.Games[0].Opponent);
-		Assert.Equal("1", model.Games[0].Result);
+		Assert.Equal(GameResultModel.Win, model.Games[0].Result);
 		Assert.Equal(1500, model.Games[0].OpponentFideRating);
 		Assert.Equal(1400, model.Games[0].OpponentNationalRating);
 		Assert.Null(model.Games[1].OpponentFideRating);

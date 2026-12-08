@@ -19,9 +19,11 @@ public class TournamentGameDbBuilder
 				   {
 					   Round = game.Round,
 					   Opponent = game.Opponent,
-					   Result = game.Result,
+					   Result = GameResultSerializer.ToDatabase(game.Result),
 					   OpponentFideRating = game.OpponentFideRating,
-					   OpponentNationalRating = game.OpponentNationalRating
+					   OpponentNationalRating = game.OpponentNationalRating,
+					   FideRatingChange = game.FideRatingChange,
+					   NationalRatingChange = game.NationalRatingChange
 				   };
 		}
 

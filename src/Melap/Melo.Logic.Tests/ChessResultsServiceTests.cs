@@ -214,11 +214,12 @@ public class ChessResultsServiceTests
 
 		Assert.Equal("Example player", tournament.PlayerName);
 		var game = Assert.Single(tournament.Games);
+		Assert.Same(tournament, game.PlayerTournament);
 		Assert.Equal(1, game.Round);
 		Assert.Equal("Opponent", game.Opponent);
 		Assert.Equal(1782, game.OpponentFideRating);
 		Assert.Equal(1750, game.OpponentNationalRating);
-		Assert.Equal("1", game.Result);
+		Assert.Equal(GameResultModel.Win, game.Result);
 	}
 
 	[Fact]
@@ -244,7 +245,50 @@ public class ChessResultsServiceTests
 		Assert.Equal(string.Empty, game.Opponent);
 		Assert.Null(game.OpponentFideRating);
 		Assert.Null(game.OpponentNationalRating);
-		Assert.Equal("½", game.Result);
+		Assert.Equal(GameResultModel.Draw, game.Result);
+	}
+
+	[Theory]
+	[InlineData("1", 1.0)]
+	[InlineData("0", 0.0)]
+	[InlineData("½", 0.5)]
+	[InlineData("1/2", 0.5)]
+	[InlineData("", null)]
+	[InlineData("+", null)]
+	[InlineData("-", null)]
+	[InlineData("+/-", null)]
+	[InlineData("-/+", null)]
+	[InlineData("- ½", null)]
+	[InlineData("- 0", null)]
+	[InlineData("- 1", null)]
+	public void ParsesGameResult(string value, double? points)
+	{
+		var html = $"""
+			<div id="F7"><div><h2>Open</h2></div>
+			  <table class="CRs1"><tr><td>Name</td><td>Player</td></tr></table>
+			  <table class="CRs1">
+			    <tr><th>Rd.</th><th>Name</th><th>Res.</th></tr>
+			    <tr><td>1</td><td>Opponent</td><td>{value}</td></tr>
+			  </table>
+			</div>
+			""";
+
+		Assert.Equal(points, Assert.Single(CreateService().Parse(html).Games).Result?.Points);
+	}
+
+	[Fact]
+	public void RejectsUnrecognizedGameResult()
+	{
+		const string html = """
+			<div id="F7"><div><h2>Open</h2></div>
+			  <table class="CRs1"><tr><td>Name</td><td>Player</td></tr></table>
+			  <table class="CRs1">
+			    <tr><th>Rd.</th><th>Name</th><th>Res.</th></tr>
+			    <tr><td>1</td><td>Opponent</td><td>unknown</td></tr>
+			  </table>
+			</div>
+			""";
+		Assert.Throws<InvalidDataException>(() => CreateService().Parse(html));
 	}
 
 	[Theory]

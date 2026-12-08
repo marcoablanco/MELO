@@ -8,6 +8,7 @@ internal interface IPlayerTournamentRepository
 	Task<List<ResumePlayerTournamentModel>> GetLastQueriesAsync(uint profileId, int quantity);
 	Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated);
 	Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide);
+	Task SaveNationalRatingChangesAsync(List<TournamentGameModel> games);
 
 	Task<PlayerTournamentModel> SaveOrUpdateAsync(PlayerTournamentModel tournament);
 }

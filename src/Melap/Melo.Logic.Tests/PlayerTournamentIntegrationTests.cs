@@ -18,6 +18,91 @@ using Xunit;
 public class PlayerTournamentIntegrationTests
 {
 	[Fact]
+	public async Task RemovingPlayerTournamentTotalPreservesGameChanges()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var context = new ContextDb(options);
+		var migrator = context.GetService<IMigrator>();
+		await migrator.MigrateAsync("20261207224242_GameRatingChanges");
+		await context.Database.ExecuteSqlRawAsync("""
+			INSERT INTO "Tournaments" ("Id", "ChrTournamentId", "TournamentName") VALUES (1, 'tnr1', 'Open');
+			INSERT INTO "PlayerTournaments" ("Id", "TournamentId", "ChrPlayerNumber", "PlayerName", "ChrUrl", "UpdatedAt", "FideRatingChange", "NationalRatingChange")
+			VALUES (1, 1, '1', 'Alex', 'url', 1, '4.5', '12.5');
+			INSERT INTO "TournamentGames" ("PlayerTournamentId", "Round", "Opponent", "Result", "FideRatingChange", "NationalRatingChange")
+			VALUES (1, 1, 'Opponent', 1, '2.5', '7.5');
+			""");
+
+		await migrator.MigrateAsync();
+		var playerTournament = await context.PlayerTournaments.Include(item => item.Games).SingleAsync();
+		Assert.Equal(4.5m, playerTournament.FideRatingChange);
+		Assert.Equal(2.5m, Assert.Single(playerTournament.Games).FideRatingChange);
+		Assert.Equal(7.5m, playerTournament.Games[0].NationalRatingChange);
+		Assert.False(context.Database.HasPendingModelChanges());
+
+		await migrator.MigrateAsync("20261207224242_GameRatingChanges");
+		await using var command = connection.CreateCommand();
+		command.CommandText = "SELECT \"NationalRatingChange\" FROM \"PlayerTournaments\"";
+		Assert.Equal(DBNull.Value, await command.ExecuteScalarAsync());
+	}
+
+	[Fact]
+	public async Task MigratesGameResultsAndPreservesUnplayedGames()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var context = new ContextDb(options);
+		var migrator = context.GetService<IMigrator>();
+		await migrator.MigrateAsync("20261207175853_TournamentTimeControl");
+		await context.Database.ExecuteSqlRawAsync("""
+			INSERT INTO "Tournaments" ("Id", "ChrTournamentId", "TournamentName") VALUES (1, 'tnr1', 'Open');
+			INSERT INTO "PlayerTournaments" ("Id", "TournamentId", "ChrPlayerNumber", "PlayerName", "ChrUrl", "UpdatedAt")
+			VALUES (1, 1, '1', 'Alex', 'url', 1);
+			INSERT INTO "TournamentGames" ("PlayerTournamentId", "Round", "Opponent", "Result")
+			VALUES (1, 1, 'A', '1'), (1, 2, 'B', '½'), (1, 3, 'C', '0'), (1, 4, '', '- ½');
+			""");
+
+		await migrator.MigrateAsync();
+		var games = await context.TournamentGames.OrderBy(game => game.Round).ToListAsync();
+		Assert.Equal(new GameResultDb?[] { GameResultDb.Win, GameResultDb.Draw, GameResultDb.Loss, null },
+			games.Select(game => game.Result));
+		Assert.False(context.Database.HasPendingModelChanges());
+
+		await migrator.MigrateAsync("20261207175853_TournamentTimeControl");
+		await using var command = connection.CreateCommand();
+		command.CommandText = "SELECT \"Result\" FROM \"TournamentGames\" ORDER BY \"Round\"";
+		await using var reader = await command.ExecuteReaderAsync();
+		foreach (var expected in new[] { "1", "½", "0", "" })
+		{
+			Assert.True(await reader.ReadAsync());
+			Assert.Equal(expected, reader.GetString(0));
+		}
+	}
+
+	[Fact]
+	public async Task MigrationRejectsUnrecognizedGameResults()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var context = new ContextDb(options);
+		var migrator = context.GetService<IMigrator>();
+		await migrator.MigrateAsync("20261207175853_TournamentTimeControl");
+		await context.Database.ExecuteSqlRawAsync("""
+			INSERT INTO "Tournaments" ("Id", "ChrTournamentId", "TournamentName") VALUES (1, 'tnr1', 'Open');
+			INSERT INTO "PlayerTournaments" ("Id", "TournamentId", "ChrPlayerNumber", "PlayerName", "ChrUrl", "UpdatedAt")
+			VALUES (1, 1, '1', 'Alex', 'url', 1);
+			INSERT INTO "TournamentGames" ("PlayerTournamentId", "Round", "Opponent", "Result")
+			VALUES (1, 1, 'A', 'unknown');
+			""");
+
+		var error = await Assert.ThrowsAsync<SqliteException>(() => migrator.MigrateAsync());
+		Assert.Contains("Unrecognized TournamentGames.Result", error.Message);
+	}
+
+	[Fact]
 	public async Task MigratesAndPersistsTournamentTimeControl()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");
@@ -91,6 +176,9 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal("New name", players[0].Tournament.TournamentName);
 		Assert.Null(players[0].Tournament.IsFide);
 		Assert.Null(players[0].FideRatingChange);
+		var existingGame = await context.TournamentGames.SingleAsync();
+		Assert.Null(existingGame.FideRatingChange);
+		Assert.Null(existingGame.NationalRatingChange);
 
 		await migrator.MigrateAsync("20261205203938_Initial");
 		await using (var command = connection.CreateCommand())
@@ -195,7 +283,6 @@ public class PlayerTournamentIntegrationTests
 		var chess = Substitute.For<IChessResultsService>();
 		var url = "https://chess-results.com/tnr123.aspx?art=9&snr=1";
 		var downloaded = new PlayerTournamentModel("Open",
-			new List<TournamentGameModel> { new TournamentGameModel(1, "Opponent", "1", 1500, 1400) },
 			"Alex", 1700, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24))
 		{
 			ChrTournamentId = "tnr123",
@@ -203,6 +290,7 @@ public class PlayerTournamentIntegrationTests
 			ChrUrl = url,
 			UpdatedAt = DateTimeOffset.UtcNow
 		};
+		downloaded.AddGame(new TournamentGameModel(downloaded, 1, "Opponent", GameResultModel.Win, 1500, 1400));
 		using var cancellation = new CancellationTokenSource();
 		chess.GetAsync(url, cancellation.Token).Returns(downloaded);
 		using var services = new ServiceCollection()
@@ -301,7 +389,7 @@ public class PlayerTournamentIntegrationTests
 		original.GameIncrement = TimeSpan.FromSeconds(3);
 		original.ChrUrl = "https://s2.chess-results.com/tnr123.aspx?lan=2&art=9&snr=1";
 		original.FideRatingChange = 4.5m;
-		original.Games.Add(new TournamentGameModel(1, "Original", "0"));
+		original.AddGame(new TournamentGameModel(original, 1, "Original", GameResultModel.Loss));
 		var saved = await repository.SaveOrUpdateAsync(original);
 		Assert.Equal(original.GameDuration, saved.GameDuration);
 		Assert.Equal(original.GameIncrement, saved.GameIncrement);
@@ -311,7 +399,7 @@ public class PlayerTournamentIntegrationTests
 		downloaded.GameIncrement = TimeSpan.FromSeconds(10);
 		downloaded.ChrUrl = original.ChrUrl;
 		downloaded.FideRatingChange = -16.125m;
-		downloaded.Games.Add(new TournamentGameModel(2, "New opponent", "1"));
+		downloaded.AddGame(new TournamentGameModel(downloaded, 2, "New opponent", GameResultModel.Win));
 		using var cancellation = new CancellationTokenSource();
 		chess.GetAsync(saved.ChrUrl, cancellation.Token).Returns(downloaded);
 		ITournamentService service = new TournamentService(services);
@@ -403,14 +491,21 @@ public class PlayerTournamentIntegrationTests
 		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
 		var repository = new PlayerTournamentRepository(services);
 		var item = CreateTournament();
-		item.Games.Add(new TournamentGameModel(10, "Tenth", "1"));
-		item.Games.Add(new TournamentGameModel(2, "Second", "0", opponentNationalRating: 1400));
-		item.Games.Add(new TournamentGameModel(1, "First", "1", opponentFideRating: 1500));
+		item.AddGame(new TournamentGameModel(item, 10, "Tenth", GameResultModel.Win));
+		item.AddGame(new TournamentGameModel(item, 2, "Second", GameResultModel.Loss, opponentNationalRating: 1400));
+		item.AddGame(new TournamentGameModel(item, 1, "First", GameResultModel.Win, opponentFideRating: 1500, fideRatingChange: 1.25m)
+		{
+			NationalRatingChange = -2.5m
+		});
 
 		var saved = await repository.SaveOrUpdateAsync(item);
 		var loaded = await repository.GetAsync(saved.DbPlayerTournamentId!.Value);
 		Assert.Equal(new[] { "First", "Second", "Tenth" }, loaded.Games.Select(game => game.Opponent));
 		Assert.Equal(1500, loaded.Games[0].OpponentFideRating);
+		Assert.Same(loaded, loaded.Games[0].PlayerTournament);
+		Assert.Equal(1700, loaded.Games[0].PlayerTournament.FideRating);
+		Assert.Equal(1.25m, loaded.Games[0].FideRatingChange);
+		Assert.Equal(-2.5m, loaded.Games[0].NationalRatingChange);
 		Assert.Equal(1400, loaded.Games[1].OpponentNationalRating);
 		Assert.Equal(1700, loaded.FideRating);
 		Assert.Equal(1600, loaded.NationalRating);
@@ -419,7 +514,10 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal("Chiclana", loaded.Location);
 
 		var update = CreateTournament(tournamentName: "Updated", fideRating: null, location: "Cádiz");
-		update.Games.Add(new TournamentGameModel(1, "New", "½"));
+		update.AddGame(new TournamentGameModel(update, 1, "New", GameResultModel.Draw, fideRatingChange: 0m)
+		{
+			NationalRatingChange = 3.75m
+		});
 		await repository.SaveOrUpdateAsync(update);
 
 		loaded = await repository.GetAsync(saved.DbPlayerTournamentId.Value);
@@ -428,6 +526,9 @@ public class PlayerTournamentIntegrationTests
 		Assert.Null(loaded.FideRating);
 		Assert.Equal("Cádiz", loaded.Location);
 		Assert.Equal("New", Assert.Single(loaded.Games).Opponent);
+		Assert.Same(loaded, loaded.Games[0].PlayerTournament);
+		Assert.Equal(0m, loaded.Games[0].FideRatingChange);
+		Assert.Equal(3.75m, loaded.Games[0].NationalRatingChange);
 		var updatedAgain = await repository.SaveOrUpdateAsync(update);
 		Assert.Equal("New", Assert.Single(updatedAgain.Games).Opponent);
 		await repository.SaveOrUpdateAsync(CreateTournament(location: null));
@@ -482,12 +583,12 @@ public class PlayerTournamentIntegrationTests
 		using var services = new ServiceCollection().AddSingleton(factory).BuildServiceProvider();
 		var repository = new PlayerTournamentRepository(services);
 		var item = CreateTournament();
-		item.Games.Add(new TournamentGameModel(1, "Original", ""));
+		item.AddGame(new TournamentGameModel(item, 1, "Original", null));
 		var saved = await repository.SaveOrUpdateAsync(item);
 
 		var invalidUpdate = CreateTournament(tournamentName: "Invalid update");
-		invalidUpdate.Games.Add(new TournamentGameModel(1, "First", ""));
-		invalidUpdate.Games.Add(new TournamentGameModel(1, "Second", ""));
+		invalidUpdate.AddGame(new TournamentGameModel(invalidUpdate, 1, "First", null));
+		invalidUpdate.AddGame(new TournamentGameModel(invalidUpdate, 1, "Second", null));
 		await Assert.ThrowsAsync<DbUpdateException>(() => repository.SaveOrUpdateAsync(invalidUpdate));
 
 		var loaded = await repository.GetAsync(saved.DbPlayerTournamentId!.Value);
@@ -505,7 +606,7 @@ public class PlayerTournamentIntegrationTests
 
 	private static PlayerTournamentModel CreateTournament(uint? dbId = null, uint? profileId = 1, string tournamentName = "Open", int? fideRating = 1700, string? location = "Chiclana")
 	{
-		return new PlayerTournamentModel(tournamentName, new List<TournamentGameModel>(), "Alex", fideRating, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24), dbId, profileId, "tnr123", "1", "https://chess-results.com/tnr123.aspx?art=9&snr=1", new DateTimeOffset(2026, 5, 24, 0, 0, 0, TimeSpan.Zero), location);
+		return new PlayerTournamentModel(tournamentName, "Alex", fideRating, 1600, new DateOnly(2026, 5, 23), new DateOnly(2026, 5, 24), dbId, profileId, "tnr123", "1", "https://chess-results.com/tnr123.aspx?art=9&snr=1", new DateTimeOffset(2026, 5, 24, 0, 0, 0, TimeSpan.Zero), location);
 	}
 
 	private class TestPlayerTournamentRepository : IPlayerTournamentRepository
@@ -537,6 +638,11 @@ public class PlayerTournamentIntegrationTests
 		}
 
 		public Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide)
+		{
+			throw new NotSupportedException();
+		}
+
+		public Task SaveNationalRatingChangesAsync(List<TournamentGameModel> games)
 		{
 			throw new NotSupportedException();
 		}

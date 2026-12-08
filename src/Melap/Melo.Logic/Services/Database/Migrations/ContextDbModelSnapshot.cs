@@ -15,7 +15,7 @@ partial class ContextDbModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207175853_TournamentTimeControl";
+    public override string LastMigrationId => "20261207234545_RemovePlayerTournamentNationalRatingChange";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -49,9 +49,6 @@ partial class ContextDbModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("NationalRating")
                     .HasColumnType("INTEGER");
-
-                b.Property<decimal?>("NationalRatingChange")
-                    .HasColumnType("TEXT");
 
                 b.Property<string>("PlayerName")
                     .IsRequired()
@@ -160,6 +157,12 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
+                b.Property<decimal?>("FideRatingChange")
+                    .HasColumnType("TEXT");
+
+                b.Property<decimal?>("NationalRatingChange")
+                    .HasColumnType("TEXT");
+
                 b.Property<string>("Opponent")
                     .IsRequired()
                     .HasColumnType("TEXT");
@@ -173,9 +176,8 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<uint>("PlayerTournamentId")
                     .HasColumnType("INTEGER");
 
-                b.Property<string>("Result")
-                    .IsRequired()
-                    .HasColumnType("TEXT");
+                b.Property<int?>("Result")
+                    .HasColumnType("INTEGER");
 
                 b.Property<int>("Round")
                     .HasColumnType("INTEGER");

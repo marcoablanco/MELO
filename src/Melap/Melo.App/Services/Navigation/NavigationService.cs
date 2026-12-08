@@ -2,9 +2,8 @@ namespace Melo.App.Services.Navigation;
 
 using Melo.App.Features.Main;
 using Melo.App.Features.Profiles;
-using Melo.App.Features.Dashboard;
-using Melo.App.Features.Profiles.SelectActiveProfile;
 using Melo.App.Features.Profiles.ProfileDetail;
+using Melo.App.Features.Profiles.SelectActiveProfile;
 using Melo.App.Features.Profiles.SelectProfileForPlayer;
 using Melo.App.Features.Settings;
 using Melo.App.Features.Tournaments;
@@ -59,11 +58,6 @@ public class NavigationService : INavigationService
 	public Task GoToTournamentSearchAsync()
 	{
 		return Shell.Current.GoToAsync(Routes.TournamentSearch);
-	}
-
-	public Task GoToTournamentDetailAsync()
-	{
-		return Shell.Current.GoToAsync(Routes.TournamentDetail);
 	}
 
 	public async Task GoToPlayerTournamentDetailAsync(uint? playerTournamentId = null)

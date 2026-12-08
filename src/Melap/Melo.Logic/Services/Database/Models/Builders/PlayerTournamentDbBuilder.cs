@@ -37,7 +37,6 @@ public class PlayerTournamentDbBuilder
 					   FideRating = playerTournamentModel.FideRating,
 					   NationalRating = playerTournamentModel.NationalRating,
 					   FideRatingChange = playerTournamentModel.FideRatingChange,
-					   NationalRatingChange = playerTournamentModel.NationalRatingChange,
 					   StartDate = playerTournamentModel.StartDate,
 					   EndDate = playerTournamentModel.EndDate,
 					   Location = playerTournamentModel.Location,

@@ -2,10 +2,13 @@ namespace Melo.Logic.Models;
 
 public class PlayerTournamentModel
 {
-	public PlayerTournamentModel(string tournamentName, List<TournamentGameModel> games, string playerName = "", int? fideRating = null, int? nationalRating = null, DateOnly? startDate = null, DateOnly? endDate = null, uint? dbPlayerTournamentId = null, uint? dbProfileId = null, string chrTournamentId = "", string chrPlayerNumber = "", string chrUrl = "", DateTimeOffset? updatedAt = null, string? location = null)
+	private readonly List<TournamentGameModel> games;
+
+	public PlayerTournamentModel(string tournamentName, string playerName = "", int? fideRating = null, int? nationalRating = null, DateOnly? startDate = null, DateOnly? endDate = null, uint? dbPlayerTournamentId = null, uint? dbProfileId = null, string chrTournamentId = "", string chrPlayerNumber = "", string chrUrl = "", DateTimeOffset? updatedAt = null, string? location = null)
 	{
 		TournamentName = tournamentName;
-		Games = games;
+		games = new List<TournamentGameModel>();
+		Games = games.AsReadOnly();
 		PlayerName = playerName;
 		FideRating = fideRating;
 		NationalRating = nationalRating;
@@ -28,10 +31,11 @@ public class PlayerTournamentModel
 	public DateTimeOffset? UpdatedAt { get; set; }
 	public decimal? FideRatingChange { get; set; }
 	public decimal? NationalRatingChange { get; set; }
+	public int? NationalKFactor { get; set; }
 	public TimeSpan? GameDuration { get; set; }
 	public TimeSpan? GameIncrement { get; set; }
 	public string TournamentName { get; }
-	public List<TournamentGameModel> Games { get; }
+	public IReadOnlyList<TournamentGameModel> Games { get; }
 	public string PlayerName { get; }
 	public int? FideRating { get; }
 	public int? NationalRating { get; }
@@ -39,4 +43,10 @@ public class PlayerTournamentModel
 	public DateOnly? EndDate { get; }
 	public string? Location { get; }
 
+	public void AddGame(TournamentGameModel game)
+	{
+		game.EnsureNotNull();
+		game.EnsureThat(value => ReferenceEquals(value.PlayerTournament, this), "The game belongs to a different player tournament.");
+		games.Add(game);
+	}
 }
