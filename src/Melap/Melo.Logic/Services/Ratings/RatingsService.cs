@@ -66,7 +66,7 @@ public class RatingsService : IRatingsService
 	private decimal? CalculateVariation(TournamentGameModel game)
 	{
 		var kFactor = game.PlayerTournament.NationalKFactor;
-		var playerRating = game.PlayerTournament.NationalRating;
+		var playerRating = game.PlayerTournament.NationalRating; 
 		var opponentRating = game.OpponentNationalRating;
 		if (!kFactor.HasValue || !playerRating.HasValue || !opponentRating.HasValue || game.Result is null)
 			return null;

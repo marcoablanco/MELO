@@ -56,8 +56,7 @@ realizar cálculos conjuntos de varios torneos.
   y consultar de nuevo solo si el usuario fuerza la actualización.
 - Determinar si el torneo ha finalizado a partir de las rondas previstas y
   pendientes que figuren en la página.
-- La plataforma inicial es Android, pero el código de la aplicación se diseñará 
-  para ser fácilmente adaptable a otras plataformas en el futuro.
+- Las plataformas iniciales son Android y iOS.
 
 ## Decisiones pendientes
 

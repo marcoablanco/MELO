@@ -11,13 +11,24 @@ Como evolución de esa idea, la app se llama **Melap**: **MELO** + **ap** (de **
 El [backlog](Backlog.md) recoge el alcance inicial, los pasos propuestos y las
 decisiones pendientes de la aplicación.
 
-## Base de datos de Melap
+## Estado actual
 
-La ventana usa `AppShell` desde el inicio. Su página inicial, `ExtendedSplash`,
-aplica las migraciones de SQLite y abre el Dashboard si existe un perfil
-activo. Si hay perfiles sin perfil activo, permite seleccionar uno; si no hay
-perfiles, abre la pantalla de creación. El Dashboard y la pantalla de creación
-son provisionales. Si la inicialización falla, muestra un error y no continúa.
+La aplicación usa MAUI y `AppShell`. `ExtendedSplash` aplica las migraciones
+SQLite y abre el Dashboard si existe un perfil activo. Si no hay un perfil
+activo, permite gestionar los perfiles o crear uno nuevo. Si la inicialización
+falla, muestra un error y no continúa.
+
+La solución contiene el proyecto MAUI `Melo.App`, la biblioteca reutilizable
+`Melo.Logic` y el proyecto de pruebas `Melo.Logic.Tests`. [La navegación](Navegacion.md)
+describe las pantallas y las transiciones actuales.
+
+## Ejecutar las pruebas
+
+Desde `src\Melap`:
+
+```powershell
+dotnet test .\Melo.Logic.Tests\Melo.Logic.Tests.csproj
+```
 
 Para generar una migración desde `src\Melap`:
 

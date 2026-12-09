@@ -8,9 +8,11 @@ flowchart TD
         Perfil["Profile"]
         Detalle["ProfileDetail"]
         Seleccion["SelectActiveProfile"]
+        AsociarJugador["SelectProfileForPlayer"]
     end
     subgraph Tournaments["Feature: Tournaments"]
         Busqueda["TournamentSearch"]
+        DetalleTorneo["TournamentDetail"]
         Participacion["PlayerTournamentDetail"]
     end
     subgraph DashboardFeature["Feature: Dashboard"]
@@ -32,8 +34,10 @@ flowchart TD
     Dashboard -->|Gestionar perfiles| Perfil
     Dashboard -->|Ajustes de la aplicación| Ajustes
     Busqueda -->|Abrir participación del jugador| Participacion
+    DetalleTorneo -->|Abrir participación del jugador| Participacion
+    DetalleTorneo -->|Asociar la participación a un perfil| AsociarJugador
     classDef pantalla fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
-    class Inicio,Dashboard,Seleccion,Perfil,Detalle,Busqueda,Participacion,Ajustes pantalla
+    class Inicio,Dashboard,Seleccion,Perfil,Detalle,Busqueda,DetalleTorneo,Participacion,AsociarJugador,Ajustes pantalla
 ```
 
 Los recuadros azules representan pantallas y los recuadros exteriores las
@@ -43,8 +47,8 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
 
 - **ExtendedSplash**: inicializa la base de datos y abre Dashboard si hay un
   perfil activo. En caso contrario, abre Profile.
-- **Perfil** (`ProfilePage`): gestionará si hay que crear o seleccionar un
-  perfil.
+- **Perfil** (`ProfilePage`): permite gestionar los perfiles existentes,
+  crear uno nuevo, seleccionar el perfil activo y editar el activo.
 - **Detalle de perfil** (`ProfileDetailPage`): permite crear o editar un
   perfil. Tras crearlo desde Profile, abre Dashboard.
 - **Seleccionar perfil activo** (`SelectActiveProfilePage`): muestra los
@@ -55,9 +59,13 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
 - **Búsqueda de torneos** (`TournamentSearchPage`): busca participaciones
   guardadas por apellidos y nombre, sin conexión. Muestra las asociadas y
   permite incluir también las no asociadas; cada resultado abre su detalle.
+- **Detalle del torneo** (`TournamentDetailPage`): permite abrir la participación
+  del jugador y asociarla a un perfil.
 - **Detalle del jugador en el torneo** (`PlayerTournamentDetailPage`): muestra
   la participación guardada y sus partidas. Permite actualizar los datos desde
   Chess-Results cuando la participación pertenece al perfil activo.
+- **Seleccionar perfil para el jugador** (`SelectProfileForPlayerPage`): permite
+  escoger el perfil al que asociar una participación.
 
 ## Dashboard
 
