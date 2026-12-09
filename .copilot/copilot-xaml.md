@@ -31,7 +31,7 @@ desde el constructor del code-behind. Todas las páginas deben declarar un
   sufijo. Para etiquetas, usa `Lbl`, por ejemplo `LblMessage`.
 - Usa `xmlns="http://schemas.microsoft.com/dotnet/maui/global"` en las páginas.
   Los controles compartidos se registran mediante `XmlnsDefinition` en
-  `Melo.App\GlobalXmlns.cs` y se usan sin prefijo. Mantén `xmlns:x`
+  `Melo.App\GlobalUsings.cs` y se usan sin prefijo. Mantén `xmlns:x`
   para las directivas de XAML.
 - Utiliza tabulaciones para la sangría; esto también facilita la lectura con
   herramientas de accesibilidad. Alinea los atributos de continuación con el
