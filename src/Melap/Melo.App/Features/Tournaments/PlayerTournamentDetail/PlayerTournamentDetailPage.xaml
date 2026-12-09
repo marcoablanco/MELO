@@ -8,26 +8,42 @@
 
 	<ScrollView>
 		<VerticalStackLayout Margin="24" Spacing="12">
-			<LabelControl x:Name="LblTournament" />
+			<Grid ColumnDefinitions="*, Auto"
+				  ColumnSpacing="8">
 
-			<ButtonControl x:Name="BtnRefresh"
-						   Text="{Static strings:Text.Refresh}" />
+				<LabelControl x:Name="LblTournament" StyleType="Title" />
 
-			<LabelControl x:Name="LblPlayer" />
+				<ButtonControl x:Name="BtnRefresh" StyleType="Icon"
+							   Grid.Column="1"
+							   FontImage="{Static MaterialSymbols.Update}"
+							   Description="{Static strings:Text.Refresh}" />
+			</Grid>
 
-			<LabelControl x:Name="LblPlaceholder"
+			<LabelControl x:Name="LblPlayer" StyleType="Subtitle" />
+
+			<LabelControl x:Name="LblPlaceholder" StyleType="Bold"
 						  Text="{Static strings:Text.Placeholder}" />
 
-			<VerticalStackLayout x:Name="StackDetails" Spacing="6" />
+			<Grid ColumnDefinitions="Auto,50,*,Auto,50"
+				  ColumnSpacing="8">
+				<LabelControl Text="{Static strings:Text.GameMinutes}"
+							  VerticalTextAlignment="Center" />
 
-			<LabelControl Text="{Static strings:Text.GameMinutes}" />
-			<EntryControl x:Name="TxtGameMinutes"
-						  Placeholder="{Static strings:Text.GameMinutesPlaceholder}"
-						  Keyboard="Numeric" />
-			<LabelControl Text="{Static strings:Text.IncrementSeconds}" />
-			<EntryControl x:Name="TxtIncrementSeconds"
-						  Placeholder="{Static strings:Text.IncrementSecondsPlaceholder}"
-						  Keyboard="Numeric" />
+				<EntryControl x:Name="TxtGameMinutes"
+							  Grid.Column="1"
+							  Placeholder="{Static strings:Text.GameMinutesPlaceholder}" Keyboard="Numeric"
+							  HorizontalTextAlignment="End" />
+
+				<LabelControl Text="{Static strings:Text.IncrementSeconds}"
+							  Grid.Column="3"
+							  VerticalTextAlignment="Center" />
+
+				<EntryControl x:Name="TxtIncrementSeconds"
+							  Grid.Column="4"
+							  Placeholder="{Static strings:Text.IncrementSecondsPlaceholder}" Keyboard="Numeric"
+							  HorizontalTextAlignment="End" />
+			</Grid>
+
 			<ButtonControl x:Name="BtnCalculateTournament"
 						   Text="{Static strings:Text.CalculateTournament}" />
 

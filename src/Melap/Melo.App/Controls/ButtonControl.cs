@@ -60,7 +60,7 @@ public partial class ButtonControl : Button
 		switch (StyleType)
 		{
 			case ButtonStyle.Icon:
-				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Left, 4);
+				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Left, 4, 48, 48, LayoutOptions.Center, LayoutOptions.Center);
 				break;
 			case ButtonStyle.IconTop:
 				SetStyle("OpenSansRegular", 10, ButtonContentLayout.ImagePosition.Top, 4);
@@ -71,10 +71,14 @@ public partial class ButtonControl : Button
 		}
 	}
 
-	private void SetStyle(string fontFamily, int fontSize, ButtonContentLayout.ImagePosition imagePosition, double spacing)
+	private void SetStyle(string fontFamily, int fontSize, ButtonContentLayout.ImagePosition imagePosition, double spacing, double width = -1, double height = -1, LayoutOptions? horizontalOptions = null, LayoutOptions? verticalOptions = null)
 	{
 		FontFamily = fontFamily;
 		FontSize = fontSize;
 		ContentLayout = new ButtonContentLayout(imagePosition, spacing);
+		WidthRequest = width;
+		HeightRequest = height;
+		HorizontalOptions = horizontalOptions ?? LayoutOptions.Fill;
+		VerticalOptions = verticalOptions ?? LayoutOptions.Fill;
 	}
 }

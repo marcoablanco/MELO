@@ -6,9 +6,9 @@
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Detalle del jugador en el torneo</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>El detalle del jugador en el torneo no está disponible.</value></data>
-	<data name="GameMinutes" xml:space="preserve"><value>Tiempo inicial por jugador (minutos)</value></data>
+	<data name="GameMinutes" xml:space="preserve"><value>Tiempo (min)</value></data>
 	<data name="GameMinutesPlaceholder" xml:space="preserve"><value>Introduce los minutos</value></data>
-	<data name="IncrementSeconds" xml:space="preserve"><value>Incremento por jugada (segundos)</value></data>
+	<data name="IncrementSeconds" xml:space="preserve"><value>Incremento (seg)</value></data>
 	<data name="IncrementSecondsPlaceholder" xml:space="preserve"><value>Introduce los segundos, o 0 si no hay incremento</value></data>
 	<data name="InvalidTimeControl" xml:space="preserve"><value>Introduce números enteros no negativos para los minutos y el incremento.</value></data>
 	<data name="UnsupportedTimeControl" xml:space="preserve"><value>El tiempo equivalente debe ser de al menos 3 minutos para calcular el Elo nacional.</value></data>

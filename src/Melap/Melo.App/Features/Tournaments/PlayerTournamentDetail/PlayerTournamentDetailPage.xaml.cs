@@ -33,7 +33,6 @@ public partial class PlayerTournamentDetailPage
 		LblGames.IsVisible = playerTournament is not null;
 		LblNoGames.IsVisible = playerTournament is not null && playerTournament.Games.Count == 0;
 		BtnCalculateTournament.IsEnabled = playerTournament is not null && playerTournament.Games.Count > 0;
-		StackDetails.Children.Clear();
 		StackGames.Children.Clear();
 
 		if (playerTournament is null)
