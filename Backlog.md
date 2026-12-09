@@ -1,4 +1,4 @@
-# Alcance y backlog de Melap
+# Alcance y backlog de Notelo
 
 Este documento es un punto de partida para acordar el alcance y priorizar el
 trabajo. Las decisiones pendientes no se consideran requisitos aprobados.

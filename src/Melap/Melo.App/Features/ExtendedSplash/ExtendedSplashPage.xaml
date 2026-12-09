@@ -4,11 +4,39 @@
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.ExtendedSplash.ExtendedSplashPage"
 				 x:TypeArguments="extendedSplash:ExtendedSplashViewModel"
-				 Title="{x:Static strings:Text.Title}">
+				 Title="{x:Static strings:Text.Title}"
+				 BackgroundColor="{StaticResource HeaderBackgroundColor}">
 
-	<LabelControl x:Name="LblMessage"
-				  Text="{Static strings:Text.Loading}"
-				  Margin="24"
-				  HorizontalOptions="Center" VerticalOptions="Center" />
+	<ScrollView>
+		<VerticalStackLayout Spacing="0"
+							 Padding="24,32"
+							 HorizontalOptions="Center" VerticalOptions="Center">
+			<Image Source="appiconfg"
+				   Aspect="AspectFit"
+				   WidthRequest="280" HeightRequest="280"
+				   HorizontalOptions="Center" />
+
+			<LabelControl Text="{Static strings:Text.Title}"
+						  TextColor="{StaticResource HeaderTextColor}"
+						  FontAttributes="Bold" FontSize="40"
+						  HorizontalTextAlignment="Center" />
+
+			<LabelControl Text="{Static strings:Text.FullName}"
+						  TextColor="{StaticResource HeaderTextColor}"
+						  FontSize="16"
+						  HorizontalTextAlignment="Center"
+						  Margin="0,6,0,0" />
+
+			<BoxView Color="{StaticResource AccentBackgroundColor}"
+					 WidthRequest="48" HeightRequest="3"
+					 Margin="0,28,0,20"
+					 HorizontalOptions="Center" />
+
+			<LabelControl Text="{Static strings:Text.Loading}"
+						  TextColor="{StaticResource HeaderTextColor}"
+						  FontSize="14"
+						  HorizontalTextAlignment="Center" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

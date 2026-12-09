@@ -1,4 +1,4 @@
-# Navegación de Melap
+# Navegación de Notelo
 
 Este esquema recoge la navegación acordada de la aplicación.
 

@@ -113,6 +113,15 @@ namespace Melo.App.Features.ExtendedSplash.Strings {
                 return ResourceManager.GetString("ErrorTitle", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No Todo Es ELO.
+        /// </summary>
+        internal static string FullName {
+            get {
+                return ResourceManager.GetString("FullName", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a The app could not be initialized. Close the app and try again..
@@ -133,7 +142,7 @@ namespace Melo.App.Features.ExtendedSplash.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Melap.
+        ///   Busca una cadena traducida similar a Notelo.
         /// </summary>
         internal static string Title {
             get {
