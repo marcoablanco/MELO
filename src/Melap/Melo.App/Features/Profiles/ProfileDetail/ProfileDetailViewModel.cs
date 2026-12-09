@@ -49,8 +49,8 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		base.OnActivated(disposables);
 
 		disposables.Add(this.WhenAnyValue(vm => vm.ProfileId, vm => vm.IsAppearing)
-							.Where(state => state.Item1 is not null && state.Item2)
-							.Select(state => state.Item1.GetValueOrDefault())
+							.Where(state => state.Property1 is not null && state.Property2)
+							.Select(state => state.Property1.GetValueOrDefault())
 							.Subscribe(async id => await LoadProfileAsync(id)));
 	}
 

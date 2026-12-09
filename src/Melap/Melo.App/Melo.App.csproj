@@ -47,11 +47,11 @@
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.0"/>
-		<PackageReference Include="CommunityToolkit.Maui" Version="14.1.0"/>
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0"/>
-		<PackageReference Include="ReactiveUI" Version="24.1.0"/>
-		<PackageReference Include="ReactiveUI.Maui" Version="24.1.0"/>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20"/>
+		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0"/>
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1"/>
+		<PackageReference Include="ReactiveUI" Version="28.1.0"/>
+		<PackageReference Include="ReactiveUI.Maui" Version="28.1.0"/>
 		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

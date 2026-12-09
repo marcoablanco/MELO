@@ -164,9 +164,10 @@ internal class ChessResultsService : IChessResultsService
 		var fideRating = ReadRating(ReadField(tables[0], "Rating international", "Elo internacional"));
 		var nationalRating = ReadRating(ReadField(tables[0], "Rating national", "Elo nacional"));
 		var fideRatingChange = ReadRatingChange(ReadField(tables[0], "FIDE elo +/-"));
-		var (startDate, endDate) = ReadDates(title!.ParentNode);
-		var location = ReadField(title.ParentNode, "Location", "Lugar");
-		var (gameDuration, gameIncrement) = ReadTimeControl(title.ParentNode);
+		var tournament = title!.ParentNode ?? throw new InvalidDataException("The tournament page has an unexpected format.");
+		var (startDate, endDate) = ReadDates(tournament);
+		var location = ReadField(tournament, "Location", "Lugar");
+		var (gameDuration, gameIncrement) = ReadTimeControl(tournament);
 		if (string.IsNullOrWhiteSpace(location))
 			location = null;
 		var playerTournament = new PlayerTournamentModel(tournamentName, playerName,
