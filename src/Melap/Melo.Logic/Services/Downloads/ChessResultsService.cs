@@ -240,9 +240,9 @@ internal class ChessResultsService : IChessResultsService
 
 	private int? ReadRating(string? value)
 	{
-		if (string.IsNullOrWhiteSpace(value) || value == "0")
+		if (string.IsNullOrWhiteSpace(value))
 			return null;
-		if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var rating) || rating <= 0)
+		if (!int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var rating) || rating < 0)
 			throw new InvalidDataException("The player rating has an unexpected format.");
 
 		return rating;

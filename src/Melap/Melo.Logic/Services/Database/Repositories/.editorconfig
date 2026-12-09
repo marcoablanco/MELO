@@ -1,0 +1,3 @@
+[*.cs]
+# EF Core cannot translate string comparison overloads to SQL.
+dotnet_diagnostic.CA1862.severity = none

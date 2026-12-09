@@ -12,5 +12,6 @@ public enum EventEnum
 	OpenLinkTournament,
 	OpenTournamentSearch,
 	OpenProfiles,
-	OpenSettings
+	OpenSettings,
+	SearchPlayerTournaments
 }

@@ -15,20 +15,6 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		contextFactory = serviceProvider.GetRequiredService<IDbContextFactory<ContextDb>>();
 	}
 
-	private static bool MatchesName(string playerName, string lastName, string firstName)
-	{
-		var separator = playerName.IndexOf(',');
-		var lastNamePart = separator < 0 ? playerName : playerName[..separator];
-		var firstNamePart = separator < 0 ? playerName : playerName[(separator + 1)..];
-		return lastNamePart.Contains(lastName, StringComparison.OrdinalIgnoreCase)
-			   && firstNamePart.Contains(firstName, StringComparison.OrdinalIgnoreCase);
-	}
-
-	private static KeyValuePair<int, decimal?>? Rating(int? rating, decimal? change)
-	{
-		return rating.HasValue ? new KeyValuePair<int, decimal?>(rating.Value, change) : null;
-	}
-
 	public async Task<PlayerTournamentModel> GetAsync(uint id)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
@@ -48,51 +34,60 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 									   .Where(item => item.ProfileId == profileId)
 									   .OrderByDescending(item => item.UpdatedAt)
 									   .Take(quantity)
-									   .Select(item => new
-													   {
-														   item.Id, item.Tournament.TournamentName, item.PlayerName, item.StartDate, item.UpdatedAt,
-														   item.FideRating, item.NationalRating, item.FideRatingChange,
-														   item.Tournament.IsFide,
-														   Changes = item.Games.Select(game => game.NationalRatingChange).ToList()
-													   })
+									   .Include(item => item.Tournament)
+									   .Include(item => item.Games)
 									   .ToListAsync();
-		return tournaments.Select(t => ResumePlayerTournamentModel.From(t.Id, t.TournamentName, t.PlayerName, t.StartDate, t.UpdatedAt, t.IsFide,
-							  Rating(t.FideRating, t.FideRatingChange), Rating(t.NationalRating, t.Changes.Any(change => change.HasValue) ? t.Changes.Sum() : null)))
+		return tournaments.Select(pt => ResumePlayerTournamentModel.From(pt.Id,
+							  pt.Tournament.TournamentName,
+							  pt.PlayerName,
+							  pt.StartDate,
+							  pt.UpdatedAt,
+							  pt.Tournament.IsFide,
+							  pt.FideRating,
+							  pt.FideRatingChange,
+							  pt.NationalRating,
+							  pt.Games
+								.Select(game => game.NationalRatingChange)
+								.ToList()))
 						  .ToList();
 	}
 
-	public async Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+	public async Task<List<ResumePlayerTournamentModel>> SearchAsync(string name, bool includeUnassociated)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
+		name = name.Trim();
+
 		var tournaments = await context.PlayerTournaments
 									   .AsNoTracking()
-									   .Where(item => includeUnassociated || item.ProfileId != null)
-									   .Select(item => new
-													   {
-														   item.Id, item.Tournament.TournamentName, item.PlayerName, item.StartDate, item.UpdatedAt,
-														   item.FideRating, item.NationalRating, item.FideRatingChange,
-														   item.Tournament.IsFide,
-														   Changes = item.Games.Select(game => game.NationalRatingChange).ToList()
-													   })
+									   .Where(pt => includeUnassociated || pt.ProfileId != null)
+									   .Where(pt => pt.PlayerName.ToLower().Contains(name.ToLower()))
+									   .Include(pt => pt.Tournament)
+									   .Include(pt => pt.Games)
 									   .ToListAsync();
 
-		lastName = lastName.Trim();
-		firstName = firstName.Trim();
-		return tournaments
-			   .Where(item => MatchesName(item.PlayerName, lastName, firstName))
-			   .Select(item => ResumePlayerTournamentModel.From(item.Id, item.TournamentName, item.PlayerName, item.StartDate, item.UpdatedAt, item.IsFide,
-				   Rating(item.FideRating, item.FideRatingChange), Rating(item.NationalRating, item.Changes.Any(change => change.HasValue) ? item.Changes.Sum() : null)))
-			   .ToList();
+		return tournaments.Select(pt => ResumePlayerTournamentModel.From(pt.Id,
+							  pt.Tournament.TournamentName,
+							  pt.PlayerName,
+							  pt.StartDate,
+							  pt.UpdatedAt,
+							  pt.Tournament.IsFide,
+							  pt.FideRating,
+							  pt.FideRatingChange,
+							  pt.NationalRating,
+							  pt.Games
+								.Select(game => game.NationalRatingChange)
+								.ToList()))
+						  .ToList();
 	}
 
 	public async Task<PlayerTournamentModel?> GetForProfileAsync(string tournamentId, uint profileId)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 		var playerTournament = await context.PlayerTournaments
-			.AsNoTracking()
-			.Include(item => item.Tournament)
-			.Include(item => item.Games)
-			.SingleOrDefaultAsync(item => item.ProfileId == profileId && item.Tournament.ChrTournamentId == tournamentId);
+											.AsNoTracking()
+											.Include(item => item.Tournament)
+											.Include(item => item.Games)
+											.SingleOrDefaultAsync(item => item.ProfileId == profileId && item.Tournament.ChrTournamentId == tournamentId);
 		return playerTournament is null ? null : new PlayerTournamentModelBuilder(playerTournament).Build();
 	}
 
@@ -106,49 +101,59 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		var tournamentName = tournamentToDb.Tournament.TournamentName;
 		var gameDuration = tournamentToDb.Tournament.GameDuration;
 		var gameIncrement = tournamentToDb.Tournament.GameIncrement;
-		var existingTournament = await context.Tournaments.SingleOrDefaultAsync(item => item.ChrTournamentId == tournamentId);
-		if (existingTournament is not null)
+		var existingTournament = await context.Tournaments
+											  .SingleOrDefaultAsync(item => item.ChrTournamentId == tournamentId);
+		if (existingTournament.IsNotNull())
 			tournamentToDb.Tournament = existingTournament;
 
 		PlayerTournamentDb? localTournament;
 		if (tournamentToDb.Id != 0)
 		{
-			localTournament = await context.PlayerTournaments.Include(item => item.Tournament).Include(item => item.Games)
+			localTournament = await context.PlayerTournaments
+										   .Include(item => item.Tournament)
+										   .Include(item => item.Games)
 										   .SingleAsync(item => item.Id == tournamentToDb.Id);
 		}
 		else
 		{
 			tournamentToDb.ChrPlayerNumber.EnsureNotNullOrEmpty();
-			localTournament = await context.PlayerTournaments.Include(item => item.Tournament).Include(item => item.Games)
+			localTournament = await context.PlayerTournaments
+										   .Include(item => item.Tournament)
+										   .Include(item => item.Games)
 										   .SingleOrDefaultAsync(item => item.Tournament.ChrTournamentId == tournamentId
 																		 && item.ChrPlayerNumber == tournamentToDb.ChrPlayerNumber);
 		}
 
-		if (localTournament is not null)
+		if (localTournament.IsNotNull())
 			localTournament.EnsureThat(item => item.Tournament.ChrTournamentId == tournamentId, "The tournament cannot be changed.");
 		if (replacedPlayerTournamentId.HasValue)
 		{
-			var replaced = await context.PlayerTournaments.Include(item => item.Tournament)
-				.SingleAsync(item => item.Id == replacedPlayerTournamentId.Value);
+			var replaced = await context.PlayerTournaments
+										.Include(item => item.Tournament)
+										.SingleAsync(item => item.Id == replacedPlayerTournamentId.Value);
 			replaced.EnsureThat(item => item.ProfileId == tournamentToDb.ProfileId
-				&& item.ProfileId != null && item.Tournament.ChrTournamentId == tournamentId
-				&& item.ChrPlayerNumber != tournamentToDb.ChrPlayerNumber,
+										&& item.ProfileId.IsNotNull() && item.Tournament.ChrTournamentId == tournamentId
+										&& item.ChrPlayerNumber != tournamentToDb.ChrPlayerNumber,
 				"The existing player association has changed.");
-			if (localTournament is not null)
+			if (localTournament.IsNotNull())
 				localTournament.EnsureThat(item => item.ProfileId == null || item.ProfileId == tournamentToDb.ProfileId,
 					"The player is already associated with a different profile.");
 			replaced.ProfileId = null;
 			await context.SaveChangesAsync();
 		}
+
 		tournamentToDb.Tournament.TournamentName = tournamentName;
 		if (gameDuration.HasValue && gameIncrement.HasValue)
 		{
 			tournamentToDb.Tournament.GameDuration = gameDuration;
 			tournamentToDb.Tournament.GameIncrement = gameIncrement;
 		}
-		var savedTournament = localTournament.IsNotNull()
-			? await UpdateAsync(context, localTournament, tournamentToDb)
-			: await CreateAsync(context, tournamentToDb);
+
+		PlayerTournamentDb savedTournament;
+		if (localTournament.IsNotNull())
+			savedTournament = await UpdateAsync(context, localTournament, tournamentToDb);
+		else
+			savedTournament = await CreateAsync(context, tournamentToDb);
 		await transaction.CommitAsync();
 		return new PlayerTournamentModelBuilder(savedTournament).Build();
 	}
@@ -193,7 +198,9 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 	{
 		context.PlayerTournaments.Add(tournamentToDb);
 		await context.SaveChangesAsync();
-		tournamentToDb.Games = tournamentToDb.Games.OrderBy(game => game.Round).ToList();
+		tournamentToDb.Games = tournamentToDb.Games
+											 .OrderBy(game => game.Round)
+											 .ToList();
 		return tournamentToDb;
 	}
 
@@ -205,7 +212,7 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		foreach (var game in tournamentToDb.Games)
 		{
 			var savedGame = localTournament.Games.SingleOrDefault(item => item.Round == game.Round && item.Opponent == game.Opponent);
-			if (savedGame is not null)
+			if (savedGame.IsNotNull())
 			{
 				if (localTournament.FideRating == tournamentToDb.FideRating
 					&& savedGame.Result == game.Result && savedGame.OpponentFideRating == game.OpponentFideRating)
@@ -230,7 +237,8 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 		localTournament.EndDate = tournamentToDb.EndDate;
 		localTournament.Location = tournamentToDb.Location;
 		localTournament.UpdatedAt = tournamentToDb.UpdatedAt;
-		localTournament.Games = tournamentToDb.Games.OrderBy(game => game.Round)
+		localTournament.Games = tournamentToDb.Games
+											  .OrderBy(game => game.Round)
 											  .Select(game => new TournamentGameDb
 															  {
 																  Round = game.Round,
@@ -240,7 +248,8 @@ internal class PlayerTournamentRepository : IPlayerTournamentRepository
 																  OpponentNationalRating = game.OpponentNationalRating,
 																  FideRatingChange = game.FideRatingChange,
 																  NationalRatingChange = game.NationalRatingChange
-															  }).ToList();
+															  })
+											  .ToList();
 
 		await context.SaveChangesAsync();
 		return localTournament;

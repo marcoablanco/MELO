@@ -71,6 +71,9 @@ public class RatingsService : IRatingsService
 		if (!kFactor.HasValue || !playerRating.HasValue || !opponentRating.HasValue || game.Result is null)
 			return null;
 
+		if (playerRating == 0 || opponentRating == 0)
+			return null;
+
 		return CalculateRatingVariation(playerRating.Value, opponentRating.Value, game.Result, kFactor.Value);
 	}
 

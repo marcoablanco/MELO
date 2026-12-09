@@ -9,12 +9,12 @@
 	<data name="FirstName" xml:space="preserve"><value>Nombre</value></data>
 	<data name="IncludeUnassociated" xml:space="preserve"><value>Incluir jugadores no asociados</value></data>
 	<data name="NoResults" xml:space="preserve"><value>No se han encontrado torneos guardados.</value></data>
-	<data name="NameRequired" xml:space="preserve"><value>Introduce un nombre o apellidos.</value></data>
+	<data name="NameRequired" xml:space="preserve"><value>Introduce el nombre del jugador.</value></data>
 	<data name="LoadFailed" xml:space="preserve"><value>No se han podido cargar los torneos guardados.</value></data>
 	<data name="Dismiss" xml:space="preserve"><value>Aceptar</value></data>
 	<data name="Placeholder" xml:space="preserve"><value>La búsqueda de torneos aún no está disponible.</value></data>
 	<data name="Demo" xml:space="preserve"><value>Demostración: no se realizan consultas web.</value></data>
-	<data name="Criteria" xml:space="preserve"><value>Nombre o identificador del jugador</value></data>
+	<data name="Criteria" xml:space="preserve"><value>Nombre del jugador</value></data>
 	<data name="Search" xml:space="preserve"><value>Buscar</value></data>
 	<data name="Example" xml:space="preserve"><value>Resultado de ejemplo (datos ficticios)</value></data>
 	<data name="Tournament" xml:space="preserve"><value>Torneo de ejemplo</value></data>

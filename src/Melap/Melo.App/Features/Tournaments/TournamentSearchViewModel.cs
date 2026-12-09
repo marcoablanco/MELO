@@ -22,18 +22,14 @@ public partial class TournamentSearchViewModel : BaseViewModel
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		tournamentService = serviceProvider.GetRequiredService<ITournamentService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
-		LastName = string.Empty;
-		FirstName = string.Empty;
+		Name = string.Empty;
 		Results = new List<ResumePlayerTournamentModel>();
 		SearchCommand = CreateCommand(SearchAsync);
 		OpenCommand = CreateCommand<ResumePlayerTournamentModel>(OpenAsync);
 	}
 
 	[Reactive]
-	public partial string LastName { get; set; }
-
-	[Reactive]
-	public partial string FirstName { get; set; }
+	public partial string Name { get; set; }
 
 	[Reactive]
 	public partial bool IncludeUnassociated { get; set; }
@@ -52,7 +48,9 @@ public partial class TournamentSearchViewModel : BaseViewModel
 
 	private async Task SearchAsync()
 	{
-		if (string.IsNullOrWhiteSpace(LastName) && string.IsNullOrWhiteSpace(FirstName))
+		analyticsService.TrackEvent(EventEnum.SearchPlayerTournaments, true);
+
+		if (string.IsNullOrWhiteSpace(Name))
 		{
 			await alertService.ShowAlertAsync(Text.Title, Text.NameRequired, Text.Dismiss);
 			return;
@@ -65,8 +63,7 @@ public partial class TournamentSearchViewModel : BaseViewModel
 	{
 		try
 		{
-			Results = await tournamentService.SearchAsync(LastName ?? string.Empty, FirstName ?? string.Empty,
-																IncludeUnassociated);
+			Results = await tournamentService.SearchAsync(Name, IncludeUnassociated);
 		}
 		catch (Exception exception)
 		{
@@ -77,6 +74,8 @@ public partial class TournamentSearchViewModel : BaseViewModel
 
 	private async Task OpenAsync(ResumePlayerTournamentModel playerTournament)
 	{
+		analyticsService.TrackEvent(EventEnum.OpenPlayerTournament, true);
+
 		try
 		{
 			await navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbId);

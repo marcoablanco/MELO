@@ -223,6 +223,31 @@ public class ChessResultsServiceTests
 	}
 
 	[Fact]
+	public void PreservesZeroRatingsForPlayerAndOpponent()
+	{
+		const string html = """
+			<div id="F7"><div><h2>Open</h2></div>
+			  <table class="CRs1">
+			    <tr><td>Name</td><td>Player</td></tr>
+			    <tr><td>Rating international</td><td>0</td></tr>
+			    <tr><td>Rating national</td><td>0</td></tr>
+			  </table>
+			  <table class="CRs1">
+			    <tr><th>Rd.</th><th>Name</th><th>FIDE</th><th>EloN</th><th>Res.</th></tr>
+			    <tr><td>1</td><td>Opponent</td><td>0</td><td>0</td><td>1</td></tr>
+			  </table>
+			</div>
+			""";
+
+		var player = CreateService().Parse(html);
+		var game = Assert.Single(player.Games);
+		Assert.Equal(0, player.FideRating);
+		Assert.Equal(0, player.NationalRating);
+		Assert.Equal(0, game.OpponentFideRating);
+		Assert.Equal(0, game.OpponentNationalRating);
+	}
+
+	[Fact]
 	public void ParsesSpanishGameColumnsAndEmptyFields()
 	{
 		var service = CreateService();
@@ -297,7 +322,7 @@ public class ChessResultsServiceTests
 	[InlineData("Rtg", "1700", "", "1600", 1700, 1600)]
 	[InlineData("Rtg", "", "1500", "1600", 1600, 1500)]
 	[InlineData("Rtg", "1700", "1500", "1600", 1700, 1500)]
-	[InlineData("Rtg", "", "", "0", null, null)]
+	[InlineData("Rtg", "", "", "0", null, 0)]
 	public void AssignsGenericRatingToMissingRating(string header, string fide, string national, string rating,
 												   int? expectedFide, int? expectedNational)
 	{
@@ -353,7 +378,7 @@ public class ChessResultsServiceTests
 	}
 
 	[Theory]
-	[InlineData("nimay-agrawal-blue-chevaliers.html", 2291, null, null, null)]
+	[InlineData("nimay-agrawal-blue-chevaliers.html", 2291, 0, null, 0)]
 	[InlineData("sion-galaviz-aguascalientes.html", 2522, 2522, 1993, 2015)]
 	public void ParsesSavedPlayerPages(string file, int? fideRating, int? nationalRating,
 									   int? opponentFideRating, int? opponentNationalRating)

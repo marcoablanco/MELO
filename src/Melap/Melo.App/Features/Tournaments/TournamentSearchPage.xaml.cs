@@ -1,6 +1,6 @@
 namespace Melo.App.Features.Tournaments;
 
-using Melo.App.Controls;
+using Melo.App.Features.Dashboard;
 using Melo.Logic.Models;
 
 public partial class TournamentSearchPage
@@ -14,24 +14,15 @@ public partial class TournamentSearchPage
 	{
 		base.OnActivated(disposables);
 		BtnSearch.Command = ViewModel.SearchCommand;
-		disposables.Add(this.Bind(ViewModel, vm => vm.LastName, page => page.TxtLastName.Text));
-		disposables.Add(this.Bind(ViewModel, vm => vm.FirstName, page => page.TxtFirstName.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.Name, page => page.TxtName.Text));
 		disposables.Add(this.Bind(ViewModel, vm => vm.IncludeUnassociated, page => page.SwitchIncludeUnassociated.IsToggled));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.Results).Subscribe(ShowResults));
 	}
 
 	private void ShowResults(List<ResumePlayerTournamentModel> results)
 	{
-		StackResults.Children.Clear();
 		LblNoResults.IsVisible = results.Count == 0;
-		foreach (var result in results)
-		{
-			StackResults.Children.Add(new ButtonControl
-			{
-				Text = $"{result.TournamentName}\n{result.PlayerName}",
-				Command = ViewModel.OpenCommand,
-				CommandParameter = result
-			});
-		}
+		BindableLayout.SetItemsSource(StackResults,
+			results.Select(result => ResumePlayerTournamentUIModel.From(result, ViewModel.OpenCommand)).ToList());
 	}
 }

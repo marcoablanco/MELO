@@ -8,11 +8,8 @@
 
 	<ScrollView>
 		<VerticalStackLayout Padding="24" Spacing="12">
-			<EntryControl x:Name="TxtLastName"
-						  Placeholder="{Static strings:Text.LastName}" />
-
-			<EntryControl x:Name="TxtFirstName"
-						  Placeholder="{Static strings:Text.FirstName}" />
+			<EntryControl x:Name="TxtName"
+						  Placeholder="{Static strings:Text.Criteria}" />
 
 			<HorizontalStackLayout Spacing="8">
 				<Switch x:Name="SwitchIncludeUnassociated"
@@ -27,7 +24,13 @@
 			<LabelControl x:Name="LblNoResults"
 						  Text="{Static strings:Text.NoResults}" />
 
-			<VerticalStackLayout x:Name="StackResults" Spacing="8" />
+			<VerticalStackLayout x:Name="StackResults" Spacing="8">
+				<BindableLayout.ItemTemplate>
+					<DataTemplate>
+						<ResumePlayerTournamentControl />
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+			</VerticalStackLayout>
 		</VerticalStackLayout>
 	</ScrollView>
 </BaseContentPage>

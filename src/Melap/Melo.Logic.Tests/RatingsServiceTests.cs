@@ -63,7 +63,7 @@ public class RatingsServiceTests
 			await context.SaveChangesAsync();
 		}
 
-		var summary = Assert.Single(await fixture.Repository.SearchAsync("", "", true));
+		var summary = Assert.Single(await fixture.Repository.SearchAsync("", true));
 		Assert.Equal(0m, summary.EloNational!.Value.Value);
 
 		await using (var context = new ContextDb(fixture.Options))
@@ -72,7 +72,7 @@ public class RatingsServiceTests
 			game.NationalRatingChange = null;
 			await context.SaveChangesAsync();
 		}
-		summary = Assert.Single(await fixture.Repository.SearchAsync("", "", true));
+		summary = Assert.Single(await fixture.Repository.SearchAsync("", true));
 		Assert.Null(summary.EloNational!.Value.Value);
 	}
 
@@ -210,7 +210,7 @@ public class RatingsServiceTests
 		await using (var context = new ContextDb(fixture.Options))
 		{
 			var game = await context.TournamentGames.SingleAsync(item => item.Round == 2);
-			game.OpponentNationalRating = 0;
+			game.OpponentNationalRating = -1;
 			await context.SaveChangesAsync();
 		}
 		var model = await fixture.Repository.GetAsync(1);
@@ -223,14 +223,26 @@ public class RatingsServiceTests
 	}
 
 	[Theory]
-	[InlineData(0, 1500, 15)]
-	[InlineData(1500, 0, 15)]
+	[InlineData(-1, 1500, 15)]
+	[InlineData(1500, -1, 15)]
 	[InlineData(1500, 1500, 0)]
 	public async Task RejectsInvalidInputs(int rating, int opponentRating, int kFactor)
 	{
 		await using var fixture = await Fixture.CreateAsync(rating, opponentRating, kFactor);
 		var model = await fixture.Repository.GetAsync(1);
 		await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => fixture.Service.GetVariationAsync(model.Games[0]));
+	}
+
+	[Theory]
+	[InlineData(0, 1500)]
+	[InlineData(1500, 0)]
+	public async Task UnratedPlayerHasNoCalculatedVariation(int rating, int opponentRating)
+	{
+		await using var fixture = await Fixture.CreateAsync(rating, opponentRating, 15);
+		var model = await fixture.Repository.GetAsync(1);
+
+		Assert.Null(await fixture.Service.GetVariationAsync(model.Games[0]));
+		Assert.Null(model.Games[0].NationalRatingChange);
 	}
 
 	private sealed class Fixture : IAsyncDisposable

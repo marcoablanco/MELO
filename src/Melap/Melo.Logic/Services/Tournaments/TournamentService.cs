@@ -55,9 +55,9 @@ internal class TournamentService : ITournamentService
 		return playerTournamentRepository.GetAsync(dbPlayerTournamentId);
 	}
 
-	public Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+	public Task<List<ResumePlayerTournamentModel>> SearchAsync(string name, bool includeUnassociated)
 	{
-		return playerTournamentRepository.SearchAsync(lastName, firstName, includeUnassociated);
+		return playerTournamentRepository.SearchAsync(name, includeUnassociated);
 	}
 
 	public Task SetTournamentIsFideAsync(uint playerTournamentId, bool? isFide)

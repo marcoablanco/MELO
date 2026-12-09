@@ -33,21 +33,7 @@ Cuando generes clases C#, sigue este orden:
     - protected
     - private
 
-4. Métodos static
-    - public
-    - internal
-    - protected
-    - private
-
-5. Métodos abstract
-
-6. Overrides
-    - public override
-    - internal override
-    - protected override
-
-
-7. Métodos de instancia
+4. Métodos, incluidos static, abstract y overrides, por visibilidad:
     - public
     - internal
     - protected
@@ -61,6 +47,29 @@ Cuando generes clases C#, sigue este orden:
 
 - Usa `List<T>` por defecto para listas. Utiliza otro tipo de colección solo
   cuando sea necesario por su comportamiento o por una API concreta.
+- En las llamadas LINQ encadenadas, coloca cada llamada en una línea separada.
+
+## Tipos anónimos
+
+- No uses objetos ni tipos anónimos. Define un tipo con nombre para los datos
+  que se necesiten, incluidas las proyecciones de consultas.
+
+## Inferencia de tipos
+
+- Usa `var` cuando el tipo resulte claro por el contexto; si no está claro,
+  declara el tipo explícitamente.
+
+## Miembros estáticos
+
+- No uses `static` si no es necesario, aunque el miembro no dependa de la
+  instancia.
+
+## Condicionales
+
+- No distribuyas un operador condicional ternario en tres líneas; usa `if` en
+  su lugar.
+- Usa `IsNotNull()` para comprobar que un valor no es nulo, salvo en consultas
+  que requieran expresiones traducibles, como las de Entity Framework.
 
 ## Validación de cadenas
 

@@ -54,7 +54,7 @@ public class PlayerTournamentIntegrationTests
 		var conflict = await Assert.ThrowsAsync<PlayerTournamentConflictException>(() => service.GetFromLinkAsync("link", 1));
 		Assert.Equal(saved.DbPlayerTournamentId, conflict.Existing.DbPlayerTournamentId);
 		Assert.Equal(1u, (await repository.GetAsync(saved.DbPlayerTournamentId!.Value)).DbProfileId);
-		Assert.Single(await repository.SearchAsync("", "", true));
+		Assert.Single(await repository.SearchAsync("", true));
 
 		var result = await service.ReplacePlayerAsync(conflict.Replacement, conflict.Existing.DbPlayerTournamentId!.Value);
 
@@ -140,7 +140,7 @@ public class PlayerTournamentIntegrationTests
 		Assert.Null(loaded.Games[3].NationalRatingChange);
 		var summary = Assert.Single(await repository.GetLastQueriesAsync(1, 5));
 		Assert.Equal(4.25m, summary.EloNational!.Value.Value);
-		var search = Assert.Single(await repository.SearchAsync("", "", true));
+		var search = Assert.Single(await repository.SearchAsync("", true));
 		Assert.Equal(4.25m, search.EloNational!.Value.Value);
 	}
 
@@ -353,7 +353,7 @@ public class PlayerTournamentIntegrationTests
 			.BuildServiceProvider();
 		ITournamentService service = new TournamentService(services);
 
-		var initial = await service.SearchAsync("", "", true);
+		var initial = await service.SearchAsync("", true);
 		Assert.All(initial, item => Assert.Null(item.IsFide));
 		var alex = Assert.Single(initial, item => item.PlayerName == "Alex");
 		var sam = Assert.Single(initial, item => item.PlayerName == "Sam");
@@ -363,12 +363,12 @@ public class PlayerTournamentIntegrationTests
 		Assert.Null(sam.EloNational);
 
 		await service.SetTournamentIsFideAsync(alex.DbId, false);
-		Assert.All(await service.SearchAsync("", "", true), item => Assert.False(item.IsFide));
+		Assert.All(await service.SearchAsync("", true), item => Assert.False(item.IsFide));
 		Assert.False(Assert.Single(await service.GetLastQueriesAsync(1)).IsFide);
 		await service.SetTournamentIsFideAsync(sam.DbId, true);
-		Assert.All(await service.SearchAsync("", "", true), item => Assert.True(item.IsFide));
+		Assert.All(await service.SearchAsync("", true), item => Assert.True(item.IsFide));
 		await service.SetTournamentIsFideAsync(alex.DbId, null);
-		Assert.All(await service.SearchAsync("", "", true), item => Assert.Null(item.IsFide));
+		Assert.All(await service.SearchAsync("", true), item => Assert.Null(item.IsFide));
 	}
 
 	[Fact]
@@ -470,8 +470,8 @@ public class PlayerTournamentIntegrationTests
 			.BuildServiceProvider();
 		ITournamentService service = new TournamentService(services);
 
-		var associated = await service.SearchAsync(" GARCÍA ", "álex", false);
-		var all = await service.SearchAsync("garcía", "ÁLEX", true);
+		var associated = await service.SearchAsync(" LEX ", false);
+		var all = await service.SearchAsync("lex", true);
 		Assert.Equal("First", Assert.Single(associated).TournamentName);
 		Assert.Equal(firstUpdatedAt, associated[0].UpdatedAt);
 		Assert.Equal(2, all.Count);
@@ -480,10 +480,10 @@ public class PlayerTournamentIntegrationTests
 		Assert.Equal(new[] { "Third", "First" }, recent.Select(item => item.TournamentName));
 		Assert.Equal(thirdUpdatedAt, recent[0].UpdatedAt);
 		Assert.Equal(firstUpdatedAt, recent[1].UpdatedAt);
-		Assert.Equal(2, (await service.SearchAsync("garcía", "", false)).Count);
-		Assert.Equal(2, (await service.SearchAsync("", "álex", true)).Count);
-		Assert.Equal(2, (await service.SearchAsync("", "", false)).Count);
-		Assert.Empty(await service.SearchAsync("álex", "garcía", true));
+		Assert.Equal(2, (await service.SearchAsync("garcía", false)).Count);
+		Assert.Equal(2, (await service.SearchAsync("lex", true)).Count);
+		Assert.Equal(2, (await service.SearchAsync("", false)).Count);
+		Assert.Empty(await service.SearchAsync("Álex, garcía", true));
 		var loaded = await service.GetAsync(associated[0].DbId);
 		Assert.Equal("García, Álex", loaded.PlayerName);
 		await chess.DidNotReceive().GetAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
@@ -760,7 +760,7 @@ public class PlayerTournamentIntegrationTests
 			throw new NotSupportedException();
 		}
 
-		public Task<List<ResumePlayerTournamentModel>> SearchAsync(string lastName, string firstName, bool includeUnassociated)
+		public Task<List<ResumePlayerTournamentModel>> SearchAsync(string name, bool includeUnassociated)
 		{
 			throw new NotSupportedException();
 		}

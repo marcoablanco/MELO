@@ -57,8 +57,8 @@ agrupan por feature. Las flechas indican las acciones y condiciones de navegaci�
 - **Dashboard**: pantalla principal de la aplicación.
 - **Ajustes** (`SettingsPage`): reúne las opciones generales de la aplicación.
 - **Búsqueda de torneos** (`TournamentSearchPage`): busca participaciones
-  guardadas por apellidos y nombre, sin conexión. Muestra las asociadas y
-  permite incluir también las no asociadas; cada resultado abre su detalle.
+  guardadas por nombre, sin conexión. Muestra las asociadas y permite incluir las no
+  asociadas; cada resultado abre su detalle.
 - **Detalle del torneo** (`TournamentDetailPage`): permite abrir la participación
   del jugador y asociarla a un perfil.
 - **Detalle del jugador en el torneo** (`PlayerTournamentDetailPage`): muestra

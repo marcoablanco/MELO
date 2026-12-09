@@ -61,7 +61,7 @@ namespace Melo.App.Features.Tournaments.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Player name or identifier.
+        ///   Busca una cadena traducida similar a Player name.
         /// </summary>
         internal static string Criteria {
             get {
@@ -133,7 +133,7 @@ namespace Melo.App.Features.Tournaments.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Enter a first name or last name..
+        ///   Busca una cadena traducida similar a Enter a player name..
         /// </summary>
         internal static string NameRequired {
             get {
