@@ -78,8 +78,9 @@ actuales; deberá revisarse para adaptarlo al nuevo alcance.
 18. Mostrar el nombre actual del jugador también en sus torneos anteriores.
     Los identificadores por federación sirven para identificarlo y buscarlo,
     no para determinar los sistemas de Elo calculados en un torneo. Queda
-    pendiente concretar cómo conservar históricamente sus federaciones de
-    pertenencia, que pueden ser varias.
+    pendiente para más adelante cómo conservar históricamente sus
+    federaciones de pertenencia, que pueden ser varias; no se añadirá una
+    tabla para ese histórico en el modelo inicial.
 19. Registrar también rondas sin partida, como descansos o incomparecencias,
     sin exigir un rival cuando no lo haya. Queda pendiente decidir cómo
     afectan a cada cálculo.
@@ -149,6 +150,9 @@ actuales; deberá revisarse para adaptarlo al nuevo alcance.
     ronda, en campos separados para FIDE y FADA.
 38. Guardar las excepciones manuales de cómputo en la partida compartida,
     con opciones independientes para FIDE y FADA.
+39. Guardar opcionalmente el año de nacimiento y el género del jugador.
+40. Guardar opcionalmente el club tanto en la ficha del jugador como en cada
+    participación.
 
 #### Propuesta de relaciones de la base de datos
 
@@ -196,6 +200,31 @@ tiene exactamente dos resultados.
    participantes no pueden enfrentarse más de una vez en el mismo torneo.
    Contiene las excepciones manuales de cómputo para FIDE y FADA, que se
    aplican a ambos jugadores.
+
+##### Campos propuestos por tabla
+
+Son los campos principales acordados hasta ahora, no una definición definitiva
+de tipos o nombres. Los cálculos y sus reglas podrían requerir otros datos.
+Cada tabla tendrá una clave primaria `uint`; las referencias indican relaciones
+con otras tablas.
+
+| Tabla | Campos principales |
+|---|---|
+| **Jugador** | Id, nombre, año de nacimiento opcional, género opcional y club opcional. |
+| **Federación** | Id y nombre. |
+| **Identificador de jugador** | Id, referencia al jugador, referencia a la federación emisora y número de identificación. |
+| **Torneo** | Id, nombre, fecha de inicio, fecha de fin opcional, ubicación opcional, ritmo de juego, si es válido para FIDE y factor K FADA común. |
+| **Participación** | Id, referencia al torneo, referencia opcional al jugador, club opcional, Elo FIDE y FADA y factores K FIDE y FADA personalizables. |
+| **Ronda** | Id, referencia al torneo y número de ronda. |
+| **Partida** | Id, referencia a la ronda, resultado compartido, datos de incomparecencia y excepciones de cómputo para FIDE y FADA. |
+| **Resultado de ronda** | Id, referencias a la ronda y a la participación, referencia opcional a la partida, datos del bye y variaciones FIDE y FADA del jugador. |
+
+El Elo es obligatorio para los sistemas aplicables al torneo y `0` significa
+que el jugador no tiene Elo en ese sistema. Los K propios son opcionales:
+si no se personalizan, se usa el valor predeterminado correspondiente. El
+resultado de una partida puede estar pendiente; las variaciones se calculan
+cuando proceda. La forma de representar el club, los tipos de resultado y las
+excepciones de cómputo queda por concretar.
 
 Queda pendiente concretar los tipos de resultado, su puntuación y sus efectos
 en cada cálculo.
