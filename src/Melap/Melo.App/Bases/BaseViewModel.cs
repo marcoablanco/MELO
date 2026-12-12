@@ -63,7 +63,7 @@ public abstract partial class BaseViewModel : ReactiveObject
 
 	private ReactiveCommand<T, RxVoid> LogCommandErrors<T>(ReactiveCommand<T, RxVoid> command)
 	{
-		command.ThrownExceptions.Subscribe(exception => analyticsService.TrackError(exception));
+		command.ThrownExceptions.Subscribe(exception => analyticsService.SendError(exception));
 
 		return command;
 	}

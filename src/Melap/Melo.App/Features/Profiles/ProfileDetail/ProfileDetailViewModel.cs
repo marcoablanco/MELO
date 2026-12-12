@@ -83,7 +83,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 
 			if (!IsAppearing)
 				return;
@@ -121,7 +121,7 @@ public partial class ProfileDetailViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.Title, Text.Error, Text.Dismiss);
 		}
 	}

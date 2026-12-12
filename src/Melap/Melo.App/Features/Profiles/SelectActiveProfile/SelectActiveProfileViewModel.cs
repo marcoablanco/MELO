@@ -44,7 +44,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.LoadFailed, Text.Dismiss);
 		}
 	}
@@ -60,7 +60,7 @@ public partial class SelectActiveProfileViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.SelectFailed, Text.Dismiss);
 		}
 	}

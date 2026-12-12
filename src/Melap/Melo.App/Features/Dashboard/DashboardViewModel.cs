@@ -80,38 +80,38 @@ public partial class DashboardViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.Error, Text.Dismiss);
 		}
 	}
 
 	private Task OpenTournamentSearchAsync()
 	{
-		analyticsService.TrackEvent(EventEnum.OpenTournamentSearch, true);
+		analyticsService.SendEvent(EventEnum.OpenTournamentSearch, true);
 		return navigationService.GoToTournamentSearchAsync();
 	}
 
 	private Task OpenProfilesAsync()
 	{
-		analyticsService.TrackEvent(EventEnum.OpenProfiles, true);
+		analyticsService.SendEvent(EventEnum.OpenProfiles, true);
 		return navigationService.GoToProfilesAsync();
 	}
 
 	private Task OpenSettingsAsync()
 	{
-		analyticsService.TrackEvent(EventEnum.OpenSettings, true);
+		analyticsService.SendEvent(EventEnum.OpenSettings, true);
 		return navigationService.GoToSettingsAsync();
 	}
 
 	private Task OpenPlayerTournamentAsync(ResumePlayerTournamentModel playerTournament)
 	{
-		analyticsService.TrackEvent(EventEnum.OpenPlayerTournament, true);
+		analyticsService.SendEvent(EventEnum.OpenPlayerTournament, true);
 		return navigationService.GoToPlayerTournamentDetailAsync(playerTournament.DbId);
 	}
 
 	private async Task OpenTournamentUrlAsync(string url)
 	{
-		analyticsService.TrackEvent(EventEnum.OpenLinkTournament, url);
+		analyticsService.SendEvent(EventEnum.OpenLinkTournament, url);
 		try
 		{
 			var profile = await profileService.GetActiveAsync();
@@ -143,12 +143,12 @@ public partial class DashboardViewModel : BaseViewModel
 		}
 		catch (ArgumentException ex)
 		{
-			analyticsService.TrackError(ex);
+			analyticsService.SendError(ex);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.InvalidUrl, Text.Dismiss);
 		}
 		catch (Exception ex)
 		{
-			analyticsService.TrackError(ex);
+			analyticsService.SendError(ex);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.TournamentLoadFailed, Text.Dismiss);
 		}
 	}

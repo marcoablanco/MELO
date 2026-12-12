@@ -727,7 +727,7 @@ public class PlayerTournamentIntegrationTests
 	[Fact]
 	public void InitAppLogicRegistersTournamentService()
 	{
-		using var services = new ServiceCollection().AddLogging().InitAppLogic("tournaments-test.db")
+		using var services = new ServiceCollection().AddLogging().InitAppLogic("tournaments-test.db", "InstrumentationKey=00000000-0000-0000-0000-000000000001")
 													.BuildServiceProvider();
 		Assert.NotNull(services.GetRequiredService<ITournamentService>());
 	}

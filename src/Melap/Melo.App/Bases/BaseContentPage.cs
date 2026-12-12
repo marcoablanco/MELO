@@ -42,7 +42,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		}
 		catch (Exception e)
 		{
-			analyticsService.TrackError(e);
+			analyticsService.SendError(e);
 		}
 	}
 
@@ -55,7 +55,7 @@ public class BaseContentPage<TViewModel> : ReactiveContentPage<TViewModel>
 		}
 		catch (Exception e)
 		{
-			analyticsService.TrackError(e);
+			analyticsService.SendError(e);
 		}
 	}
 }

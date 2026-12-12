@@ -28,7 +28,7 @@ public partial class DashboardPage
 		disposables.Add(this.Bind(ViewModel, vm => vm.TournamentUrl, v => v.TxtTournamentUrl.Text));
 
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PlayerTournaments)
-								 .Do(pt => LblNoPlayerTournaments.IsVisible = pt.Count == 0, analyticsService.TrackError)
-								 .Subscribe(pt => BindableLayout.SetItemsSource(StackPlayerTournaments, pt), analyticsService.TrackError));
+								 .Do(pt => LblNoPlayerTournaments.IsVisible = pt.Count == 0, analyticsService.SendError)
+								 .Subscribe(pt => BindableLayout.SetItemsSource(StackPlayerTournaments, pt), analyticsService.SendError));
 	}
 }

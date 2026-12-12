@@ -32,7 +32,7 @@ public class TournamentDetailViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.Error, Text.Dismiss);
 		}
 	}

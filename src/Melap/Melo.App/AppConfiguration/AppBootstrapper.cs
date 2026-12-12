@@ -16,6 +16,7 @@ using Melo.App.Services.Navigation;
 using Melo.App.Services.MainThread;
 using Melo.Logic.AppConfiguration;
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 
 [ExcludeFromCodeCoverage]
 public static class AppBootstrapper
@@ -25,11 +26,22 @@ public static class AppBootstrapper
 		var dbPath = Path.Combine(FileSystem.AppDataDirectory, "melo.db");
 
 		builder.Services
-			   .InitAppLogic(dbPath)
+			   .InitAppLogic(dbPath, GetAnalyticsConnectionString())
 			   .RegisterFeatures()
 			   .RegisterServices();
 
 		return builder;
+	}
+
+	private static string GetAnalyticsConnectionString()
+	{
+		using var stream = typeof(AppBootstrapper).Assembly.GetManifestResourceStream("Melo.App.AnalyticsSecrets.json");
+		if (stream is null)
+			throw new InvalidOperationException("Application Insights is not configured.");
+
+		using var document = JsonDocument.Parse(stream);
+		var connectionString = document.RootElement.GetProperty("ApplicationInsights:ConnectionString").GetString();
+		return connectionString.EnsureNotNullOrEmpty();
 	}
 
 	private static IServiceCollection RegisterFeatures(this IServiceCollection services)

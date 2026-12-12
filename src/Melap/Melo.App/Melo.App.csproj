@@ -25,6 +25,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<EmbeddedResource Include="secrets.local.json" LogicalName="Melo.App.AnalyticsSecrets.json" Condition="Exists('secrets.local.json')" />
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#285C43"/>
 
@@ -49,7 +50,6 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.Maui.Controls" Version="11.0.20"/>
 		<PackageReference Include="CommunityToolkit.Maui" Version="17.0.0"/>
-		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1"/>
 		<PackageReference Include="ReactiveUI" Version="28.1.0"/>
 		<PackageReference Include="ReactiveUI.Maui" Version="28.1.0"/>
 		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0">

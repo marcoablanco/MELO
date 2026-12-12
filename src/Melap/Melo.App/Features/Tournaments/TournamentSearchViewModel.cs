@@ -48,7 +48,7 @@ public partial class TournamentSearchViewModel : BaseViewModel
 
 	private async Task SearchAsync()
 	{
-		analyticsService.TrackEvent(EventEnum.SearchPlayerTournaments, true);
+		analyticsService.SendEvent(EventEnum.SearchPlayerTournaments, true);
 
 		if (string.IsNullOrWhiteSpace(Name))
 		{
@@ -67,14 +67,14 @@ public partial class TournamentSearchViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.Title, Text.LoadFailed, Text.Dismiss);
 		}
 	}
 
 	private async Task OpenAsync(ResumePlayerTournamentModel playerTournament)
 	{
-		analyticsService.TrackEvent(EventEnum.OpenPlayerTournament, true);
+		analyticsService.SendEvent(EventEnum.OpenPlayerTournament, true);
 
 		try
 		{
@@ -82,7 +82,7 @@ public partial class TournamentSearchViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analyticsService.TrackError(exception);
+			analyticsService.SendError(exception);
 			await alertService.ShowAlertAsync(Text.Title, Text.LoadFailed, Text.Dismiss);
 		}
 	}

@@ -1,26 +1,34 @@
 namespace Melo.Logic.Services.Analytics;
 
+using Melo.Logic.Services.Analytics.Insights;
+using Microsoft.Extensions.DependencyInjection;
+using ReactiveUI;
+using ReactiveUI.SourceGenerators;
 using System.Diagnostics;
 using System.Text;
 
-public class AnalyticsService : IAnalyticsService
+public partial class AnalyticsService : ReactiveObject, IAnalyticsService
 {
 	private static uint lineCounter = 0;
+	private readonly IInsightsService insightsService;
 
 	public AnalyticsService(IServiceProvider serviceProvider)
 	{
+		insightsService = serviceProvider.GetRequiredService<IInsightsService>();
+		UserConsent = false;
 	}
 
-	public bool UserConsent { get; set; }
+	[Reactive]
+	public partial bool UserConsent { get; set; }
 
-	public void TrackEvent(EventEnum eventName, bool requireConsent = false)
+	public void SendEvent(EventEnum eventName, bool requireConsent = false)
 	{
 		if (requireConsent && !UserConsent)
 			return;
-		TrackEvent(eventName, null);
+		SendEvent(eventName, null);
 	}
 
-	public void TrackEvent(EventEnum eventName, string url, Dictionary<string, string>? properties = null)
+	public void SendEvent(EventEnum eventName, string url, Dictionary<string, string>? properties = null)
 	{
 		if (UserConsent)
 		{
@@ -30,13 +38,14 @@ public class AnalyticsService : IAnalyticsService
 			properties["Url"] = url;
 		}
 
-		TrackEvent(eventName, properties);
+		SendEvent(eventName, properties);
 	}
 
-	public void TrackEvent(EventEnum eventName, Dictionary<string, string>? properties)
+	public void SendEvent(EventEnum eventName, Dictionary<string, string>? properties)
 	{
 		if (UserConsent)
 		{
+			insightsService.TrackEvent(eventName.ToString(), properties);
 		}
 
 		WriteLineLog(eventName.ToString(), properties);
@@ -46,18 +55,18 @@ public class AnalyticsService : IAnalyticsService
 	public void TrackPage(string pageName)
 	{
 		if (UserConsent)
-			TrackEvent(EventEnum.PageView, new Dictionary<string, string> { { "PageName", pageName } });
+			SendEvent(EventEnum.PageView, new Dictionary<string, string> { { "PageName", pageName } });
 		else
-			TrackEvent(EventEnum.PageView);
+			SendEvent(EventEnum.PageView);
 	}
 
 
-	public void TrackError(Exception exception)
+	public void SendError(Exception exception)
 	{
-		TrackError(exception, null);
+		SendError(exception, null);
 	}
 
-	public void TrackError(Exception exception, string url, Dictionary<string, string>? properties)
+	public void SendError(Exception exception, string url, Dictionary<string, string>? properties)
 	{
 		if (UserConsent)
 		{
@@ -67,11 +76,12 @@ public class AnalyticsService : IAnalyticsService
 			properties["Url"] = url;
 		}
 
-		TrackError(exception, properties);
+		SendError(exception, properties);
 	}
 
-	public void TrackError(Exception exception, Dictionary<string, string>? properties)
+	public void SendError(Exception exception, Dictionary<string, string>? properties)
 	{
+		insightsService.TrackError(exception, properties);
 		WriteLineLog($"Exception: {GetExceptionString(exception)}", properties);
 	}
 

@@ -25,18 +25,18 @@ public partial class App : Application
 	protected override void OnStart()
 	{
 		base.OnStart();
-		analyticsService.TrackEvent(EventEnum.AppStart);
+		analyticsService.SendEvent(EventEnum.AppStart);
 	}
 
 	protected override void OnResume()
 	{
 		base.OnResume();
-		analyticsService.TrackEvent(EventEnum.AppResume);
+		analyticsService.SendEvent(EventEnum.AppResume);
 	}
 
 	protected override void OnSleep()
 	{
 		base.OnSleep();
-		analyticsService.TrackEvent(EventEnum.AppSleep);
+		analyticsService.SendEvent(EventEnum.AppSleep);
 	}
 }
