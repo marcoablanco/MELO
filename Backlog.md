@@ -6,6 +6,225 @@ trabajo. Las decisiones pendientes no se consideran requisitos aprobados.
 El [esquema de navegación](Navegacion.md) recoge las pantallas y transiciones
 actuales; deberá revisarse para adaptarlo al nuevo alcance.
 
+## Plan de adaptación
+
+1. Definir el modelo de jugadores, torneos, participaciones y partidas, y
+   acordar sus relaciones, identificadores y datos necesarios.
+2. Adaptar la base de datos al modelo acordado, conservando el Elo de cada
+   participación por separado.
+3. Adaptar el acceso a datos y los flujos manuales de creación, edición y
+   búsqueda para que no dependan de las integraciones web.
+4. Revisar las reglas de cálculo, los datos necesarios y la actualización de
+   las variaciones cuando se editen los datos.
+5. Valorar la consolidación de las migraciones cuando el nuevo modelo esté
+   implementado y decidir antes si se conservarán los datos de desarrollo.
+
+### Modelo de datos en definición
+
+1. Distinguir jugadores, torneos, participaciones y partidas.
+2. Guardar cada partida entre dos jugadores como un único registro compartido
+   por sus dos participaciones, incluidas las anónimas. Los cambios se
+   reflejan para ambos jugadores.
+3. Permitir guardar los rivales como jugadores cuando el usuario quiera.
+   También se podrá seleccionar un rival anónimo e introducir su Elo sin
+   tener que guardarlo en el catálogo de jugadores. Los anónimos aparecerán
+   como participantes del torneo y podrán vincularse más adelante a un
+   jugador para dejar de ser anónimos.
+4. Guardar el nombre y los identificadores del jugador, cada uno asociado a
+   la federación que lo emite. Permitir buscarlo por esos datos. No fusionar
+   automáticamente registros sin identificador ni registros potencialmente
+   contradictorios.
+5. Guardar un factor K de FADA común para el torneo y permitir un valor
+   específico por participación. Si la participación no tiene uno propio,
+   utilizar el del torneo.
+6. Al seleccionar un jugador guardado como rival, añadirlo al torneo como
+   participante si todavía no lo está.
+7. Si se vincula un participante anónimo a un jugador que ya participa en
+   el torneo, avisar y dejar que el usuario revise y resuelva la duplicidad;
+   no fusionar las participaciones automáticamente.
+8. El Elo corresponde al jugador en cada torneo y no cambia automáticamente
+   durante este. Se puede corregir: al hacerlo, conservar las partidas y sus
+   resultados, invalidar los cálculos afectados, incluidos los de sus rivales,
+   y recalcularlos automáticamente cuando haya datos suficientes.
+9. Guardar las fechas y la ubicación como datos comunes del torneo, no de
+   cada participación. La fecha de inicio será obligatoria.
+10. Al añadir un jugador conocido a otro torneo, proponer el Elo inicial
+    guardado en su última participación anterior, según la fecha de inicio
+    del torneo, sin sumarle la variación estimada, y permitir que el usuario
+    lo corrija. No utilizar participaciones de torneos posteriores; si falta
+    un Elo en esa participación, dejarlo vacío.
+11. Al modificar otros datos que afectan a los cálculos, como el resultado
+    de una partida o el factor K, invalidar los cálculos afectados y
+    recalcularlos automáticamente cuando haya datos suficientes, conservando
+    las partidas y sus resultados.
+12. Mantener el factor K FIDE independiente del de FADA y de los posibles
+    sistemas futuros. Su cálculo predeterminado será distinto y el usuario
+    podrá personalizarlo por jugador y torneo, como el de FADA; las reglas
+    concretas están pendientes.
+13. Al eliminar un jugador del catálogo, conservar sus participaciones como
+    anónimas, junto con sus partidas y datos.
+14. Al eliminar un torneo, eliminar sus participaciones, partidas y cálculos,
+    pero conservar los jugadores en el catálogo.
+15. Al quitar un jugador de un torneo, conservar sus partidas y convertir su
+    participación en anónima, sin eliminarlo del catálogo. La participación
+    anónima no conserva los identificadores del jugador.
+16. Permitir que un jugador tenga identificadores nacionales de varias
+    federaciones, cada uno asociado a la federación que lo emite, con un
+    máximo de uno por federación. Esta federación no tiene por qué coincidir
+    con la del jugador. Conservar solo el identificador actual, sin guardar
+    versiones anteriores.
+17. Si un identificador de jugador ya existe, avisar y permitir revisar los
+    registros sin fusionarlos automáticamente.
+18. Mostrar el nombre actual del jugador también en sus torneos anteriores.
+    Los identificadores por federación sirven para identificarlo y buscarlo,
+    no para determinar los sistemas de Elo calculados en un torneo. Queda
+    pendiente concretar cómo conservar históricamente sus federaciones de
+    pertenencia, que pueden ser varias.
+19. Registrar también rondas sin partida, como descansos o incomparecencias,
+    sin exigir un rival cuando no lo haya. Queda pendiente decidir cómo
+    afectan a cada cálculo.
+20. Un jugador no puede enfrentarse dos veces a la misma persona en el mismo
+    torneo.
+21. Cada partida corresponde a una ronda del torneo. Una participación solo
+    puede tener un resultado en cada ronda, tenga partida o no.
+22. Contemplar resultados distintos de victoria, tablas y derrota en partidas
+    disputadas: registrar también los byes asignados por emparejamiento, los
+    solicitados y las rondas sin puntos, así como las incomparecencias.
+    Distinguir el motivo, los puntos obtenidos y si hubo partida disputada;
+    los byes no requieren rival y una incomparecencia puede tenerlo. Las
+    puntuaciones y sus efectos en el Elo dependen de las reglas aplicables y
+    quedan pendientes de concretar.
+23. Guardar las variaciones de Elo por partida y jugador, y obtener el total
+    de la participación sumándolas al consultar, sin guardar un total
+    duplicado. Si el rendimiento lo requiere, valorar una caché más adelante.
+24. Calcular automáticamente las variaciones cuando estén disponibles todos
+    los datos necesarios y el resultado sea aplicable.
+25. El Elo es obligatorio para todos los participantes y sistemas aplicables
+    al torneo; un valor de `0` indica que el jugador todavía no tiene Elo en
+    ese sistema.
+26. Permitir registrar un emparejamiento con el resultado pendiente.
+27. Mientras haya resultados pendientes, mostrar la suma de las variaciones
+    ya calculadas, sin esperar a que se resuelvan esos emparejamientos.
+28. En una partida compartida, introducir un único resultado del que se
+    derivan los resultados de ambos jugadores, evitando contradicciones.
+29. Determinar si cada resultado computa para cada sistema de Elo según lo
+    ocurrido y las reglas aplicables, y permitir al usuario establecer una
+    excepción manual por sistema, tanto para incluirlo como para excluirlo.
+    En partidas compartidas, la excepción se aplica por igual a ambos
+    jugadores y se conserva al editar la partida hasta que el usuario la
+    cambie o vuelva al modo automático. La representación de esa excepción
+    y las reglas concretas quedan pendientes.
+30. En una incomparecencia con rival, registrar quién no se presentó además
+    del resultado en puntos; contemplar que falten ambos jugadores.
+31. Al registrar un bye, proponer puntos según su tipo y permitir que el
+    usuario los modifique. Las puntuaciones predeterminadas quedan pendientes
+    de concretar según las reglas aplicables.
+32. Permitir que el usuario añada federaciones que no aparezcan en la app.
+    Al corregir el nombre de una federación, reflejarlo en todos los
+    jugadores, participaciones e identificadores asociados. No permitir
+    eliminar una federación mientras esté en uso y avisar si se intenta
+    añadir otra con el mismo nombre.
+33. Para jugar un torneo de una federación, el jugador debe tener el
+    identificador correspondiente: FIDE para un torneo FIDE y FADA para
+    uno FADA. Como excepción, se permiten rivales anónimos sin identificador.
+    Se puede crear una ficha sin identificadores y completar los necesarios
+    antes de añadir al jugador a un torneo. Si el torneo cuenta para FIDE y
+    FADA, se exigen ambos identificadores a los jugadores no anónimos. La
+    misma validación se aplica al vincular un anónimo a un jugador. No se
+    permite eliminar un identificador mientras sea necesario para algún
+    torneo en el que participa. Si se añade un sistema de Elo al torneo, no
+    se permite guardar el cambio hasta que los jugadores no anónimos tengan
+    los identificadores necesarios y todos los participantes, incluidos los
+    anónimos, tengan el Elo correspondiente.
+34. Al quitar un sistema de Elo de un torneo, conservar los Elo de los
+    participantes, pero borrar los cálculos de ese sistema. Al volver a
+    activarlo, proponer los Elo conservados y permitir corregirlos.
+35. Utilizar inicialmente campos específicos para el Elo y el factor K FIDE
+    y FADA, sin crear una tabla de sistemas de Elo. Incorporar otro sistema
+    requerirá adaptar el modelo y programar sus reglas.
+36. Guardar los identificadores en una tabla que relacione al jugador con la
+    federación emisora y el número. La lista incluirá inicialmente FIDE y
+    FADA, en ese orden, además de las federaciones que añada el usuario.
+37. Guardar las variaciones calculadas de cada jugador en su resultado de
+    ronda, en campos separados para FIDE y FADA.
+38. Guardar las excepciones manuales de cómputo en la partida compartida,
+    con opciones independientes para FIDE y FADA.
+
+#### Propuesta de relaciones de la base de datos
+
+Es un esquema propuesto para discutir, no la estructura actual. Se centra en
+las relaciones; los campos y las restricciones concretas quedan por definir.
+
+```mermaid
+flowchart LR
+    Jugador["Jugador"] -->|"0..1:N"| Participacion["Participación"]
+    Jugador -->|"1:N"| Identificador["Identificador de jugador"]
+    Federacion["Federación"] -->|"1:N"| Identificador
+    Torneo["Torneo"] -->|"1:N"| Participacion
+    Torneo -->|"1:N"| Ronda["Ronda"]
+    Ronda -->|"1:N"| Resultado["Resultado de ronda"]
+    Participacion -->|"1:N"| Resultado
+    Ronda -->|"1:N"| Partida["Partida"]
+    Partida -->|"0..1:2"| Resultado
+```
+
+Las etiquetas indican las cardinalidades en el orden origen:destino. Cada
+participación tiene cero o un jugador: si es anónima, no tiene ninguno. Cada
+resultado tiene cero o una partida: un bye no tiene partida; cada partida
+tiene exactamente dos resultados.
+
+1. Un **jugador** puede participar en varios torneos. Una participación está
+   vinculada a un jugador o es anónima, pero siempre pertenece a un torneo.
+2. Un **torneo** puede tener varios participantes. Un jugador guardado no
+   debe tener dos participaciones en el mismo torneo.
+3. Un **identificador** relaciona un jugador con la federación que lo emite.
+   Un jugador puede tener varios, pero como máximo uno por federación. FIDE
+   y FADA figuran inicialmente en el catálogo de federaciones, al que el
+   usuario podrá añadir otras.
+4. Una **ronda** pertenece a un torneo y tiene su número. Puede contener
+   varias partidas y resultados de ronda.
+5. Un **resultado de ronda** relaciona una participación con una ronda. En
+   una partida compartida, su resultado se deriva del resultado único de la
+   partida; en un bye, registra lo ocurrido y los puntos obtenidos sin
+   necesitar partida ni rival. Una participación solo puede tener un
+   resultado por ronda. Guarda por separado sus variaciones FIDE y FADA;
+   los totales se obtienen sumando las variaciones disponibles.
+6. Una **partida** representa un emparejamiento mediante un único registro
+   compartido, vinculado a los resultados de dos participaciones distintas
+   de la misma ronda y torneo. Puede reflejar una incomparecencia sin que se
+   haya disputado la partida. Los resultados deben ser coherentes y dos
+   participantes no pueden enfrentarse más de una vez en el mismo torneo.
+   Contiene las excepciones manuales de cómputo para FIDE y FADA, que se
+   aplican a ambos jugadores.
+
+Queda pendiente concretar los tipos de resultado, su puntuación y sus efectos
+en cada cálculo.
+
+##### Ejemplo: una partida y un bye
+
+En la primera ronda de un torneo, Ana juega contra Luis y un tercer
+participante recibe un bye:
+
+| Registro | Relación | Resultado |
+|---|---|---|
+| Partida | Ronda 1 | Ana gana a Luis |
+| Resultado de ronda | Ana, ronda 1 y la partida | Victoria, derivada de la partida |
+| Resultado de ronda | Luis, ronda 1 y la misma partida | Derrota, derivada de la partida |
+| Resultado de ronda | Tercer participante, ronda 1, sin partida | Bye y puntos concedidos |
+
+Cada jugador, incluido el participante anónimo si lo hubiera, tiene una
+participación en ese torneo. Sus variaciones de Elo se guardan por separado
+en sus resultados de ronda cuando corresponda.
+
+Los Elo y factores K FIDE y FADA se guardarán por participación. Para FADA,
+el torneo también tendrá un K común que se usa cuando no hay uno propio. No
+se propone una tabla de sistemas de Elo por ahora; los sistemas futuros
+requerirán adaptar el modelo y programar sus reglas.
+
+Queda pendiente concretar las reglas de cálculo y la forma de conservar el
+histórico de federaciones de pertenencia del jugador. Los ajustes generales
+existentes no se muestran; no se propone eliminarlos.
+
 ## Objetivo
 
 Crear una aplicación de uso personal que calcule cuánto Elo FIDE y Elo nacional
