@@ -13,7 +13,7 @@ public class InsightsService : IInsightsService, IDisposable
 		configuration = new TelemetryConfiguration();
 		configuration.ConnectionString = connectionString.EnsureNotNullOrEmpty();
 		configuration.DisableOfflineStorage = true;
-		configuration.EnableLiveMetrics = true;
+		configuration.EnableLiveMetrics = false;
 		telemetryClient = new TelemetryClient(configuration);
 	}
 
