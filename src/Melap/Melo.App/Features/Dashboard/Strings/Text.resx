@@ -5,21 +5,10 @@
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Dashboard</value></data>
+	<data name="CreateTournament" xml:space="preserve"><value>Create tournament</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Open tournament</value></data>
+	<data name="SearchPlayer" xml:space="preserve"><value>Search players</value></data>
+	<data name="CreatePlayer" xml:space="preserve"><value>Create player</value></data>
 	<data name="Search" xml:space="preserve"><value>Search tournaments</value></data>
-	<data name="TournamentUrl" xml:space="preserve"><value>Paste a player tournament link</value></data>
-	<data name="PlaceholderUrl" xml:space="preserve"><value>https://...</value></data>
-	<data name="OpenTournamentUrl" xml:space="preserve"><value>Open link</value></data>
-	<data name="InvalidUrl" xml:space="preserve"><value>Enter a valid player tournament link.</value></data>
-	<data name="TournamentLoadFailed" xml:space="preserve"><value>The tournament could not be loaded. Check your connection and try again.</value></data>
-	<data name="ReplacePlayerTitle" xml:space="preserve"><value>Replace player</value></data>
-	<data name="ReplacePlayerMessage" xml:space="preserve"><value>This profile is associated with {0} in {2}. Replace that association with {1}? The previous player's saved games will be kept.</value></data>
-	<data name="ReplacePlayerAccept" xml:space="preserve"><value>Replace</value></data>
-	<data name="ReplacePlayerCancel" xml:space="preserve"><value>Cancel</value></data>
-	<data name="Profiles" xml:space="preserve"><value>Manage profiles</value></data>
 	<data name="Settings" xml:space="preserve"><value>Settings</value></data>
-	<data name="ErrorTitle" xml:space="preserve"><value>Dashboard error</value></data>
-	<data name="Error" xml:space="preserve"><value>The action could not be completed.</value></data>
-	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
-	<data name="PlayerTournaments" xml:space="preserve"><value>Recently updated tournaments</value></data>
-	<data name="NoPlayerTournaments" xml:space="preserve"><value>No tournaments saved for this profile.</value></data>
 </root>

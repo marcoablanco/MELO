@@ -1,32 +1,18 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
-				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail.Strings"
-				 xmlns:td="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail"
+				 xmlns:feature="clr-namespace:Melo.App.Features.Tournaments.TournamentDetail"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.Strings"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Melo.App.Features.Tournaments.TournamentDetail.TournamentDetailPage"
-				 x:TypeArguments="td:TournamentDetailViewModel"
-				 Title="{x:Static strings:Text.Title}">
+				 x:TypeArguments="feature:TournamentDetailViewModel"
+				 Title="{x:Static strings:Text.DetailTitle}">
 
-	<ScrollView>
-		<VerticalStackLayout Padding="24" Spacing="12">
-
-			<LabelControl x:Name="LblTournament" />
-
-			<VerticalStackLayout x:Name="StackDetails" Spacing="6" />
-
-			<VerticalStackLayout x:Name="StackDemo" Spacing="12">
-				<LabelControl Text="{Static strings:Text.Demo}" />
-
-				<LabelControl Text="{Static strings:Text.Player}" />
-
-				<ButtonControl x:Name="BtnPlayer"
-							   Text="{Static strings:Text.Detail}" />
-
-				<ButtonControl x:Name="BtnAssociate"
-							   Text="{Static strings:Text.Associate}" />
-
-				<LabelControl Text="{Static strings:Text.Refresh}" />
-			</VerticalStackLayout>
-		</VerticalStackLayout>
-	</ScrollView>
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<ButtonControl x:Name="BtnEdit"
+					   Text="{Static strings:Text.EditTournament}" />
+		<ButtonControl x:Name="BtnSearchPlayer"
+					   Text="{Static strings:Text.SearchPlayer}" />
+		<ButtonControl x:Name="BtnParticipation"
+					   Text="{Static strings:Text.OpenParticipation}" />
+	</VerticalStackLayout>
 
 </BaseContentPage>

@@ -11,7 +11,8 @@ public partial class TournamentDetailPage
 	{
 		base.OnActivated(disposables);
 
-		BtnPlayer.Command = ViewModel.OpenPlayerCommand;
-		BtnAssociate.Command = ViewModel.AssociateCommand;
+		BtnEdit.Command = ViewModel.EditCommand;
+		BtnSearchPlayer.Command = ViewModel.SearchPlayerCommand;
+		BtnParticipation.Command = ViewModel.ParticipationCommand;
 	}
 }

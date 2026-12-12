@@ -4,19 +4,16 @@
 	<resheader name="version"><value>2.0</value></resheader>
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-	<data name="Title" xml:space="preserve"><value>Search tournaments</value></data>
-	<data name="LastName" xml:space="preserve"><value>Last name</value></data>
-	<data name="FirstName" xml:space="preserve"><value>First name</value></data>
-	<data name="IncludeUnassociated" xml:space="preserve"><value>Include unassociated players</value></data>
-	<data name="NoResults" xml:space="preserve"><value>No saved tournaments found.</value></data>
-	<data name="NameRequired" xml:space="preserve"><value>Enter a player name.</value></data>
-	<data name="LoadFailed" xml:space="preserve"><value>Saved tournaments could not be loaded.</value></data>
-	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
-	<data name="Placeholder" xml:space="preserve"><value>Tournament search is not available yet.</value></data>
-	<data name="Demo" xml:space="preserve"><value>Demonstration: no web requests are made.</value></data>
-	<data name="Criteria" xml:space="preserve"><value>Player name</value></data>
-	<data name="Search" xml:space="preserve"><value>Search</value></data>
-	<data name="Example" xml:space="preserve"><value>Example result (not real data)</value></data>
-	<data name="Tournament" xml:space="preserve"><value>Example tournament</value></data>
-	<data name="Player" xml:space="preserve"><value>Example player participation</value></data>
+	<data name="SearchTitle" xml:space="preserve"><value>Search tournaments</value></data>
+	<data name="EditTitle" xml:space="preserve"><value>Edit tournament</value></data>
+	<data name="DetailTitle" xml:space="preserve"><value>Tournament</value></data>
+	<data name="ParticipationTitle" xml:space="preserve"><value>Participation</value></data>
+	<data name="EditParticipationTitle" xml:space="preserve"><value>Edit participation</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Open tournament</value></data>
+	<data name="SaveTournament" xml:space="preserve"><value>Go to tournament</value></data>
+	<data name="EditTournament" xml:space="preserve"><value>Edit tournament</value></data>
+	<data name="SearchPlayer" xml:space="preserve"><value>Search or create player</value></data>
+	<data name="OpenParticipation" xml:space="preserve"><value>Open participation</value></data>
+	<data name="EditParticipation" xml:space="preserve"><value>Edit participation</value></data>
+	<data name="SaveParticipation" xml:space="preserve"><value>Go to participation</value></data>
 </root>

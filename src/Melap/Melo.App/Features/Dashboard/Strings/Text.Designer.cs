@@ -61,119 +61,29 @@ namespace Melo.App.Features.Dashboard.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a OK.
+        ///   Busca una cadena traducida similar a Create player.
         /// </summary>
-        internal static string Dismiss {
+        internal static string CreatePlayer {
             get {
-                return ResourceManager.GetString("Dismiss", resourceCulture);
+                return ResourceManager.GetString("CreatePlayer", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a The action could not be completed..
+        ///   Busca una cadena traducida similar a Create tournament.
         /// </summary>
-        internal static string Error {
+        internal static string CreateTournament {
             get {
-                return ResourceManager.GetString("Error", resourceCulture);
+                return ResourceManager.GetString("CreateTournament", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Dashboard error.
+        ///   Busca una cadena traducida similar a Open tournament.
         /// </summary>
-        internal static string ErrorTitle {
+        internal static string OpenTournament {
             get {
-                return ResourceManager.GetString("ErrorTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Enter a valid player tournament link..
-        /// </summary>
-        internal static string InvalidUrl {
-            get {
-                return ResourceManager.GetString("InvalidUrl", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a No tournaments saved for this profile..
-        /// </summary>
-        internal static string NoPlayerTournaments {
-            get {
-                return ResourceManager.GetString("NoPlayerTournaments", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Open link.
-        /// </summary>
-        internal static string OpenTournamentUrl {
-            get {
-                return ResourceManager.GetString("OpenTournamentUrl", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a https://....
-        /// </summary>
-        internal static string PlaceholderUrl {
-            get {
-                return ResourceManager.GetString("PlaceholderUrl", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Recently updated tournaments.
-        /// </summary>
-        internal static string PlayerTournaments {
-            get {
-                return ResourceManager.GetString("PlayerTournaments", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Manage profiles.
-        /// </summary>
-        internal static string Profiles {
-            get {
-                return ResourceManager.GetString("Profiles", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Replace.
-        /// </summary>
-        internal static string ReplacePlayerAccept {
-            get {
-                return ResourceManager.GetString("ReplacePlayerAccept", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Cancel.
-        /// </summary>
-        internal static string ReplacePlayerCancel {
-            get {
-                return ResourceManager.GetString("ReplacePlayerCancel", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a This profile is associated with {0} in {2}. Replace that association with {1}? The previous player&apos;s saved games will be kept..
-        /// </summary>
-        internal static string ReplacePlayerMessage {
-            get {
-                return ResourceManager.GetString("ReplacePlayerMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Replace player.
-        /// </summary>
-        internal static string ReplacePlayerTitle {
-            get {
-                return ResourceManager.GetString("ReplacePlayerTitle", resourceCulture);
+                return ResourceManager.GetString("OpenTournament", resourceCulture);
             }
         }
         
@@ -183,6 +93,15 @@ namespace Melo.App.Features.Dashboard.Strings {
         internal static string Search {
             get {
                 return ResourceManager.GetString("Search", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Busca una cadena traducida similar a Search players.
+        /// </summary>
+        internal static string SearchPlayer {
+            get {
+                return ResourceManager.GetString("SearchPlayer", resourceCulture);
             }
         }
         
@@ -201,24 +120,6 @@ namespace Melo.App.Features.Dashboard.Strings {
         internal static string Title {
             get {
                 return ResourceManager.GetString("Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a The tournament could not be loaded. Check your connection and try again..
-        /// </summary>
-        internal static string TournamentLoadFailed {
-            get {
-                return ResourceManager.GetString("TournamentLoadFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Paste a player tournament link.
-        /// </summary>
-        internal static string TournamentUrl {
-            get {
-                return ResourceManager.GetString("TournamentUrl", resourceCulture);
             }
         }
     }

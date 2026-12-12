@@ -2,14 +2,15 @@ namespace Melo.App.AppConfiguration;
 
 using Melo.App.Features.Main;
 using Melo.App.Features.ExtendedSplash;
-using Melo.App.Features.Profiles;
 using Melo.App.Features.Dashboard;
-using Melo.App.Features.Profiles.SelectActiveProfile;
-using Melo.App.Features.Profiles.ProfileDetail;
-using Melo.App.Features.Profiles.SelectProfileForPlayer;
+using Melo.App.Features.Players.EditPlayer;
+using Melo.App.Features.Players.PlayerDetail;
+using Melo.App.Features.Players.SearchPlayer;
 using Melo.App.Features.Settings;
-using Melo.App.Features.Tournaments;
-using Melo.App.Features.Tournaments.PlayerTournamentDetail;
+using Melo.App.Features.Tournaments.EditParticipation;
+using Melo.App.Features.Tournaments.EditTournament;
+using Melo.App.Features.Tournaments.ParticipationDetail;
+using Melo.App.Features.Tournaments.SearchTournament;
 using Melo.App.Features.Tournaments.TournamentDetail;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
@@ -52,16 +53,6 @@ public static class AppBootstrapper
 			   .AddTransient(s => new ExtendedSplashPage(s))
 			   .AddTransient(s => new ExtendedSplashViewModel(s))
 
-			   // Profiles
-			   .AddTransient(s => new ProfilePage(s))
-			   .AddTransient(s => new ProfileViewModel(s))
-			   .AddTransient(s => new SelectActiveProfilePage(s))
-			   .AddTransient(s => new SelectActiveProfileViewModel(s))
-			   .AddTransient(s => new ProfileDetailPage(s))
-			   .AddTransient(s => new ProfileDetailViewModel(s))
-			   .AddTransient(s => new SelectProfileForPlayerPage(s))
-			   .AddTransient(s => new SelectProfileForPlayerViewModel(s))
-
 			   // Dashboard
 			   .AddTransient(s => new DashboardPage(s))
 			   .AddTransient(s => new DashboardViewModel(s))
@@ -71,12 +62,24 @@ public static class AppBootstrapper
 			   .AddTransient(s => new SettingsViewModel(s))
 
 			   // Tournaments
-			   .AddTransient(s => new TournamentSearchPage(s))
-			   .AddTransient(s => new TournamentSearchViewModel(s))
+			   .AddTransient(s => new SearchTournamentPage(s))
+			   .AddTransient(s => new SearchTournamentViewModel(s))
+			   .AddTransient(s => new EditTournamentPage(s))
+			   .AddTransient(s => new EditTournamentViewModel(s))
 			   .AddTransient(s => new TournamentDetailPage(s))
 			   .AddTransient(s => new TournamentDetailViewModel(s))
-			   .AddTransient(s => new PlayerTournamentDetailPage(s))
-			   .AddTransient(s => new PlayerTournamentDetailViewModel(s));
+			   .AddTransient(s => new ParticipationDetailPage(s))
+			   .AddTransient(s => new ParticipationDetailViewModel(s))
+			   .AddTransient(s => new EditParticipationPage(s))
+			   .AddTransient(s => new EditParticipationViewModel(s))
+
+			   // Players
+			   .AddTransient(s => new SearchPlayerPage(s))
+			   .AddTransient(s => new SearchPlayerViewModel(s))
+			   .AddTransient(s => new EditPlayerPage(s))
+			   .AddTransient(s => new EditPlayerViewModel(s))
+			   .AddTransient(s => new PlayerDetailPage(s))
+			   .AddTransient(s => new PlayerDetailViewModel(s));
 	}
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
@@ -85,13 +88,14 @@ public static class AppBootstrapper
 			   .AddSingleton<INavigationService>(s => new NavigationService(s))
 			   .AddSingleton<IMainThreadService>(s => new MainThreadService())
 			   .AddSingleton<IAlertService>(s => new AlertService(s))
-			   .AddSingleton(s => new RouteBuilder<ProfilePage, ProfileViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<ProfileDetailPage, ProfileDetailViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<SelectActiveProfilePage, SelectActiveProfileViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<SelectProfileForPlayerPage, SelectProfileForPlayerViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<SettingsPage, SettingsViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<TournamentSearchPage, TournamentSearchViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SearchTournamentPage, SearchTournamentViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<EditTournamentPage, EditTournamentViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<PlayerTournamentDetailPage, PlayerTournamentDetailViewModel>(s));
+			   .AddSingleton(s => new RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<EditParticipationPage, EditParticipationViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<EditPlayerPage, EditPlayerViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>(s));
 	}
 }

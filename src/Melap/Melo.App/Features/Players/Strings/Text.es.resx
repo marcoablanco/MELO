@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="SearchTitle" xml:space="preserve"><value>Buscar jugadores</value></data>
+	<data name="EditTitle" xml:space="preserve"><value>Editar jugador</value></data>
+	<data name="DetailTitle" xml:space="preserve"><value>Jugador</value></data>
+	<data name="OpenPlayer" xml:space="preserve"><value>Abrir jugador</value></data>
+	<data name="CreatePlayer" xml:space="preserve"><value>Crear jugador</value></data>
+	<data name="SelectPlayer" xml:space="preserve"><value>Seleccionar jugador para el torneo</value></data>
+	<data name="SavePlayer" xml:space="preserve"><value>Ir al jugador</value></data>
+	<data name="SaveParticipation" xml:space="preserve"><value>Ir a la participación</value></data>
+	<data name="EditPlayer" xml:space="preserve"><value>Editar jugador</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Abrir torneo asociado</value></data>
+</root>

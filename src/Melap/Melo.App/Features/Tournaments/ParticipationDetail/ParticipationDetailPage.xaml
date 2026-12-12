@@ -1,0 +1,14 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Melo.App.Features.Tournaments.ParticipationDetail"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Tournaments.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Melo.App.Features.Tournaments.ParticipationDetail.ParticipationDetailPage"
+				 x:TypeArguments="feature:ParticipationDetailViewModel"
+				 Title="{x:Static strings:Text.ParticipationTitle}">
+
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<ButtonControl x:Name="BtnEdit"
+					   Text="{Static strings:Text.EditParticipation}" />
+	</VerticalStackLayout>
+
+</BaseContentPage>

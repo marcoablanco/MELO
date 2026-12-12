@@ -5,21 +5,10 @@
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
 	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
 	<data name="Title" xml:space="preserve"><value>Panel principal</value></data>
+	<data name="CreateTournament" xml:space="preserve"><value>Crear torneo</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Abrir torneo</value></data>
+	<data name="SearchPlayer" xml:space="preserve"><value>Buscar jugadores</value></data>
+	<data name="CreatePlayer" xml:space="preserve"><value>Crear jugador</value></data>
 	<data name="Search" xml:space="preserve"><value>Buscar torneos</value></data>
-	<data name="TournamentUrl" xml:space="preserve"><value>Pega un enlace de jugador en un torneo</value></data>
-	<data name="PlaceholderUrl" xml:space="preserve"><value>https://...</value></data>
-	<data name="OpenTournamentUrl" xml:space="preserve"><value>Abrir enlace</value></data>
-	<data name="InvalidUrl" xml:space="preserve"><value>Introduce un enlace válido de jugador en un torneo.</value></data>
-	<data name="TournamentLoadFailed" xml:space="preserve"><value>No se ha podido cargar el torneo. Comprueba la conexión e inténtalo de nuevo.</value></data>
-	<data name="ReplacePlayerTitle" xml:space="preserve"><value>Sustituir jugador</value></data>
-	<data name="ReplacePlayerMessage" xml:space="preserve"><value>Este perfil está asociado a {0} en {2}. ¿Quieres asociarlo a {1} en su lugar? Las partidas guardadas del jugador anterior se conservarán.</value></data>
-	<data name="ReplacePlayerAccept" xml:space="preserve"><value>Sustituir</value></data>
-	<data name="ReplacePlayerCancel" xml:space="preserve"><value>Cancelar</value></data>
-	<data name="Profiles" xml:space="preserve"><value>Gestionar perfiles</value></data>
 	<data name="Settings" xml:space="preserve"><value>Ajustes</value></data>
-	<data name="ErrorTitle" xml:space="preserve"><value>Error del panel principal</value></data>
-	<data name="Error" xml:space="preserve"><value>No se ha podido completar la acción.</value></data>
-	<data name="Dismiss" xml:space="preserve"><value>Aceptar</value></data>
-	<data name="PlayerTournaments" xml:space="preserve"><value>Torneos actualizados recientemente</value></data>
-	<data name="NoPlayerTournaments" xml:space="preserve"><value>No hay torneos guardados para este perfil.</value></data>
 </root>

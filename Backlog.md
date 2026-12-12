@@ -19,6 +19,21 @@ actuales; deberá revisarse para adaptarlo al nuevo alcance.
 5. Valorar la consolidación de las migraciones cuando el nuevo modelo esté
    implementado y decidir antes si se conservarán los datos de desarrollo.
 
+Durante la adaptación de la base de datos, revisar qué servicios y features
+dependen del modelo anterior. Si es necesario, desconectar temporalmente los
+flujos afectados para poder trabajar en el nuevo modelo sin fingir que
+funcionan; conservar el código útil y mantener la solución compilable. Después
+habrá que revisar y adaptar sus servicios, ViewModels, pantallas y navegación
+al nuevo alcance, y volver a conectar los flujos que correspondan.
+
+La feature anterior de torneos y las pantallas de perfiles se han retirado.
+Las nuevas pantallas son un esqueleto navegable: no buscan, crean, modifican
+ni guardan datos; importar y exportar siguen pendientes. Queda por implementar
+y conectar cada flujo al nuevo modelo.
+
+Ajustes está vacío temporalmente y no permite modificar el consentimiento de
+analíticas. La solicitud inicial de consentimiento sigue activa.
+
 ### Modelo de datos en definición
 
 1. Distinguir jugadores, torneos, participaciones y partidas.

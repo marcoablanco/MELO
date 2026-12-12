@@ -61,137 +61,110 @@ namespace Melo.App.Features.Tournaments.Strings {
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Player name.
+        ///   Busca una cadena traducida similar a Tournament.
         /// </summary>
-        internal static string Criteria {
+        internal static string DetailTitle {
             get {
-                return ResourceManager.GetString("Criteria", resourceCulture);
+                return ResourceManager.GetString("DetailTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Demonstration: no web requests are made..
+        ///   Busca una cadena traducida similar a Edit participation.
         /// </summary>
-        internal static string Demo {
+        internal static string EditParticipation {
             get {
-                return ResourceManager.GetString("Demo", resourceCulture);
+                return ResourceManager.GetString("EditParticipation", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a OK.
+        ///   Busca una cadena traducida similar a Edit participation.
         /// </summary>
-        internal static string Dismiss {
+        internal static string EditParticipationTitle {
             get {
-                return ResourceManager.GetString("Dismiss", resourceCulture);
+                return ResourceManager.GetString("EditParticipationTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Example result (not real data).
+        ///   Busca una cadena traducida similar a Edit tournament.
         /// </summary>
-        internal static string Example {
+        internal static string EditTitle {
             get {
-                return ResourceManager.GetString("Example", resourceCulture);
+                return ResourceManager.GetString("EditTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a First name.
+        ///   Busca una cadena traducida similar a Edit tournament.
         /// </summary>
-        internal static string FirstName {
+        internal static string EditTournament {
             get {
-                return ResourceManager.GetString("FirstName", resourceCulture);
+                return ResourceManager.GetString("EditTournament", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Include unassociated players.
+        ///   Busca una cadena traducida similar a Open participation.
         /// </summary>
-        internal static string IncludeUnassociated {
+        internal static string OpenParticipation {
             get {
-                return ResourceManager.GetString("IncludeUnassociated", resourceCulture);
+                return ResourceManager.GetString("OpenParticipation", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Last name.
+        ///   Busca una cadena traducida similar a Open tournament.
         /// </summary>
-        internal static string LastName {
+        internal static string OpenTournament {
             get {
-                return ResourceManager.GetString("LastName", resourceCulture);
+                return ResourceManager.GetString("OpenTournament", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Saved tournaments could not be loaded..
+        ///   Busca una cadena traducida similar a Participation.
         /// </summary>
-        internal static string LoadFailed {
+        internal static string ParticipationTitle {
             get {
-                return ResourceManager.GetString("LoadFailed", resourceCulture);
+                return ResourceManager.GetString("ParticipationTitle", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Enter a player name..
+        ///   Busca una cadena traducida similar a Go to participation.
         /// </summary>
-        internal static string NameRequired {
+        internal static string SaveParticipation {
             get {
-                return ResourceManager.GetString("NameRequired", resourceCulture);
+                return ResourceManager.GetString("SaveParticipation", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a No saved tournaments found..
+        ///   Busca una cadena traducida similar a Go to tournament.
         /// </summary>
-        internal static string NoResults {
+        internal static string SaveTournament {
             get {
-                return ResourceManager.GetString("NoResults", resourceCulture);
+                return ResourceManager.GetString("SaveTournament", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Busca una cadena traducida similar a Tournament search is not available yet..
+        ///   Busca una cadena traducida similar a Search or create player.
         /// </summary>
-        internal static string Placeholder {
+        internal static string SearchPlayer {
             get {
-                return ResourceManager.GetString("Placeholder", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Example player participation.
-        /// </summary>
-        internal static string Player {
-            get {
-                return ResourceManager.GetString("Player", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Search.
-        /// </summary>
-        internal static string Search {
-            get {
-                return ResourceManager.GetString("Search", resourceCulture);
+                return ResourceManager.GetString("SearchPlayer", resourceCulture);
             }
         }
         
         /// <summary>
         ///   Busca una cadena traducida similar a Search tournaments.
         /// </summary>
-        internal static string Title {
+        internal static string SearchTitle {
             get {
-                return ResourceManager.GetString("Title", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Busca una cadena traducida similar a Example tournament.
-        /// </summary>
-        internal static string Tournament {
-            get {
-                return ResourceManager.GetString("Tournament", resourceCulture);
+                return ResourceManager.GetString("SearchTitle", resourceCulture);
             }
         }
     }

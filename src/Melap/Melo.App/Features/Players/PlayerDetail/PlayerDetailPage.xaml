@@ -1,0 +1,16 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Melo.App.Features.Players.PlayerDetail"
+				 xmlns:strings="clr-namespace:Melo.App.Features.Players.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Melo.App.Features.Players.PlayerDetail.PlayerDetailPage"
+				 x:TypeArguments="feature:PlayerDetailViewModel"
+				 Title="{x:Static strings:Text.DetailTitle}">
+
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<ButtonControl x:Name="BtnEdit"
+					   Text="{Static strings:Text.EditPlayer}" />
+		<ButtonControl x:Name="BtnTournament"
+					   Text="{Static strings:Text.OpenTournament}" />
+	</VerticalStackLayout>
+
+</BaseContentPage>

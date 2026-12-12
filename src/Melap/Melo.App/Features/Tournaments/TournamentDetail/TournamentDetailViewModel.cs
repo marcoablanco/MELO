@@ -1,39 +1,19 @@
 namespace Melo.App.Features.Tournaments.TournamentDetail;
 
 using Melo.App.Bases;
-using Melo.App.Bases.Strings;
-using Melo.App.Services.Alerts;
 using Melo.App.Services.Navigation;
-using Melo.Logic.Services.Analytics;
 
 public class TournamentDetailViewModel : BaseViewModel
 {
-	private readonly IAlertService alertService;
-	private readonly IAnalyticsService analyticsService;
-	private readonly INavigationService navigationService;
-
 	public TournamentDetailViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		alertService = serviceProvider.GetRequiredService<IAlertService>();
-		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
-		navigationService = serviceProvider.GetRequiredService<INavigationService>();
-		OpenPlayerCommand = CreateCommand(() => ExecuteAsync(() => navigationService.GoToPlayerTournamentDetailAsync()));
-		AssociateCommand = CreateCommand(() => ExecuteAsync(navigationService.GoToSelectProfileForPlayerAsync));
+		var navigation = serviceProvider.GetRequiredService<INavigationService>();
+		EditCommand = CreateCommand(navigation.GoToEditTournamentAsync);
+		SearchPlayerCommand = CreateCommand(navigation.GoToSearchPlayerForTournamentAsync);
+		ParticipationCommand = CreateCommand(navigation.GoToParticipationDetailAsync);
 	}
 
-	public ReactiveCommand<RxVoid, RxVoid> OpenPlayerCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> AssociateCommand { get; }
-
-	private async Task ExecuteAsync(Func<Task> action)
-	{
-		try
-		{
-			await action();
-		}
-		catch (Exception exception)
-		{
-			analyticsService.SendError(exception);
-			await alertService.ShowAlertAsync(Text.ErrorTitle, Text.Error, Text.Dismiss);
-		}
-	}
+	public ReactiveCommand<RxVoid, RxVoid> EditCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> SearchPlayerCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> ParticipationCommand { get; }
 }

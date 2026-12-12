@@ -2,7 +2,6 @@ namespace Melo.App.Features.ExtendedSplash;
 
 using Melo.App.Bases;
 using Melo.Logic.Services.Database;
-using Melo.Logic.Services.Profiles;
 using Melo.App.Services.Alerts;
 using Melo.App.Services.MainThread;
 using Melo.App.Services.Navigation;
@@ -17,7 +16,6 @@ public class ExtendedSplashViewModel : BaseViewModel
 	private readonly IDatabaseService databaseService;
 	private readonly IMainThreadService mainThreadService;
 	private readonly INavigationService navigationService;
-	private readonly IProfileService profileService;
 	private readonly ISettingsService settingsService;
 	private bool initializationStarted;
 
@@ -28,7 +26,6 @@ public class ExtendedSplashViewModel : BaseViewModel
 		databaseService = serviceProvider.GetRequiredService<IDatabaseService>();
 		mainThreadService = serviceProvider.GetRequiredService<IMainThreadService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
-		profileService = serviceProvider.GetRequiredService<IProfileService>();
 		settingsService = serviceProvider.GetRequiredService<ISettingsService>();
 	}
 
@@ -55,10 +52,7 @@ public class ExtendedSplashViewModel : BaseViewModel
 
 			analyticsService.UserConsent = consent.Value;
 
-			if (await profileService.GetActiveAsync() is not null)
-				await mainThreadService.EnqueueAsync(navigationService.GoToDashboardAsync);
-			else
-				await mainThreadService.EnqueueAsync(navigationService.GoToCreateProfileAsync);
+			await mainThreadService.EnqueueAsync(navigationService.GoToDashboardAsync);
 		}
 		catch (Exception exception)
 		{

@@ -2,14 +2,14 @@ namespace Melo.App.Features.Main;
 
 public class Routes
 {
-	public const string Profile = "//ProfilePage";
 	public const string Dashboard = "//DashboardPage";
-	public const string ManageProfiles = "ManageProfiles";
-	public const string ProfileDetail = "ProfileDetailPage";
-	public const string SelectActiveProfile = "SelectActiveProfilePage";
-	public const string SelectProfileForPlayer = "SelectProfileForPlayerPage";
 	public const string Settings = "SettingsPage";
-	public const string TournamentSearch = "TournamentSearchPage";
+	public const string SearchTournament = "SearchTournamentPage";
+	public const string EditTournament = "EditTournamentPage";
 	public const string TournamentDetail = "TournamentDetailPage";
-	public const string PlayerTournamentDetail = "PlayerTournamentDetailPage";
+	public const string ParticipationDetail = "ParticipationDetailPage";
+	public const string EditParticipation = "EditParticipationPage";
+	public const string SearchPlayer = "SearchPlayerPage";
+	public const string EditPlayer = "EditPlayerPage";
+	public const string PlayerDetail = "PlayerDetailPage";
 }

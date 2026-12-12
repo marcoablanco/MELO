@@ -2,6 +2,10 @@
 
 Esquema básico del nuevo alcance, pendiente de ampliar y revisar.
 
+Las pantallas actuales son un esqueleto para recorrer estas rutas: sus botones
+no guardan ni consultan datos y todavía no implementan importación ni
+exportación. Ajustes está vacío temporalmente.
+
 ```mermaid
 flowchart TD
     subgraph InicioFeature["Feature: ExtendedSplash"]
@@ -15,8 +19,8 @@ flowchart TD
         BuscarTorneo["SearchTournament"]
         EditarTorneo["EditTournament"]
         Torneo["TournamentDetail"]
-        EditarParticipacion["EditPlayerTournament"]
-        Participacion["PlayerTournamentDetail"]
+        EditarParticipacion["EditParticipation"]
+        Participacion["ParticipationDetail"]
     end
     subgraph JugadoresFeature["Feature: Players"]
         Jugadores["SearchPlayer"]
@@ -73,10 +77,10 @@ flowchart TD
 7. **EditPlayer:** permite crear o editar un jugador mediante campos editables.
 8. **PlayerDetail:** muestra sus datos generales como etiquetas y permite editarlo
    o abrir los torneos asociados. No muestra el Elo de una participación concreta.
-9. **PlayerTournamentDetail:** muestra mediante etiquetas los datos generales
+9. **ParticipationDetail:** muestra mediante etiquetas los datos generales
    del jugador, su Elo, su factor K, sus partidas y la variación calculada para
    ese torneo. Permite editar su participación.
-10. **EditPlayerTournament:** permite introducir o modificar los datos de la
+10. **EditParticipation:** permite introducir o modificar los datos de la
     participación mediante campos editables. Al añadir al jugador, permite
     introducir su Elo antes de incorporarlo. El factor K de FADA se calcula
     según el tiempo de juego y puede modificarse.
