@@ -4,78 +4,85 @@ Este documento es un punto de partida para acordar el alcance y priorizar el
 trabajo. Las decisiones pendientes no se consideran requisitos aprobados.
 
 El [esquema de navegación](Navegacion.md) recoge las pantallas y transiciones
-acordadas.
+actuales; deberá revisarse para adaptarlo al nuevo alcance.
 
 ## Objetivo
 
 Crear una aplicación de uso personal que calcule cuánto Elo FIDE y Elo nacional
-gana o pierde un jugador en cada torneo. Los cálculos utilizarán datos de
-páginas web de ajedrez; la primera fuente identificada es
-[Chess-Results: búsqueda de jugadores](https://s3.chess-results.com/SpielerSuche.aspx?lan=2&SNode=S0).
+gana o pierde un jugador en cada torneo, a partir de datos introducidos
+manualmente. Las funciones principales funcionarán sin conexión y los datos se
+guardarán localmente, sin servidor propio.
 
 Más adelante, la aplicación podrá aprovechar los datos almacenados para
 realizar cálculos conjuntos de varios torneos.
 
 ## Alcance inicial acordado
 
-- Crear perfiles locales de jugadores, incluido un perfil activo
-  seleccionable que se abra por defecto al iniciar la app. Cada jugador
-  consultado tendrá un perfil.
-- Buscar jugadores en Chess-Results por distintos criterios, incluidos nombre,
-  apellido, identificador FIDE e identificador nacional (ident).
-- Mostrar las coincidencias y permitir seleccionar un jugador para consultar
-  sus participaciones en torneos. Cada perfil tendrá su propia lista de
-  participaciones y cálculos.
-- En la lista de torneos, mostrar la variación de Elo FIDE y nacional de cada
-  participación si el cálculo está disponible en caché; dejar vacío el campo
-  correspondiente cuando aún no se haya calculado.
-- Mantener separados los registros sin identificador FIDE, sin asumir que
-  pertenecen a la misma persona.
-- Tener en cuenta datos inconsistentes, como identificadores incorrectos o
-  intercambiados y variaciones en los nombres. Mantener separados los registros
-  contradictorios o potencialmente duplicados y permitir que el usuario los
-  asocie manualmente.
-- Vincular las asociaciones manuales al perfil correspondiente y guardarlas
-  localmente para reutilizarlas en búsquedas y cálculos posteriores.
-- Compartir los datos en caché de un torneo entre perfiles que participen en
-  él, manteniendo separadas sus participaciones y cálculos.
-- Al añadir un torneo a un perfil, comprobar si otros perfiles guardados
-  también participan y proponer la asociación para que el usuario la confirme.
-- Avisar cuando la fuente alcance su límite de resultados y la lista pueda estar
-  incompleta.
-- Calcular la variación de Elo FIDE y de Elo nacional por torneo.
-- Permitir el cálculo también durante un torneo en curso, con los datos
-  disponibles en ese momento.
-- Contemplar distintas federaciones para el Elo nacional. La Federación
-  Andaluza de Ajedrez (FADA) es el caso inicial; las fórmulas y su selección se
-  decidirán al definir el servicio de cálculo.
-- Guardar en caché los datos de torneos finalizados para evitar consultas
-  innecesarias a la web, con posibilidad de actualización manual.
-- Al abrir un torneo, consultar la web mientras quede alguna ronda pendiente,
-  aunque ese día no se juegue ninguna ronda. Una vez finalizado, usar la caché
-  y consultar de nuevo solo si el usuario fuerza la actualización.
-- Determinar si el torneo ha finalizado a partir de las rondas previstas y
-  pendientes que figuren en la página.
-- Las plataformas iniciales son Android y iOS.
+1. Permitir que el usuario consulte los cálculos de cualquier jugador de un
+   torneo.
+2. Introducir y editar manualmente los torneos y los datos necesarios para los
+   cálculos, incluidas las partidas y los datos de los rivales.
+3. En la lista de torneos, mostrar la variación de Elo FIDE y nacional de cada
+   participación si el cálculo está disponible; dejar vacío el campo
+   correspondiente cuando aún no se haya calculado.
+4. Al introducir el identificador de un jugador guardado localmente, recuperar
+   sus datos para reutilizarlos. Mantener separados los registros sin
+   identificador, sin asumir que pertenecen a la misma persona, y no fusionar
+   automáticamente registros contradictorios o potencialmente duplicados.
+5. Guardar el Elo FIDE y el Elo nacional por jugador y torneo, ya que pueden
+   cambiar entre torneos. Cada participación conserva su propio Elo y sus
+   cálculos; recuperar un jugador no debe sobrescribir el Elo de otros torneos.
+6. Calcular la variación de Elo FIDE y de Elo nacional por torneo. Permitir
+   también el cálculo durante un torneo en curso, con los datos disponibles.
+7. Permitir torneos válidos para Elo FADA y FIDE o solo para Elo FADA. Cada
+   torneo determinará qué cálculos corresponden. Contemplar la incorporación
+   de otras federaciones en el futuro; sus reglas y selección están pendientes.
+   Calcular el factor K de FADA en función del tiempo de juego y permitir que
+   el usuario lo modifique.
+8. Permitir editar y eliminar datos de jugadores y torneos locales. Revisar las
+   copias de seguridad de Android y explicar qué datos se conservan o se eliminan.
+9. Ocultar las funcionalidades de búsqueda, descarga, actualización y demás
+   integraciones basadas en scraping. No consultar fuentes web automáticamente
+   en el nuevo alcance.
+10. Preparar una política de privacidad accesible desde la aplicación y su
+    ficha de Google Play, que explique el almacenamiento local, la posible
+    exportación y las analíticas remotas que se incorporen.
+11. Incorporar analíticas con un servicio remoto, como Azure Application
+    Insights o Firebase. Las funciones principales seguirán funcionando sin
+    conexión; el envío de analíticas requerirá conexión. Revisar los datos
+    enviados, el consentimiento y las condiciones de privacidad aplicables.
+12. Las plataformas iniciales son Android y iOS.
+
+## Funcionalidades por valorar
+
+1. Exportar e importar torneos mediante archivos XML o CSV, que el usuario pueda
+   guardar o compartir por su cuenta. Informar de los datos incluidos antes de
+   compartirlos y de que borrar un torneo no elimina los archivos exportados.
+2. Aprovechar los datos almacenados para realizar cálculos conjuntos de varios
+   torneos.
 
 ## Decisiones pendientes
 
-- ¿Cuáles son las fórmulas y reglas aplicables al Elo FIDE y a cada federación,
-  incluida FADA, y qué datos y fuentes necesita cada cálculo?
-- ¿Cómo se detectarán y mostrarán las posibles inconsistencias y
-  participaciones de otros perfiles, y cómo podrá el usuario revisar o
-  deshacer asociaciones manuales?
-- ¿Cómo se selecciona la federación y qué ocurre si falta algún dato necesario?
-- ¿Se deben guardar también las búsquedas de jugadores?
-- ¿Qué información debe estar disponible sin conexión?
+1. ¿Cuáles son las fórmulas y reglas aplicables al Elo FIDE y a cada federación,
+   incluida FADA, y qué datos necesita cada cálculo?
+2. ¿Cómo se detectarán y resolverán las posibles inconsistencias y los
+   registros potencialmente duplicados de jugadores?
+3. ¿Qué ocurre si falta algún dato necesario para un cálculo?
+4. ¿Cómo se gestionará la edición y el borrado de jugadores que participan en
+   varios torneos?
+5. ¿Se añadirá la importación y exportación y, en tal caso, se utilizará XML,
+   CSV u otro formato?
+6. ¿Qué proveedor de analíticas se utilizará y qué eventos y errores se
+   registrarán o enviarán?
+7. ¿Cómo se completará la declaración de seguridad de datos de Google Play según
+   las funcionalidades, copias de seguridad y dependencias finales?
+8. ¿Cómo se adaptarán la navegación y los diseños al nuevo alcance?
 
 ## Restricciones y consideraciones
 
-- Chess-Results limita las consultas a un máximo de 2.000 registros; los
-  resultados pueden estar incompletos.
-- Los datos y las condiciones de uso de cada fuente deben revisarse antes de
-  ampliar su uso o publicar la aplicación. Chess-Results restringe la copia y
-  publicación de datos de torneos en otros sitios; véase su
-  [aviso legal](https://chess-results.com/Impressum.aspx?lan=2).
-- Los datos pueden contener errores o registros de prueba; aparecer en la fuente
-  no garantiza que una participación sea auténtica.
+1. Los nombres, identificadores, puntuaciones y resultados de jugadores
+   identificables pueden ser datos personales, incluidos los de menores.
+2. Los datos introducidos o importados pueden contener errores. El usuario debe
+   poder revisarlos y modificarlos.
+3. Revisar las reglas de cálculo vigentes y distinguir las estimaciones de los
+   resultados oficiales.
