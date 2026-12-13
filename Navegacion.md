@@ -6,33 +6,56 @@ Las pantallas actuales son un esqueleto para recorrer estas rutas: sus botones
 no guardan ni consultan datos y todavía no implementan importación ni
 exportación. Ajustes está vacío temporalmente.
 
+En el diagrama se muestran las carpetas que agrupan pantallas. Participación
+es una agrupación conceptual dentro de Torneos, no una carpeta adicional.
+
 ```mermaid
 flowchart TD
-    subgraph InicioFeature["Feature: ExtendedSplash"]
+    subgraph InicioFeature["ExtendedSplash"]
         Inicio["ExtendedSplash"]
     end
-    subgraph MainFeature["Feature: Main"]
+    subgraph MainFeature["Main"]
         Shell["AppShell"]
+    end
+    subgraph DashboardFeature["Dashboard"]
         Dashboard["Dashboard"]
     end
-    subgraph TorneosFeature["Feature: Tournaments"]
-        BuscarTorneo["SearchTournament"]
-        EditarTorneo["EditTournament"]
-        Torneo["TournamentDetail"]
-        EditarParticipacion["EditParticipation"]
-        Participacion["ParticipationDetail"]
+    subgraph TorneosFeature["Tournaments"]
+        subgraph BuscarTorneoCarpeta["SearchTournament"]
+            BuscarTorneo["SearchTournament"]
+        end
+        subgraph EditarTorneoCarpeta["EditTournament"]
+            EditarTorneo["EditTournament"]
+        end
+        subgraph TorneoCarpeta["TournamentDetail"]
+            Torneo["TournamentDetail"]
+        end
+        subgraph ParticipacionGrupo["Participación"]
+            subgraph EditarParticipacionCarpeta["EditParticipation"]
+                EditarParticipacion["EditParticipation"]
+            end
+            subgraph ParticipacionCarpeta["ParticipationDetail"]
+                Participacion["ParticipationDetail"]
+            end
+        end
     end
-    subgraph JugadoresFeature["Feature: Players"]
-        Jugadores["SearchPlayer"]
-        EditarJugador["EditPlayer"]
-        Jugador["PlayerDetail"]
+    subgraph JugadoresFeature["Players"]
+        subgraph JugadoresCarpeta["SearchPlayer"]
+            Jugadores["SearchPlayer"]
+        end
+        subgraph EditarJugadorCarpeta["EditPlayer"]
+            EditarJugador["EditPlayer"]
+        end
+        subgraph JugadorCarpeta["PlayerDetail"]
+            Jugador["PlayerDetail"]
+        end
     end
-    subgraph SettingsFeature["Feature: Settings"]
+    subgraph SettingsFeature["Settings"]
         Settings["Settings"]
     end
 
-    Inicio --> Shell
-    Shell --> Dashboard
+    Shell -->|Muestra al iniciar| Inicio
+    Inicio -->|Inicialización completada| Dashboard
     Dashboard -->|Crear torneo| EditarTorneo
     Dashboard -->|Abrir torneo| Torneo
     Dashboard -->|Buscar torneo| BuscarTorneo
@@ -62,8 +85,10 @@ flowchart TD
 
 ## Pantallas
 
-1. **ExtendedSplash:** inicializa la aplicación y abre el Dashboard mediante
-   `AppShell`.
+`AppShell` aloja tanto el splash como el Dashboard. Al iniciar muestra
+`ExtendedSplash`, que inicializa la aplicación y navega al Dashboard.
+
+1. **ExtendedSplash:** inicializa la aplicación y abre el Dashboard.
 2. **Dashboard:** muestra acciones independientes para crear y buscar torneos
    y jugadores, y debajo una lista de torneos.
 3. **SearchTournament:** permite buscar torneos guardados y abrir su detalle.

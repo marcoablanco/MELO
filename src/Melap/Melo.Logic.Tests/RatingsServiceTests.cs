@@ -81,7 +81,7 @@ public class RatingsServiceTests
 	[InlineData(1500, 1600, 10, 6.40064999802885)]
 	[InlineData(2000, 1500, 30, 2.72727272727273)]
 	[InlineData(1500, 2000, 30, 27.2727272727273)]
-	public async Task CalculatesAndPersistsNationalWinVariation(int rating, int opponentRating, int kFactor, double expected)
+	public async Task CalculatesNationalWinVariationWithoutPersisting(int rating, int opponentRating, int kFactor, double expected)
 	{
 		await using var fixture = await Fixture.CreateAsync(rating, opponentRating, kFactor);
 		var player = await fixture.Repository.GetAsync(1);
@@ -93,7 +93,7 @@ public class RatingsServiceTests
 		Assert.Null(player.NationalRatingChange);
 		await using var context = new ContextDb(fixture.Options);
 		var stored = await context.PlayerTournaments.Include(item => item.Games).SingleAsync();
-		Assert.Equal(variation, stored.Games.Single(game => game.Round == 1).NationalRatingChange);
+		Assert.Equal(3m, stored.Games.Single(game => game.Round == 1).NationalRatingChange);
 		Assert.Equal(2m, stored.Games.Single(game => game.Round == 2).NationalRatingChange);
 		Assert.Equal(42m, stored.FideRatingChange);
 		Assert.Equal(7m, stored.Games.Single(game => game.Round == 1).FideRatingChange);
@@ -119,7 +119,7 @@ public class RatingsServiceTests
 		Assert.Null(model.NationalRatingChange);
 		await using var verification = new ContextDb(fixture.Options);
 		var stored = await verification.PlayerTournaments.Include(item => item.Games).SingleAsync();
-		Assert.Null(stored.Games.Single(game => game.Round == 3).NationalRatingChange);
+		Assert.Equal(4m, stored.Games.Single(game => game.Round == 3).NationalRatingChange);
 	}
 
 	[Theory]
@@ -134,18 +134,19 @@ public class RatingsServiceTests
 		Assert.Null(model.NationalRatingChange);
 		await using var context = new ContextDb(fixture.Options);
 		var stored = await context.PlayerTournaments.Include(item => item.Games).SingleAsync();
-		Assert.Null(stored.Games.Single(game => game.Round == 1).NationalRatingChange);
+		Assert.Equal(3m, stored.Games.Single(game => game.Round == 1).NationalRatingChange);
 	}
 
 	[Fact]
-	public async Task AllMissingVariationsAreSavedAsNull()
+	public async Task AllMissingVariationsAreSetToNullWithoutPersisting()
 	{
 		await using var fixture = await Fixture.CreateAsync(1500, 1500, null);
 		var model = await fixture.Repository.GetAsync(1);
 		await fixture.Service.GetVariationAsync(model.Games.ToList());
 		Assert.Null(model.NationalRatingChange);
 		await using var context = new ContextDb(fixture.Options);
-		Assert.All(await context.TournamentGames.ToListAsync(), game => Assert.Null(game.NationalRatingChange));
+		Assert.All(model.Games, game => Assert.Null(game.NationalRatingChange));
+		Assert.Equal(new decimal?[] { 3m, 2m }, (await context.TournamentGames.OrderBy(game => game.Round).ToListAsync()).Select(game => game.NationalRatingChange));
 	}
 
 	[Fact]
@@ -174,7 +175,7 @@ public class RatingsServiceTests
 	}
 
 	[Fact]
-	public async Task RejectsMissingGameWithoutSavingAnyChanges()
+	public async Task CalculatesGamesEvenIfTheyAreNoLongerInTheDatabase()
 	{
 		await using var fixture = await Fixture.CreateAsync(1500, 1500, 15);
 		var model = await fixture.Repository.GetAsync(1);
@@ -184,9 +185,9 @@ public class RatingsServiceTests
 			context.TournamentGames.Remove(game);
 			await context.SaveChangesAsync();
 		}
-		await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Service.GetVariationAsync(model.Games.ToList()));
-		Assert.Equal(3m, model.Games[0].NationalRatingChange);
-		Assert.Equal(2m, model.Games[1].NationalRatingChange);
+		await fixture.Service.GetVariationAsync(model.Games.ToList());
+		Assert.Equal(7.5m, model.Games[0].NationalRatingChange);
+		Assert.Equal(7.5m, model.Games[1].NationalRatingChange);
 		Assert.Null(model.NationalRatingChange);
 		await using var verification = new ContextDb(fixture.Options);
 		var stored = await verification.PlayerTournaments.Include(item => item.Games).SingleAsync();
@@ -194,13 +195,14 @@ public class RatingsServiceTests
 	}
 
 	[Fact]
-	public async Task RejectsUnsavedGames()
+	public async Task CalculatesUnsavedGamesWithoutDatabaseAccess()
 	{
-		await using var fixture = await Fixture.CreateAsync(1500, 1500, 15);
+		using var services = new ServiceCollection().BuildServiceProvider();
+		var service = new RatingsService(services);
 		var unsaved = new PlayerTournamentModel("Open", nationalRating: 1500) { NationalKFactor = 15 };
 		var game = new TournamentGameModel(unsaved, 1, "A", GameResultModel.Win, opponentNationalRating: 1500);
-		await Assert.ThrowsAsync<InvalidOperationException>(() => fixture.Service.GetVariationAsync(game));
-		Assert.Null(game.NationalRatingChange);
+		Assert.Equal(7.5m, await service.GetVariationAsync(game));
+		Assert.Equal(7.5m, game.NationalRatingChange);
 	}
 
 	[Fact]

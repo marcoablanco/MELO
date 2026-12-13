@@ -3,7 +3,6 @@ namespace Melo.Logic.Tests;
 using Melo.Logic.Services.Database;
 using Melo.Logic.Services.Database.Models;
 using Melo.Logic.Services.Database.Repositories;
-using Melo.Logic.Services.Profiles;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -122,9 +121,8 @@ public class ProfileDbIntegrationTests : BaseService
         using var services = new ServiceCollection()
             .AddSingleton(factory)
             .AddSingleton<IProfileRepository, ProfileRepository>()
-            .AddSingleton<IProfileService, ProfileService>()
             .BuildServiceProvider();
-        var service = services.GetRequiredService<IProfileService>();
+        var service = services.GetRequiredService<IProfileRepository>();
 
         Assert.Empty(await service.GetAllAsync());
 
@@ -137,6 +135,7 @@ public class ProfileDbIntegrationTests : BaseService
         Assert.InRange(profile.CreatedAt, beforeCreation, afterCreation);
 
         var loaded = await service.GetProfileAsync(profile.DbProfileId);
+        Assert.NotNull(loaded);
         Assert.Equal(profile.DbProfileId, loaded.DbProfileId);
         Assert.Equal("Alex", loaded.Name);
 

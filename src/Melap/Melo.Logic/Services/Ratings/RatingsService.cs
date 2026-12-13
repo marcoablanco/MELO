@@ -1,16 +1,11 @@
 namespace Melo.Logic.Services.Ratings;
 
 using Melo.Logic.Models;
-using Melo.Logic.Services.Database.Repositories;
-using Microsoft.Extensions.DependencyInjection;
 
 public class RatingsService : IRatingsService
 {
-	private readonly IPlayerTournamentRepository playerTournamentRepository;
-
 	public RatingsService(IServiceProvider serviceProvider)
 	{
-		playerTournamentRepository = serviceProvider.GetRequiredService<IPlayerTournamentRepository>();
 	}
 
 	public int? GetNationalKFactor(TimeSpan gameDuration, TimeSpan gameIncrement)
@@ -30,37 +25,30 @@ public class RatingsService : IRatingsService
 		return null;
 	}
 
-	public async Task<decimal?> GetVariationAsync(TournamentGameModel game)
+	public Task<decimal?> GetVariationAsync(TournamentGameModel game)
 	{
 		game.EnsureNotNull();
-		var games = new List<TournamentGameModel>();
-		games.Add(game);
-		var variations = await GetVariationAsync(games);
-		return variations[0];
+		var variation = CalculateVariation(game);
+		game.NationalRatingChange = variation;
+		return Task.FromResult(variation);
 	}
 
-	public async Task<List<decimal?>> GetVariationAsync(List<TournamentGameModel> games)
+	public Task<List<decimal?>> GetVariationAsync(List<TournamentGameModel> games)
 	{
 		games.EnsureNotNull();
-		var calculatedGames = new List<TournamentGameModel>();
+		var variations = new List<decimal?>();
 		foreach (var game in games)
 		{
 			game.EnsureNotNull();
-			var calculatedGame = new TournamentGameModel(game.PlayerTournament, game.Round, game.Opponent, game.Result, game.OpponentFideRating, game.OpponentNationalRating, game.FideRatingChange)
-			{
-				NationalRatingChange = CalculateVariation(game)
-			};
-			calculatedGames.Add(calculatedGame);
+			variations.Add(CalculateVariation(game));
 		}
 
-		await playerTournamentRepository.SaveNationalRatingChangesAsync(calculatedGames);
 		for (var index = 0; index < games.Count; index++)
 		{
-			var game = games[index];
-			game.NationalRatingChange = calculatedGames[index].NationalRatingChange;
+			games[index].NationalRatingChange = variations[index];
 		}
 
-		return games.Select(game => game.NationalRatingChange).ToList();
+		return Task.FromResult(variations);
 	}
 
 	private decimal? CalculateVariation(TournamentGameModel game)

@@ -31,6 +31,11 @@ Las nuevas pantallas son un esqueleto navegable: no buscan, crean, modifican
 ni guardan datos; importar y exportar siguen pendientes. Queda por implementar
 y conectar cada flujo al nuevo modelo.
 
+Se han retirado los servicios del modelo anterior de perfiles y torneos. La
+descarga y los cálculos se conservan; el cálculo ya no guarda resultados en la
+base de datos. Los repositorios y el esquema antiguos se revisarán al rehacer
+la base de datos. Ajustes y migraciones se mantienen para el arranque actual.
+
 Ajustes está vacío temporalmente y no permite modificar el consentimiento de
 analíticas. La solicitud inicial de consentimiento sigue activa.
 
