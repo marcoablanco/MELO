@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="SearchTitle" xml:space="preserve"><value>Search tournaments</value></data>
+	<data name="EditTitle" xml:space="preserve"><value>Edit tournament</value></data>
+	<data name="CreateTitle" xml:space="preserve"><value>Create tournament</value></data>
+	<data name="DetailTitle" xml:space="preserve"><value>Tournament</value></data>
+	<data name="ParticipationTitle" xml:space="preserve"><value>Participation</value></data>
+	<data name="EditParticipationTitle" xml:space="preserve"><value>Edit participation</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Open tournament</value></data>
+	<data name="SaveTournament" xml:space="preserve"><value>Go to tournament</value></data>
+	<data name="EditTournament" xml:space="preserve"><value>Edit tournament</value></data>
+	<data name="SearchPlayer" xml:space="preserve"><value>Search or create player</value></data>
+	<data name="OpenParticipation" xml:space="preserve"><value>Open participation</value></data>
+	<data name="EditParticipation" xml:space="preserve"><value>Edit participation</value></data>
+	<data name="SaveParticipation" xml:space="preserve"><value>Go to participation</value></data>
+	<data name="TournamentName" xml:space="preserve"><value>Tournament name</value></data>
+	<data name="StartDate" xml:space="preserve"><value>Start</value></data>
+	<data name="EndDate" xml:space="preserve"><value>End (optional)</value></data>
+	<data name="Location" xml:space="preserve"><value>Location (optional)</value></data>
+	<data name="GameDurationHint" xml:space="preserve"><value>Minutes</value></data>
+	<data name="GameIncrementHint" xml:space="preserve"><value>Seconds</value></data>
+	<data name="GameDurationDescription" xml:space="preserve"><value>Game duration in minutes</value></data>
+	<data name="GameIncrementDescription" xml:space="preserve"><value>Increment in seconds</value></data>
+	<data name="IsFide" xml:space="preserve"><value>FIDE rated</value></data>
+	<data name="IsFada" xml:space="preserve"><value>FADA rated</value></data>
+	<data name="NationalFederation" xml:space="preserve"><value>National federation</value></data>
+	<data name="NoNationalFederation" xml:space="preserve"><value>None</value></data>
+	<data name="NationalFederationFada" xml:space="preserve"><value>FADA</value></data>
+	<data name="NationalKFactor" xml:space="preserve"><value>National K factor (optional)</value></data>
+	<data name="EditDescription" xml:space="preserve"><value>Enter the tournament details and rating systems.</value></data>
+	<data name="TournamentDetails" xml:space="preserve"><value>Tournament details</value></data>
+	<data name="TimeControl" xml:space="preserve"><value>Time control</value></data>
+	<data name="TimeControlDescription" xml:space="preserve"><value>Set the game duration and increment.</value></data>
+	<data name="RatingSystems" xml:space="preserve"><value>Rating systems</value></data>
+	<data name="RatingSystemsDescription" xml:space="preserve"><value>Select at least one rating system for this tournament.</value></data>
+	<data name="RatingSystemRequired" xml:space="preserve"><value>Select at least one rating system.</value></data>
+	<data name="RequiredTournamentFields" xml:space="preserve"><value>Enter a name, start date, game duration and increment.</value></data>
+	<data name="InvalidTournamentDates" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
+	<data name="TournamentSaveError" xml:space="preserve"><value>The tournament could not be saved.</value></data>
+	<data name="TournamentNavigationError" xml:space="preserve"><value>The tournament was saved, but the next screen could not be opened.</value></data>
+	<data name="TournamentDatabaseError" xml:space="preserve"><value>The tournament could not be saved due to a database error.</value></data>
+	<data name="TournamentDuplicateError" xml:space="preserve"><value>A tournament with this name already exists.</value></data>
+	<data name="TournamentNotFoundError" xml:space="preserve"><value>The tournament no longer exists and could not be saved.</value></data>
+	<data name="TournamentLoadError" xml:space="preserve"><value>The tournament data could not be loaded.</value></data>
+	<data name="SelectTournament" xml:space="preserve"><value>Select a tournament</value></data>
+</root>

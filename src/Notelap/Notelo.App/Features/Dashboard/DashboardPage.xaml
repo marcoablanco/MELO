@@ -1,0 +1,73 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:dashboard="clr-namespace:Notelo.App.Features.Dashboard"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Dashboard.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Dashboard.DashboardPage"
+				 x:TypeArguments="dashboard:DashboardViewModel"
+				 Title="{x:Static strings:Text.Title}">
+
+	<ScrollView>
+		<VerticalStackLayout Padding="20,24,20,32" Spacing="24" MaximumWidthRequest="640">
+			<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+				<VerticalStackLayout Spacing="2">
+					<LabelControl StyleType="Title"
+								  Text="{Static strings:Text.BrandName}" />
+
+					<LabelControl StyleType="Secondary"
+								  Text="{Static strings:Text.Tagline}" />
+				</VerticalStackLayout>
+
+				<ButtonControl x:Name="BtnSettings" StyleType="Icon"
+							   Grid.Column="1"
+							   FontImage="{Static MaterialSymbols.Settings}" Description="{Static strings:Text.Settings}" />
+			</Grid>
+
+			<Border Style="{StaticResource DashboardHighlightCardStyle}">
+				<VerticalStackLayout Spacing="12">
+					<LabelControl StyleType="CaptionDark"
+								  Text="{Static strings:Text.TournamentEyebrow}" />
+
+					<LabelControl StyleType="HeadingDark"
+								  Text="{Static strings:Text.HeroTitle}" />
+
+					<LabelControl StyleType="BodyDark"
+								  Text="{Static strings:Text.HeroDescription}" />
+
+					<ButtonControl x:Name="BtnCreateTournament" Style="{StaticResource DashboardActionStyle}" StyleType="Accent"
+								   FontImage="{Static MaterialSymbols.Add}" Text="{Static strings:Text.CreateTournament}" />
+				</VerticalStackLayout>
+			</Border>
+
+			<VerticalStackLayout Spacing="12">
+				<LabelControl StyleType="Title"
+							  Text="{Static strings:Text.YourTournaments}" />
+
+				<LabelControl StyleType="Secondary"
+							  Text="{Static strings:Text.TournamentsDescription}" />
+
+				<ButtonControl x:Name="BtnSearchTournament" Style="{StaticResource DashboardActionStyle}" StyleType="Secondary"
+							   FontImage="{Static MaterialSymbols.Search}" Text="{Static strings:Text.Search}" />
+
+				<VerticalStackLayout x:Name="LstTournaments" Spacing="8" />
+			</VerticalStackLayout>
+
+			<Border Style="{StaticResource DashboardSurfaceCardStyle}"
+					Padding="20">
+				<VerticalStackLayout Spacing="12">
+					<LabelControl StyleType="Bold"
+								  Text="{Static strings:Text.Players}" />
+
+					<LabelControl StyleType="Secondary"
+								  Text="{Static strings:Text.PlayersPending}" />
+
+					<ButtonControl Style="{StaticResource DashboardPendingActionStyle}" StyleType="Secondary"
+								   Text="{Static strings:Text.SearchPlayer}" IsEnabled="False" />
+
+					<ButtonControl Style="{StaticResource DashboardPendingActionStyle}" StyleType="Secondary"
+								   Text="{Static strings:Text.CreatePlayer}" IsEnabled="False" />
+				</VerticalStackLayout>
+			</Border>
+		</VerticalStackLayout>
+	</ScrollView>
+
+</BaseContentPage>

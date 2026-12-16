@@ -1,0 +1,36 @@
+<inputLayout:SfTextInputLayout xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+							   xmlns:picker="clr-namespace:Syncfusion.Maui.Toolkit.Picker;assembly=Syncfusion.Maui.Toolkit"
+							   xmlns:strings="clr-namespace:Notelo.App.Controls.Strings"
+							   x:Class="Notelo.App.Controls.DatePickerControl"
+							   ContainerType="Outlined"
+							   ReserveSpaceForAssistiveLabels="False"
+							   ShowTrailingView="True"
+							   Stroke="{StaticResource SurfaceBorderColor}">
+	<inputLayout:SfTextInputLayout.ErrorLabelStyle>
+		<inputLayout:LabelStyle TextColor="{StaticResource BadColor}" />
+	</inputLayout:SfTextInputLayout.ErrorLabelStyle>
+
+	<inputLayout:SfTextInputLayout.TrailingView>
+		<Grid>
+			<picker:SfDatePicker x:Name="PickerDate"
+								 Mode="Dialog" IsSelectionImmediate="False"
+								 WidthRequest="0" HeightRequest="0">
+				<picker:SfDatePicker.FooterView>
+					<picker:PickerFooterView Height="48" ShowOkButton="True"
+											 OkButtonText="{Static strings:Text.Accept}"
+											 CancelButtonText="{Static strings:Text.Cancel}" />
+				</picker:SfDatePicker.FooterView>
+			</picker:SfDatePicker>
+			<ButtonControl x:Name="BtnClear" StyleType="Icon"
+						   FontImage="&#xE5CD;" Description="{Static strings:Text.ClearDate}"
+						   BackgroundColor="Transparent"
+						   IsVisible="False" />
+		</Grid>
+	</inputLayout:SfTextInputLayout.TrailingView>
+
+	<Entry x:Name="TxtDate"
+		   IsReadOnly="True"
+		   TextColor="{StaticResource PrimaryTextColor}" />
+</inputLayout:SfTextInputLayout>

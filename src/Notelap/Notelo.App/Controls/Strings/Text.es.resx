@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
+	<data name="ClearDate" xml:space="preserve"><value>Borrar fecha</value></data>
+	<data name="Accept" xml:space="preserve"><value>Aceptar</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+	<data name="DefaultEntryHint" xml:space="preserve"><value>Valor</value></data>
+	<data name="UpdateDate" xml:space="preserve"><value>Actualizado</value></data>
+	<data name="OriginalFide" xml:space="preserve"><value>FIDE</value></data>
+	<data name="OriginalNational" xml:space="preserve"><value>Nacional</value></data>
+	<data name="OpenNamedTournament" xml:space="preserve"><value>Abrir torneo {0}</value></data>
+	<data name="RequiredFieldErrorMessage" xml:space="preserve"><value>Este campo es obligatorio.</value></data>
+	<data name="NonNegativeIntegerRequired" xml:space="preserve"><value>Introduce un número entero entre 0 y 2147483647.</value></data>
+	<data name="NumericRequired" xml:space="preserve"><value>Introduce un número válido.</value></data>
+	<data name="MinDateErrorMessage" xml:space="preserve"><value>La fecha no puede ser anterior a la fecha mínima.</value></data>
+</root>

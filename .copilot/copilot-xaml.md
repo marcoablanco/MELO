@@ -27,19 +27,23 @@ desde el constructor del code-behind. Todas las páginas deben declarar un
 
 ## Formato
 
+- No incluyas la declaración XML (`<?xml ... ?>`) en los archivos XAML.
 - Los nombres de `x:Name` llevan el tipo de control como prefijo, no como
-  sufijo. Para etiquetas, usa `Lbl`, por ejemplo `LblMessage`.
+  sufijo. Para etiquetas, usa `Lbl`, por ejemplo `LblMessage`; para controles
+  de entrada, incluido `EntryControl`, usa `Txt`,
+  por ejemplo `TxtName`.
 - Usa `xmlns="http://schemas.microsoft.com/dotnet/maui/global"` en las páginas.
   Los controles compartidos se registran mediante `XmlnsDefinition` en
-  `Melo.App\GlobalUsings.cs` y se usan sin prefijo. Mantén `xmlns:x`
+  `Notelo.App\GlobalUsings.cs` y se usan sin prefijo. Mantén `xmlns:x`
   para las directivas de XAML.
 - Utiliza tabulaciones para la sangría; esto también facilita la lectura con
   herramientas de accesibilidad. Alinea los atributos de continuación con el
   primer atributo del elemento.
 - En el elemento raíz, declara cada espacio de nombres en una línea.
 - Agrupa los atributos por categoría y comienza cada categoría en una nueva
-  línea. Cuando los identificadores y el estilo estén presentes, coloca el estilo
-  a continuación de los identificadores en la primera línea.
+  línea. Coloca `x:Name`, `StyleType` y `ValidationType`, cuando estén
+  presentes, en la primera línea, en ese orden. El estilo va a continuación de
+  los identificadores en la primera línea.
 - Añade `HorizontalOptions` y `VerticalOptions` solo cuando el diseño lo
   necesite; no las declares por rutina ni para repetir sus valores por defecto.
   Cuando estén presentes, colócalas en una línea propia al final de los
@@ -50,6 +54,9 @@ desde el constructor del code-behind. Todas las páginas deben declarar un
   alterar su orden.
 
 ```xml
+<EntryControl x:Name="TxtValue" StyleType="Numeric" ValidationType="Required, NonNegativeInteger"
+              Hint="{Static strings:Text.Value}" />
+
 <ButtonControl x:Name="SearchButton" AutomationId="SearchButton"
                         FontSize="18"
                         Margin="5,10,5,0"
@@ -61,8 +68,9 @@ desde el constructor del code-behind. Todas las páginas deben declarar un
 Coloca los grupos en este orden, omitiendo los que no correspondan:
 
 1. Identificadores, como `x:Name`, `x:Key` y `AutomationId`, seguidos de
-   `Style` y `StyleClass`. El estilo va al principio porque puede aportar
-   propiedades que no se ven en el elemento y ayudar a identificar su función.
+   `Style`, `StyleClass`, `StyleType` y `ValidationType`. El estilo va al
+   principio porque puede aportar propiedades que no se ven en el elemento y
+   ayudar a identificar su función.
 2. Propiedades adjuntas del contenedor, como `Grid.Row` y `Grid.ColumnSpan`.
 3. Propiedades propias y comunes del control que no correspondan a su posición;
    mantén juntas las que estén relacionadas, como texto, color y fuente.
@@ -96,7 +104,7 @@ propiedades que contienen su contenido visual, como `Content`, `Children` o
 ```xml
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="Melo.App.Features.Example.ExamplePage">
+             x:Class="Notelo.App.Features.Example.ExamplePage">
 	<ContentPage.Resources>
 		<Color x:Key="HeaderTextColor">Black</Color>
 	</ContentPage.Resources>

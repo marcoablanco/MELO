@@ -1,0 +1,16 @@
+<inputLayout:SfTextInputLayout xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+							   x:Class="Notelo.App.Controls.EntryControl"
+							   ContainerType="Outlined"
+							   ReserveSpaceForAssistiveLabels="False"
+							   Stroke="{StaticResource SurfaceBorderColor}">
+	<inputLayout:SfTextInputLayout.ErrorLabelStyle>
+		<inputLayout:LabelStyle TextColor="{StaticResource BadColor}" />
+	</inputLayout:SfTextInputLayout.ErrorLabelStyle>
+
+	<Entry x:Name="TxtInput"
+		   TextColor="{StaticResource PrimaryTextColor}"
+		   PlaceholderColor="{StaticResource SecondaryTextColor}" />
+
+</inputLayout:SfTextInputLayout>

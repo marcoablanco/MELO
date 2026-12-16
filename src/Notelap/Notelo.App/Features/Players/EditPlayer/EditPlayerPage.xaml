@@ -1,0 +1,16 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Players.EditPlayer"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Players.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Players.EditPlayer.EditPlayerPage"
+				 x:TypeArguments="feature:EditPlayerViewModel"
+				 Title="{x:Static strings:Text.EditTitle}">
+
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<ButtonControl x:Name="BtnPlayer"
+					   Text="{Static strings:Text.SavePlayer}" />
+		<ButtonControl x:Name="BtnParticipation"
+					   Text="{Static strings:Text.SaveParticipation}" />
+	</VerticalStackLayout>
+
+</BaseContentPage>

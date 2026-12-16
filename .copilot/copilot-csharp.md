@@ -39,9 +39,15 @@ Cuando generes clases C#, sigue este orden:
     - protected
     - private
 
+## Nomenclatura de campos
+
+- Los campos privados usan `camelCase`, sin guion bajo ni otro prefijo.
+
 ## Inicialización de propiedades
 
 - No asignar valores por defecto inline en propiedades (`public string Name { get; set; } = string.Empty;`). Inicializar siempre en el constructor.
+- No uses cuerpos de expresión (`=>`) para propiedades, sus accesores ni métodos;
+  usa bloques con llaves. Los lambdas siguen siendo válidos.
 
 ## Colecciones
 

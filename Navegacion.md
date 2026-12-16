@@ -2,9 +2,9 @@
 
 Esquema básico del nuevo alcance, pendiente de ampliar y revisar.
 
-Las pantallas actuales son un esqueleto para recorrer estas rutas: sus botones
-no guardan ni consultan datos y todavía no implementan importación ni
-exportación. Ajustes está vacío temporalmente.
+La creación, búsqueda y edición de torneos consultan y guardan datos. Otras
+pantallas todavía son esqueletos navegables; la gestión de jugadores, la
+importación y la exportación siguen pendientes. Ajustes está vacío temporalmente.
 
 En el diagrama se muestran las carpetas que agrupan pantallas. Participación
 es una agrupación conceptual dentro de Torneos, no una carpeta adicional.
@@ -89,8 +89,9 @@ flowchart TD
 `ExtendedSplash`, que inicializa la aplicación y navega al Dashboard.
 
 1. **ExtendedSplash:** inicializa la aplicación y abre el Dashboard.
-2. **Dashboard:** muestra acciones independientes para crear y buscar torneos
-   y jugadores, y debajo una lista de torneos.
+2. **Dashboard:** permite crear y buscar torneos y abrir los torneos guardados.
+   Los accesos de jugadores se muestran deshabilitados hasta implementar su gestión;
+   los ajustes quedan como acción secundaria.
 3. **SearchTournament:** permite buscar torneos guardados y abrir su detalle.
 4. **EditTournament:** permite crear o editar un torneo mediante campos editables.
    Al crearlo, permite rellenarlos desde un fichero mediante el botón de importar.

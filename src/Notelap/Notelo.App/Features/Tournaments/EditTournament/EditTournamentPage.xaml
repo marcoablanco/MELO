@@ -1,0 +1,116 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Tournaments.EditTournament"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Tournaments.Strings"
+				 xmlns:controlStrings="clr-namespace:Notelo.App.Controls.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Tournaments.EditTournament.EditTournamentPage"
+				 x:TypeArguments="feature:EditTournamentViewModel"
+				 Title="{x:Static strings:Text.EditTitle}">
+
+	<ScrollView>
+		<VerticalStackLayout Spacing="20"
+							 Padding="20,24,20,32" MaximumWidthRequest="640">
+			<VerticalStackLayout Spacing="6">
+				<LabelControl x:Name="LblTitle" StyleType="Title"
+							  Text="{Static strings:Text.EditTitle}" />
+				<LabelControl Text="{Static strings:Text.EditDescription}"
+							  TextColor="{StaticResource SecondaryTextColor}" />
+			</VerticalStackLayout>
+
+			<Border Background="{StaticResource SurfaceBackgroundBrush}"
+					Stroke="{StaticResource SurfaceBorderBrush}" StrokeShape="RoundRectangle 16"
+					Padding="18">
+				<VerticalStackLayout Spacing="8">
+					<LabelControl StyleType="Bold"
+								  Text="{Static strings:Text.TournamentDetails}" />
+
+					<EntryControl x:Name="TxtName" ValidationType="Required"
+								  Hint="{Static strings:Text.TournamentName}" />
+
+					<Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+						<DatePickerControl x:Name="DtpStartDate" ValidationType="Required"
+										   Hint="{Static strings:Text.StartDate}" />
+
+						<DatePickerControl x:Name="DtpEndDate" ValidationType="MinDate"
+										   Grid.Column="1"
+										   InputDate="{x:Null}" IsClearable="True"
+										   Hint="{Static strings:Text.EndDate}" />
+					</Grid>
+
+					<EntryControl x:Name="TxtLocation"
+								  Hint="{Static strings:Text.Location}" />
+				</VerticalStackLayout>
+			</Border>
+
+			<Border Background="{StaticResource SurfaceBackgroundBrush}"
+					Stroke="{StaticResource SurfaceBorderBrush}" StrokeShape="RoundRectangle 16"
+					Padding="18">
+				<VerticalStackLayout Spacing="16">
+					<VerticalStackLayout Spacing="4">
+						<LabelControl StyleType="Bold"
+									  Text="{Static strings:Text.TimeControl}" />
+						<LabelControl Text="{Static strings:Text.TimeControlDescription}"
+									  TextColor="{StaticResource SecondaryTextColor}" />
+					</VerticalStackLayout>
+
+					<Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="8">
+						<EntryControl x:Name="TxtGameDuration" StyleType="Numeric" ValidationType="Required, NonNegativeInteger"
+									  Hint="{Static strings:Text.GameDurationHint}"
+									  SemanticProperties.Description="{Static strings:Text.GameDurationDescription}" />
+
+						<LabelControl Grid.Column="1"
+									  Text="+"
+									  VerticalOptions="Center" />
+
+						<EntryControl x:Name="TxtGameIncrement" StyleType="Numeric" ValidationType="Required, NonNegativeInteger"
+									  Grid.Column="2"
+									  Hint="{Static strings:Text.GameIncrementHint}"
+									  SemanticProperties.Description="{Static strings:Text.GameIncrementDescription}" />
+					</Grid>
+				</VerticalStackLayout>
+			</Border>
+
+			<Border Background="{StaticResource SurfaceBackgroundBrush}"
+					Stroke="{StaticResource SurfaceBorderBrush}" StrokeShape="RoundRectangle 16"
+					Padding="18">
+				<VerticalStackLayout Spacing="16">
+					<VerticalStackLayout Spacing="4">
+						<LabelControl StyleType="Bold"
+									  Text="{Static strings:Text.RatingSystems}" />
+
+						<LabelControl Text="{Static strings:Text.RatingSystemsDescription}"
+									  TextColor="{StaticResource SecondaryTextColor}" />
+					</VerticalStackLayout>
+
+					<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"
+						  MinimumHeightRequest="48">
+						<LabelControl Text="{Static strings:Text.IsFide}"
+									  VerticalOptions="Center" />
+						<Switch x:Name="SwtIsFide"
+								Grid.Column="1"
+								OnColor="{StaticResource HeaderBackgroundColor}"
+								SemanticProperties.Description="{Static strings:Text.IsFide}" />
+					</Grid>
+
+					<PickerControl x:Name="PckNationalFederation"
+								   Hint="{Static strings:Text.NationalFederation}"
+								   SemanticProperties.Description="{Static strings:Text.NationalFederation}" />
+
+					<EntryControl x:Name="TxtNationalKFactor" StyleType="Numeric" ValidationType="NonNegativeInteger"
+								  Hint="{Static strings:Text.NationalKFactor}" />
+				</VerticalStackLayout>
+			</Border>
+
+			<ButtonControl x:Name="BtnDetail"
+						   Text="{Static strings:Text.SaveTournament}"
+						   BackgroundColor="{StaticResource HeaderBackgroundColor}"
+						   TextColor="{StaticResource HeaderTextColor}"
+						   MinimumHeightRequest="52" CornerRadius="12" />
+
+			<ButtonControl x:Name="BtnCancel" StyleType="Secondary"
+						   Text="{Static controlStrings:Text.Cancel}"
+						   MinimumHeightRequest="52" CornerRadius="12" />
+		</VerticalStackLayout>
+	</ScrollView>
+
+</BaseContentPage>

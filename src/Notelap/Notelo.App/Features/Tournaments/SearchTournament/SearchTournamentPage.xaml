@@ -1,0 +1,20 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Tournaments.SearchTournament"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Tournaments.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Tournaments.SearchTournament.SearchTournamentPage"
+				 x:TypeArguments="feature:SearchTournamentViewModel"
+				 Title="{x:Static strings:Text.SearchTitle}">
+
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<EntryControl x:Name="TxtSearch"
+					  Hint="{Static strings:Text.TournamentName}" />
+		<ButtonControl x:Name="BtnSearch"
+					   Text="{Static strings:Text.SearchTitle}" />
+		<PickerControl x:Name="PckTournaments"
+					   Hint="{Static strings:Text.SelectTournament}" />
+		<ButtonControl x:Name="BtnOpen"
+					   Text="{Static strings:Text.OpenTournament}" />
+	</VerticalStackLayout>
+
+</BaseContentPage>

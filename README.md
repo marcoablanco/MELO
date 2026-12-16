@@ -16,11 +16,11 @@ describe las pantallas y transiciones propuestas.
 
 ## Proyecto
 
-La solución se encuentra en `src\Melap` y contiene:
+La solución se encuentra en `src\Notelap` y contiene:
 
-1. `Melo.App`: aplicación .NET MAUI para Android e iOS.
-2. `Melo.Logic`: lógica de aplicación y acceso a datos con SQLite.
-3. `Melo.Logic.Tests`: pruebas de la lógica.
+1. `Notelo.App`: aplicación .NET MAUI para Android e iOS.
+2. `Notelo.Logic`: lógica de aplicación y acceso a datos con SQLite.
+3. `Notelo.Logic.Tests`: pruebas de la lógica.
 
 La aplicación actual aplica las migraciones de SQLite al iniciar y utiliza
 perfiles para acceder al Dashboard. Este flujo deberá adaptarse al nuevo alcance.
@@ -28,17 +28,17 @@ La base de datos se guarda en `FileSystem.AppDataDirectory`.
 
 ## Desarrollo
 
-Para ejecutar las pruebas desde `src\Melap`:
+Para ejecutar las pruebas desde `src\Notelap`:
 
 ```powershell
-dotnet test .\Melo.Logic.Tests\Melo.Logic.Tests.csproj
+dotnet test .\Notelo.Logic.Tests\Notelo.Logic.Tests.csproj
 ```
 
 Para generar una migración de Entity Framework desde el mismo directorio:
 
 ```powershell
 dotnet tool restore
-dotnet ef migrations add NombreDeMigracion --project .\Melo.Logic\Melo.Logic.csproj --output-dir Services\Database\Migrations
+dotnet ef migrations add NombreDeMigracion --project .\Notelo.Logic\Notelo.Logic.csproj --output-dir Services\Database\Migrations
 ```
 
 La factoría de diseño permite generar migraciones sin arrancar la aplicación MAUI.

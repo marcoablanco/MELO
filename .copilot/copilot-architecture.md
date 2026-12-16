@@ -10,7 +10,7 @@
   estática a `Microsoft.Maui.ApplicationModel.MainThread` queda encapsulada
   únicamente en `MainThreadService`, para poder sustituirla en los tests.
 
-## Presentación: `Melo.App`
+## Presentación: `Notelo.App`
 
 - Agrupa cada servicio compartido y su interfaz en una carpeta propia dentro
   de `Services`, con el namespace correspondiente, como `Services\Alerts` o
@@ -25,20 +25,24 @@
   los datos. La conexión con el ViewModel puede usar bindings de ReactiveUI en
   C# o asignaciones y suscripciones directas, según el caso.
 - **ViewModel**: gestión de datos, validaciones y llamadas a servicios.
+- Si una operación del flujo puede lanzar excepciones, contrólalas en el
+  ViewModel que la ejecuta: registra el error técnico y notifica al usuario
+  cuando afecte a la operación. No confíes solo en el registro automático de
+  errores de los comandos.
 - **Servicios de la feature**: lógica específica de la pantalla.
 - El servicio de navegación expone operaciones concretas, como
   `GoToCreateProfileAsync()`, no métodos públicos de navegación genérica ni
   rutas recibidas desde los ViewModels.
 
-## Lógica reutilizable: `Melo.Logic`
+## Lógica reutilizable: `Notelo.Logic`
 
 La lógica multiplataforma, incluida la lógica de dominio y los cálculos, vive
-en `Melo.Logic`, reutilizable desde MAUI u otras salidas futuras como una API
+en `Notelo.Logic`, reutilizable desde MAUI u otras salidas futuras como una API
 web o una CLI. La lógica específica de presentación puede vivir en servicios
 de la feature, pero no la lógica que también necesitaría otra salida.
 
 Las interfaces y las implementaciones de repositorios son `internal`. Las
-features acceden a los datos mediante servicios públicos de `Melo.Logic`, que
+features acceden a los datos mediante servicios públicos de `Notelo.Logic`, que
 llaman a los repositorios y no exponen entidades de base de datos.
 - Las entidades de base de datos y su conversión quedan dentro de
   `Services\Database`. Los repositorios reciben y devuelven modelos de lógica,

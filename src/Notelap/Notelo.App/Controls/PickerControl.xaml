@@ -1,0 +1,35 @@
+<inputLayout:SfTextInputLayout xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+							   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+							   xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
+							   xmlns:picker="clr-namespace:Syncfusion.Maui.Toolkit.Picker;assembly=Syncfusion.Maui.Toolkit"
+							   xmlns:strings="clr-namespace:Notelo.App.Controls.Strings"
+							   x:Class="Notelo.App.Controls.PickerControl"
+							   ContainerType="Outlined"
+							   ReserveSpaceForAssistiveLabels="False"
+							   ShowTrailingView="True"
+							   Stroke="{StaticResource SurfaceBorderColor}">
+	<inputLayout:SfTextInputLayout.ErrorLabelStyle>
+		<inputLayout:LabelStyle TextColor="{StaticResource BadColor}" />
+	</inputLayout:SfTextInputLayout.ErrorLabelStyle>
+
+	<inputLayout:SfTextInputLayout.TrailingView>
+		<picker:SfPicker x:Name="PickerItems"
+						 Mode="Dialog" IsSelectionImmediate="False"
+						 TextDisplayMode="Fade"
+						 WidthRequest="0" HeightRequest="0"
+						 PopupHeight="248">
+			<picker:SfPicker.FooterView>
+				<picker:PickerFooterView Height="48" ShowOkButton="True"
+										 OkButtonText="{Static strings:Text.Accept}"
+										 CancelButtonText="{Static strings:Text.Cancel}" />
+			</picker:SfPicker.FooterView>
+			<picker:SfPicker.Columns>
+				<picker:PickerColumn x:Name="ColumnItems" />
+			</picker:SfPicker.Columns>
+		</picker:SfPicker>
+	</inputLayout:SfTextInputLayout.TrailingView>
+
+	<Entry x:Name="TxtSelection"
+		   IsReadOnly="True"
+		   TextColor="{StaticResource PrimaryTextColor}" />
+</inputLayout:SfTextInputLayout>

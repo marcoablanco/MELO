@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net11.0</TargetFramework>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+		<PackageReference Include="NSubstitute" Version="6.2.0" />
+		<PackageReference Include="xunit" Version="2.9.3" />
+		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
+			<PrivateAssets>all</PrivateAssets>
+		</PackageReference>
+		<PackageReference Include="ReactiveUI.SourceGenerators" Version="7.2.0">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+	</ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\Notelo.Logic\Notelo.Logic.csproj" />
+		<Compile Include="..\Notelo.App\Bases\BaseViewModel.cs" Link="Bases\BaseViewModel.cs" />
+		<Compile Include="..\Notelo.App\Controls\Validations\*.cs" Link="Controls\Validations\%(Filename)%(Extension)" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\EditTournament\EditTournamentViewModel.cs" Link="Features\EditTournamentViewModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\Strings\Text.Designer.cs" Link="Features\Text.Designer.cs" />
+		<Compile Include="..\Notelo.App\Features\Dashboard\DashboardViewModel.cs" Link="Features\Dashboard\DashboardViewModel.cs" />
+		<Compile Include="..\Notelo.App\Models\ResumeTournamentUIModel.cs" Link="Models\ResumeTournamentUIModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Dashboard\Strings\Text.Designer.cs" Link="Features\Dashboard\Strings\Text.Designer.cs" />
+		<Compile Include="..\Notelo.App\Services\Alerts\IAlertService.cs" Link="Services\IAlertService.cs" />
+		<Compile Include="..\Notelo.App\Services\Navigation\INavigationService.cs" Link="Services\INavigationService.cs" />
+		<EmbeddedResource Include="..\Notelo.App\Features\Tournaments\Strings\Text.resx" LogicalName="Notelo.App.Features.Tournaments.Strings.Text.resources" />
+		<EmbeddedResource Include="..\Notelo.App\Features\Dashboard\Strings\Text.resx" LogicalName="Notelo.App.Features.Dashboard.Strings.Text.resources" ManifestResourceName="Notelo.App.Features.Dashboard.Strings.Text" />
+	</ItemGroup>
+</Project>

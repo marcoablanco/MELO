@@ -1,0 +1,8 @@
+﻿﻿<maui:MauiWinUIApplication
+    x:Class="Notelo.App.WinUI.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:local="using:Notelo.App.WinUI"
+    xmlns:maui="using:Microsoft.Maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+</maui:MauiWinUIApplication>

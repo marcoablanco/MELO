@@ -1,0 +1,18 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Players.SearchPlayer"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Players.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Players.SearchPlayer.SearchPlayerPage"
+				 x:TypeArguments="feature:SearchPlayerViewModel"
+				 Title="{x:Static strings:Text.SearchTitle}">
+
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<ButtonControl x:Name="BtnOpen"
+					   Text="{Static strings:Text.OpenPlayer}" />
+		<ButtonControl x:Name="BtnSelect"
+					   Text="{Static strings:Text.SelectPlayer}" />
+		<ButtonControl x:Name="BtnCreate"
+					   Text="{Static strings:Text.CreatePlayer}" />
+	</VerticalStackLayout>
+
+</BaseContentPage>

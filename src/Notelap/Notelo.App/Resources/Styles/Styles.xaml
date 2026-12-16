@@ -1,0 +1,29 @@
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+					xmlns:controls="clr-namespace:Notelo.App.Controls">
+
+	<Style x:Key="DashboardActionStyle" TargetType="controls:ButtonControl">
+		<Setter Property="MinimumHeightRequest" Value="48" />
+		<Setter Property="CornerRadius" Value="12" />
+	</Style>
+
+	<Style x:Key="DashboardPendingActionStyle" TargetType="controls:ButtonControl"
+		   BasedOn="{StaticResource DashboardActionStyle}">
+		<Setter Property="Opacity" Value="0.55" />
+	</Style>
+
+	<Style x:Key="DashboardHighlightCardStyle" TargetType="Border">
+		<Setter Property="Background" Value="{StaticResource HeaderBackgroundBrush}" />
+		<Setter Property="StrokeThickness" Value="0" />
+		<Setter Property="StrokeShape" Value="RoundRectangle 20" />
+		<Setter Property="Padding" Value="20" />
+	</Style>
+
+	<Style x:Key="DashboardSurfaceCardStyle" TargetType="Border">
+		<Setter Property="Background" Value="{StaticResource SurfaceBackgroundBrush}" />
+		<Setter Property="Stroke" Value="{StaticResource SurfaceBorderBrush}" />
+		<Setter Property="StrokeShape" Value="RoundRectangle 16" />
+		<Setter Property="Padding" Value="16,8" />
+	</Style>
+</ResourceDictionary>

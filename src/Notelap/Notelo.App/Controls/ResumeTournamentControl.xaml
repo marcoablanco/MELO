@@ -1,0 +1,18 @@
+<Border xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+		xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+		x:Class="Notelo.App.Controls.ResumeTournamentControl"
+		BackgroundColor="{StaticResource SurfaceBackgroundColor}"
+		Stroke="{StaticResource SurfaceBorderBrush}" StrokeShape="RoundRectangle 10"
+		Padding="12">
+
+	<Border.GestureRecognizers>
+		<TapGestureRecognizer x:Name="TapMain" />
+	</Border.GestureRecognizers>
+
+	<VerticalStackLayout Spacing="4">
+		<LabelControl x:Name="LblTournamentName" StyleType="Bold"
+					  MaxLines="2" LineBreakMode="TailTruncation" />
+
+		<LabelControl x:Name="LblStartDate" StyleType="Secondary" />
+	</VerticalStackLayout>
+</Border>
