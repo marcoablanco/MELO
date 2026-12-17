@@ -7,6 +7,8 @@ using Notelo.Logic.Services.Analytics.Insights;
 using Notelo.Logic.Services.Database;
 using Notelo.Logic.Services.Database.Repositories;
 using Notelo.Logic.Services.Downloads;
+using Notelo.Logic.Services.Federations;
+using Notelo.Logic.Services.Players;
 using Notelo.Logic.Services.Ratings;
 using Notelo.Logic.Services.Settings;
 using Notelo.Logic.Services.Tournaments;
@@ -36,6 +38,10 @@ public static class AppBootstrapper
 			.AddSingleton<IDatabaseService>(s => new DatabaseService(s))
 			.AddSingleton<ISettingsRepository>(s => new SettingsRepository(s))
 			.AddSingleton<ISettingsService>(s => new SettingsService(s))
+			.AddSingleton<IPlayersRepository>(s => new PlayersRepository(s))
+			.AddSingleton<IPlayersService>(s => new PlayersService(s))
+			.AddSingleton<IFederationsRepository>(s => new FederationsRepository(s))
+			.AddSingleton<IFederationsService>(s => new FederationsService(s))
 			.AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
 			.AddSingleton<ITournamentsService>(s => new TournamentsService(s))
 			.AddSingleton<IRatingsService>(s => new RatingsService(s))

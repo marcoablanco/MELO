@@ -25,6 +25,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		Name = string.Empty;
 		EditCommand = CreateCommand(EditAsync);
+		DeleteCommand = CreateCommand(DeleteAsync);
 		SearchPlayerCommand = CreateCommand(navigationService.GoToSearchPlayerForTournamentAsync);
 		ParticipationCommand = CreateCommand(navigationService.GoToParticipationDetailAsync);
 	}
@@ -33,6 +34,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	public partial string Name { get; private set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> EditCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> DeleteCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> SearchPlayerCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> ParticipationCommand { get; }
 
@@ -68,5 +70,36 @@ public partial class TournamentDetailViewModel : BaseViewModel
 			return;
 		}
 		await navigationService.GoToEditTournamentAsync(tournament);
+	}
+
+	private async Task DeleteAsync()
+	{
+		var confirmed = await alertService.ShowConfirmationAsync(Strings.Text.DetailTitle,
+																 Strings.Text.TournamentDeleteConfirm,
+																 Strings.Text.DeleteTournament,
+																 Strings.Text.Cancel);
+		if (!confirmed)
+			return;
+
+		try
+		{
+			await tournamentsService.DeleteAsync(tournamentId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Strings.Text.TournamentDeleteError);
+			return;
+		}
+
+		try
+		{
+			await navigationService.GoBackAsync();
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Strings.Text.TournamentDeleteNavigationError);
+		}
 	}
 }

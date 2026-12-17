@@ -10,6 +10,6 @@ public class FederationModel
 		Name = name;
 	}
 
-	public uint Id { get; }
-	public string Name { get; }
+	public uint Id { get; set; }
+	public string Name { get; set; }
 }

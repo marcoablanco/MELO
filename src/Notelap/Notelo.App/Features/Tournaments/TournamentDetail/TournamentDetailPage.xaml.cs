@@ -13,6 +13,7 @@ public partial class TournamentDetailPage
 
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Name, v => v.LblName.Text));
 		BtnEdit.Command = ViewModel.EditCommand;
+		BtnDelete.Command = ViewModel.DeleteCommand;
 		BtnSearchPlayer.Command = ViewModel.SearchPlayerCommand;
 		BtnParticipation.Command = ViewModel.ParticipationCommand;
 	}

@@ -14,4 +14,5 @@ public class PlayerDb
 	public string? Gender { get; set; }
 	public string? Club { get; set; }
 	public int FideKFactor { get; set; }
+	public bool IsFavorite { get; set; }
 }

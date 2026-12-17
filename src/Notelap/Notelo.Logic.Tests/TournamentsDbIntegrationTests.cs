@@ -259,6 +259,57 @@ public class TournamentsDbIntegrationTests
 		Assert.Empty(await service.SearchAsync(null));
 	}
 
+	[Fact]
+	public async Task DeleteTournamentRemovesTournamentDataButKeepsPlayers()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
+			context.Tournaments.Add(new TournamentDb { Id = 1, Name = "Open", StartDate = new DateOnly(2026, 1, 1) });
+			context.Participations.Add(new ParticipationDb { Id = 1, TournamentId = 1, PlayerId = 1 });
+			context.Rounds.Add(new RoundDb { Id = 1, TournamentId = 1, Number = 1 });
+			context.Games.Add(new GameDb { Id = 1, RoundId = 1 });
+			context.RoundResults.Add(new RoundResultDb
+			{
+				Id = 1,
+				TournamentId = 1,
+				RoundId = 1,
+				ParticipationId = 1,
+				GameId = 1,
+				GameSide = GameSideEnum.First
+			});
+			await context.SaveChangesAsync();
+		}
+
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
+			   .Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection()
+							 .AddSingleton(factory)
+							 .AddSingleton<ITournamentsRepository>(serviceProvider => new TournamentsRepository(serviceProvider))
+							 .BuildServiceProvider();
+		var service = new TournamentsService(services);
+
+		await service.DeleteAsync(1);
+
+		await using (var context = new ContextDb(options))
+		{
+			Assert.Empty(await context.Tournaments.ToListAsync());
+			Assert.Empty(await context.Participations.ToListAsync());
+			Assert.Empty(await context.Rounds.ToListAsync());
+			Assert.Empty(await context.Games.ToListAsync());
+			Assert.Empty(await context.RoundResults.ToListAsync());
+			Assert.Equal("Ana", (await context.Players.SingleAsync()).Name);
+		}
+
+		var missing = await Assert.ThrowsAsync<DbException>(() => service.DeleteAsync(1));
+		Assert.Equal(DbErrorEnum.NotFound, missing.Error);
+	}
+
 	private sealed class CommandCaptureInterceptor : DbCommandInterceptor
 	{
 		public List<string> Commands { get; } = new();

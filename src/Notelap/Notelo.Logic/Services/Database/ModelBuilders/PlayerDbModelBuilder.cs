@@ -11,5 +11,6 @@ public class PlayerDbModelBuilder : IEntityTypeConfiguration<PlayerDb>
 		builder.HasKey(player => player.Id);
 		builder.Property(player => player.Name).IsRequired();
 		builder.Property(player => player.FideKFactor).HasDefaultValue(20);
+		builder.Property(player => player.IsFavorite).HasDefaultValue(false);
 	}
 }

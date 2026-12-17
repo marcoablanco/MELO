@@ -1,6 +1,8 @@
 namespace Notelo.App.Services.Navigation;
 
 using Notelo.App.Features.Main;
+using Notelo.App.Features.Federations.EditFederation;
+using Notelo.App.Features.Federations.SearchFederation;
 using Notelo.App.Features.Players.EditPlayer;
 using Notelo.App.Features.Players.PlayerDetail;
 using Notelo.App.Features.Players.SearchPlayer;
@@ -77,6 +79,18 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.PlayerDetail);
 	}
 
+	public Task GoToSearchFederationAsync()
+	{
+		return Shell.Current.GoToAsync(Routes.SearchFederation);
+	}
+
+	public Task GoToEditFederationAsync(FederationModel? federation)
+	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<EditFederationPage, EditFederationViewModel>>();
+		route.GetPage().ViewModel.SetData(federation);
+		return Shell.Current.GoToAsync(Routes.EditFederation);
+	}
+
 	public Task GoToSearchPlayerAsync()
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>();
@@ -131,6 +145,10 @@ public class NavigationService : INavigationService
 							  serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>());
 		Routing.RegisterRoute(Routes.PlayerDetail,
 							  serviceProvider.GetRequiredService<RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>>());
+		Routing.RegisterRoute(Routes.SearchFederation,
+							  serviceProvider.GetRequiredService<RouteBuilder<SearchFederationPage, SearchFederationViewModel>>());
+		Routing.RegisterRoute(Routes.EditFederation,
+							  serviceProvider.GetRequiredService<RouteBuilder<EditFederationPage, EditFederationViewModel>>());
 	}
 
 }

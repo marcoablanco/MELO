@@ -10,6 +10,8 @@
 		<LabelControl x:Name="LblName" StyleType="Title" />
 		<ButtonControl x:Name="BtnEdit"
 					   Text="{Static strings:Text.EditTournament}" />
+		<ButtonControl x:Name="BtnDelete" StyleType="Secondary"
+					   Text="{Static strings:Text.DeleteTournament}" />
 		<ButtonControl x:Name="BtnSearchPlayer"
 					   Text="{Static strings:Text.SearchPlayer}" />
 		<ButtonControl x:Name="BtnParticipation"

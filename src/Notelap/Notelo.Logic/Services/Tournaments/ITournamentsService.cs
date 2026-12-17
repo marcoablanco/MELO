@@ -9,4 +9,5 @@ public interface ITournamentsService
 	Task<List<FederationModel>> GetNationalFederationsAsync();
 	Task<TournamentModel> GetAsync(uint id);
 	Task<uint> SaveAsync(TournamentModel tournament);
+	Task DeleteAsync(uint id);
 }

@@ -46,5 +46,10 @@
 	<data name="TournamentDuplicateError" xml:space="preserve"><value>Ya existe un torneo con este nombre.</value></data>
 	<data name="TournamentNotFoundError" xml:space="preserve"><value>No se ha podido guardar el torneo porque ya no existe.</value></data>
 	<data name="TournamentLoadError" xml:space="preserve"><value>No se han podido cargar los datos del torneo.</value></data>
+	<data name="DeleteTournament" xml:space="preserve"><value>Eliminar torneo</value></data>
+	<data name="TournamentDeleteConfirm" xml:space="preserve"><value>¿Eliminar este torneo y sus rondas, partidas y datos de participación? Los jugadores del catálogo se conservarán.</value></data>
+	<data name="TournamentDeleteError" xml:space="preserve"><value>No se ha podido eliminar el torneo.</value></data>
+	<data name="TournamentDeleteNavigationError" xml:space="preserve"><value>El torneo se ha eliminado, pero no se ha podido abrir la pantalla anterior.</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 	<data name="SelectTournament" xml:space="preserve"><value>Selecciona un torneo</value></data>
 </root>

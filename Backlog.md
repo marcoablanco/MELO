@@ -17,14 +17,19 @@ pantallas, no el estado de su implementación.
    Las migraciones se aplican al iniciar.
 2. El Dashboard muestra los torneos guardados y permite crearlos, buscarlos y
    abrirlos. Se pueden guardar y editar los datos del torneo; su detalle muestra
-   el nombre. El editor propone el K de FADA según el ritmo de juego y permite
-   modificarlo.
-3. Las pantallas de jugadores y participaciones son esqueletos navegables.
-   Los accesos de jugadores del Dashboard están deshabilitados y Ajustes está
-   vacío temporalmente.
-4. Se conservan servicios anteriores de descarga y cálculo, pero los cálculos
-   aún no están conectados al nuevo modelo. La app usa Application Insights y
-   solicita el consentimiento de analíticas cuando no está guardado.
+   el nombre y permite eliminar el torneo con sus datos dependientes, conservando
+   los jugadores del catálogo. El editor propone el K de FADA según el ritmo de
+   juego y permite modificarlo.
+3. El catálogo de jugadores ya tiene modelos, persistencia, búsqueda por nombre
+   o identificador, gestión de identificadores y favoritos; sus pantallas siguen
+   siendo esqueletos. La gestión de federaciones ya permite consultar, crear,
+   corregir nombres y eliminar federaciones no referenciadas.
+4. Ajustes permite consultar y cambiar el consentimiento de analíticas y acceder
+   a la gestión de federaciones. La política de privacidad y la revisión final de
+   analíticas siguen pendientes.
+5. Se conservan servicios anteriores de descarga y cálculo, pero los cálculos
+   aún no están conectados al nuevo modelo. No se consultan fuentes web
+   automáticamente.
 
 ## Features
 
@@ -37,7 +42,8 @@ todavía abiertas.
 **Interfaz**
 
 - [ ] Completar el detalle con los datos del torneo y sus participantes.
-- [ ] Permitir eliminar torneos.
+- [x] Permitir eliminar torneos, eliminando sus datos dependientes y conservando
+  los jugadores del catálogo.
 - [ ] Proponer los jugadores favoritos al crear un torneo para que el usuario
   decida cuáles añadir.
 - [ ] Mostrar en la lista la variación FIDE y nacional de cada participación
@@ -55,7 +61,9 @@ todavía abiertas.
 
 **Base de datos**
 
-- [ ] Revisar el acceso y la eliminación de los datos asociados al torneo.
+- [x] Revisar el acceso y la eliminación de los datos asociados al torneo; la
+  eliminación mediante el servicio y la conservación de jugadores están
+  cubiertas por pruebas de integración.
 
 El torneo guarda nombre, fecha de inicio obligatoria, fecha de fin y ubicación
 opcionales, ritmo de juego, validez FIDE, federación nacional opcional y K
@@ -66,18 +74,18 @@ o para ambos.
 
 **Interfaz**
 
-- [ ] Permitir consultar y añadir federaciones, corregir sus nombres e intentar
+- [x] Permitir consultar y añadir federaciones, corregir sus nombres e intentar
   eliminarlas con avisos claros.
 
 **Lógica**
 
-- [ ] Avisar de nombres duplicados y no permitir eliminar una federación en uso.
-- [ ] Reflejar las correcciones de nombre en jugadores, participaciones e
+- [x] Avisar de nombres duplicados y no permitir eliminar una federación en uso.
+- [x] Reflejar las correcciones de nombre en jugadores, participaciones e
   identificadores asociados.
 
 **Base de datos**
 
-- [ ] Completar el acceso al catálogo, que incluye inicialmente FIDE, FADA y
+- [x] Completar el acceso al catálogo, que incluye inicialmente FIDE, FADA y
   FEGAXA, y permite añadir otras federaciones.
 
 ### 3. Jugadores
@@ -93,7 +101,7 @@ o para ambos.
 
 **Lógica**
 
-- [ ] Reutilizar los datos de jugadores guardados al introducir o buscar su
+- [x] Reutilizar los datos de jugadores guardados al introducir o buscar su
   identificador. Mantener separados los registros sin identificador o
   potencialmente contradictorios, sin fusionarlos automáticamente.
 - [ ] Permitir fichas sin identificadores. Impedir eliminar un identificador
@@ -106,11 +114,11 @@ o para ambos.
 
 **Base de datos**
 
-- [ ] Completar el acceso a jugadores e identificadores: nombre, año de
+- [x] Completar el acceso a jugadores e identificadores: nombre, año de
   nacimiento, género y club opcionales, y K FIDE para nuevas participaciones,
   inicialmente 20.
-- [ ] Guardar si cada jugador es favorito.
-- [ ] Asociar cada identificador a su federación emisora, con un máximo de uno
+- [x] Guardar si cada jugador es favorito.
+- [x] Asociar cada identificador a su federación emisora, con un máximo de uno
   por jugador y federación, conservando solo el valor actual.
 
 Los identificadores sirven para buscar e identificar al jugador, no para
@@ -202,6 +210,13 @@ de concretar.
 
 ### 6. Cálculos de Elo
 
+**Bloqueo actual**
+
+No se implementarán ni conectarán cálculos automáticos FIDE/FADA hasta
+concretar y validar las fórmulas vigentes, los resultados especiales, las
+puntuaciones y las excepciones. El backlog no define esas reglas y no se deben
+inferir a partir de los servicios antiguos.
+
 **Interfaz**
 
 - [ ] Mostrar los cálculos de cualquier jugador, también durante el torneo y
@@ -235,7 +250,7 @@ el torneo. Se podrá valorar una caché de totales si fuera necesaria.
 
 **Interfaz**
 
-- [ ] Permitir modificar el consentimiento de analíticas desde Ajustes.
+- [x] Permitir modificar el consentimiento de analíticas desde Ajustes.
 - [ ] Preparar una política de privacidad accesible desde la app y su ficha de
   Google Play, que explique el almacenamiento local, las analíticas remotas y
   la posible exportación.
@@ -251,7 +266,8 @@ el torneo. Se podrá valorar una caché de totales si fuera necesaria.
 
 **Base de datos**
 
-- [ ] Revisar que los cambios de consentimiento se guarden y se apliquen.
+- [x] Revisar que los cambios de consentimiento se guarden y se apliquen desde
+  Ajustes.
 
 ### 8. Copias de seguridad y publicación
 

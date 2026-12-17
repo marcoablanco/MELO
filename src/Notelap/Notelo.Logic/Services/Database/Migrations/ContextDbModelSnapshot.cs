@@ -146,6 +146,11 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                     .HasColumnType("INTEGER")
                     .HasDefaultValue(20);
 
+                b.Property<bool>("IsFavorite")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER")
+                    .HasDefaultValue(false);
+
                 b.Property<string>("Gender")
                     .HasColumnType("TEXT");
 

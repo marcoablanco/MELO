@@ -1,0 +1,12 @@
+namespace Notelo.Logic.Services.Database.Repositories;
+
+using Notelo.Logic.Models;
+
+internal interface IPlayersRepository
+{
+	Task<List<PlayerModel>> SearchAsync(string? name);
+	Task<List<PlayerModel>> FindByIdentifierAsync(uint federationId, string identifier);
+	Task<PlayerModel?> GetAsync(uint id);
+	Task<uint> SaveAsync(PlayerModel player);
+	Task DeleteAsync(uint id);
+}

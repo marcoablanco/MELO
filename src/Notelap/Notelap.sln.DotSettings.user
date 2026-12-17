@@ -15,10 +15,8 @@
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=aabb4658_002De5a5_002D4032_002D9fed_002D5864cc6788a5/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Agent Session" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Or&gt;&#xD;
-    &lt;ProjectFile&gt;CD3E132A-14C4-4948-A335-C7587EF9C2F8/f:DashboardViewModelTests.cs&lt;/ProjectFile&gt;&#xD;
-    &lt;ProjectFile&gt;CD3E132A-14C4-4948-A335-C7587EF9C2F8/f:EditTournamentViewModelTests.cs&lt;/ProjectFile&gt;&#xD;
-    &lt;ProjectFile&gt;325EE750-5ACE-4A78-8C2B-2BD3B5C47B6D/f:AnalyticsServiceTests.cs&lt;/ProjectFile&gt;&#xD;
-    &lt;ProjectFile&gt;325EE750-5ACE-4A78-8C2B-2BD3B5C47B6D/f:SettingsDbIntegrationTests.cs&lt;/ProjectFile&gt;&#xD;
+    &lt;Project Location="Notelo.Logic.Tests" Presentation="&amp;lt;01.Tests&amp;gt;\&amp;lt;Notelo.Logic.Tests&amp;gt;" /&gt;&#xD;
+    &lt;Project Location="Notelo.App.Tests" Presentation="&amp;lt;Notelo.App.Tests&amp;gt;" /&gt;&#xD;
   &lt;/Or&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=02_002EPresentations_002FNotelo_002EApp_002FBases_002FStrings_002FText/@EntryIndexedValue">False</s:Boolean>

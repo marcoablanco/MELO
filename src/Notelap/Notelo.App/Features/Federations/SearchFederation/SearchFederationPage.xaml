@@ -1,0 +1,18 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Federations.SearchFederation"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Federations.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Federations.SearchFederation.SearchFederationPage"
+				 x:TypeArguments="feature:SearchFederationViewModel"
+				 Title="{x:Static strings:Text.SearchTitle}">
+	<VerticalStackLayout Padding="24" Spacing="12">
+		<PickerControl x:Name="PckFederations"
+					   Hint="{Static strings:Text.SearchTitle}" />
+		<ButtonControl x:Name="BtnCreate"
+					   Text="{Static strings:Text.CreateFederation}" />
+		<ButtonControl x:Name="BtnEdit" StyleType="Secondary"
+					   Text="{Static strings:Text.EditFederation}" />
+		<ButtonControl x:Name="BtnDelete" StyleType="Secondary"
+					   Text="{Static strings:Text.DeleteFederation}" />
+	</VerticalStackLayout>
+</BaseContentPage>

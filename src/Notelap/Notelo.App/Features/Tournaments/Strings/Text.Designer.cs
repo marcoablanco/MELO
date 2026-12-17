@@ -112,6 +112,26 @@ namespace Notelo.App.Features.Tournaments.Strings {
             get { return ResourceManager.GetString("SelectTournament", resourceCulture); }
         }
 
+        internal static string DeleteTournament {
+            get { return ResourceManager.GetString("DeleteTournament", resourceCulture); }
+        }
+
+        internal static string TournamentDeleteConfirm {
+            get { return ResourceManager.GetString("TournamentDeleteConfirm", resourceCulture); }
+        }
+
+        internal static string TournamentDeleteError {
+            get { return ResourceManager.GetString("TournamentDeleteError", resourceCulture); }
+        }
+
+        internal static string TournamentDeleteNavigationError {
+            get { return ResourceManager.GetString("TournamentDeleteNavigationError", resourceCulture); }
+        }
+
+        internal static string Cancel {
+            get { return ResourceManager.GetString("Cancel", resourceCulture); }
+        }
+
         internal static string EditDescription {
             get { return ResourceManager.GetString("EditDescription", resourceCulture); }
         }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="SearchTitle" xml:space="preserve"><value>Federaciones</value></data>
+	<data name="EditTitle" xml:space="preserve"><value>Editar federación</value></data>
+	<data name="NameHint" xml:space="preserve"><value>Nombre de la federación</value></data>
+	<data name="SelectFederation" xml:space="preserve"><value>Selecciona una federación</value></data>
+	<data name="CreateFederation" xml:space="preserve"><value>Añadir federación</value></data>
+	<data name="EditFederation" xml:space="preserve"><value>Editar</value></data>
+	<data name="DeleteFederation" xml:space="preserve"><value>Eliminar</value></data>
+	<data name="SaveFederation" xml:space="preserve"><value>Guardar federación</value></data>
+	<data name="DeleteConfirm" xml:space="preserve"><value>¿Eliminar esta federación? No se podrá si la usan torneos o identificadores de jugadores.</value></data>
+	<data name="DeleteInUse" xml:space="preserve"><value>Esta federación todavía se usa en un torneo o identificador de jugador.</value></data>
+	<data name="DuplicateError" xml:space="preserve"><value>Ya existe una federación con ese nombre.</value></data>
+	<data name="LoadError" xml:space="preserve"><value>No se han podido cargar las federaciones.</value></data>
+	<data name="SaveError" xml:space="preserve"><value>No se ha podido guardar la federación.</value></data>
+	<data name="DeleteError" xml:space="preserve"><value>No se ha podido eliminar la federación.</value></data>
+	<data name="NameRequired" xml:space="preserve"><value>Indica el nombre de la federación.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>Aceptar</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+</root>

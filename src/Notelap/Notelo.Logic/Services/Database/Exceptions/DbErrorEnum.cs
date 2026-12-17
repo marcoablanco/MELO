@@ -4,5 +4,6 @@ public enum DbErrorEnum
 {
 	Unknown,
 	Duplicate,
-	NotFound
+	NotFound,
+	InUse
 }

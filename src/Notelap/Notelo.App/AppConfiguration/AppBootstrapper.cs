@@ -1,6 +1,8 @@
 namespace Notelo.App.AppConfiguration;
 
 using Notelo.App.Features.Main;
+using Notelo.App.Features.Federations.EditFederation;
+using Notelo.App.Features.Federations.SearchFederation;
 using Notelo.App.Features.ExtendedSplash;
 using Notelo.App.Features.Dashboard;
 using Notelo.App.Features.Players.EditPlayer;
@@ -79,7 +81,13 @@ public static class AppBootstrapper
 			   .AddTransient(s => new EditPlayerPage(s))
 			   .AddTransient(s => new EditPlayerViewModel(s))
 			   .AddTransient(s => new PlayerDetailPage(s))
-			   .AddTransient(s => new PlayerDetailViewModel(s));
+			   .AddTransient(s => new PlayerDetailViewModel(s))
+
+			   // Federations
+			   .AddTransient(s => new SearchFederationPage(s))
+			   .AddTransient(s => new SearchFederationViewModel(s))
+			   .AddTransient(s => new EditFederationPage(s))
+			   .AddTransient(s => new EditFederationViewModel(s));
 	}
 
 	private static IServiceCollection RegisterServices(this IServiceCollection services)
@@ -96,6 +104,8 @@ public static class AppBootstrapper
 			   .AddSingleton(s => new RouteBuilder<EditParticipationPage, EditParticipationViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<EditPlayerPage, EditPlayerViewModel>(s))
-			   .AddSingleton(s => new RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>(s));
+			   .AddSingleton(s => new RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<SearchFederationPage, SearchFederationViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<EditFederationPage, EditFederationViewModel>(s));
 	}
 }

@@ -6,4 +6,18 @@
 				 x:TypeArguments="settings:SettingsViewModel"
 				 Title="{x:Static strings:Text.Title}">
 
+	<VerticalStackLayout Padding="24" Spacing="16">
+		<LabelControl StyleType="Bold"
+					  Text="{Static strings:Text.AnalyticsTitle}" />
+		<Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+			<LabelControl Text="{Static strings:Text.AnalyticsDescription}"
+						  VerticalOptions="Center" />
+			<Switch x:Name="SwtAnalyticsConsent" Grid.Column="1" />
+		</Grid>
+		<ButtonControl x:Name="BtnSave"
+					   Text="{Static strings:Text.SaveChanges}" />
+		<ButtonControl x:Name="BtnFederations" StyleType="Secondary"
+					   Text="{Static strings:Text.ManageFederations}" />
+	</VerticalStackLayout>
+
 </BaseContentPage>

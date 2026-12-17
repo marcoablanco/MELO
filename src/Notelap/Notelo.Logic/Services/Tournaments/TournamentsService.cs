@@ -49,4 +49,9 @@ internal class TournamentsService : ITournamentsService
 
 		return await repository.SaveAsync(tournament);
 	}
+
+	public Task DeleteAsync(uint id)
+	{
+		return repository.DeleteAsync(id);
+	}
 }

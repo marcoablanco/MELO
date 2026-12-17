@@ -95,6 +95,12 @@ namespace Notelo.App.Features.Settings.Strings {
                 return ResourceManager.GetString("AnalyticsDeclined", resourceCulture);
             }
         }
+
+        internal static string AnalyticsDescription {
+            get {
+                return ResourceManager.GetString("AnalyticsDescription", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a Usage analytics.
@@ -120,6 +126,24 @@ namespace Notelo.App.Features.Settings.Strings {
         internal static string ErrorTitle {
             get {
                 return ResourceManager.GetString("ErrorTitle", resourceCulture);
+            }
+        }
+
+        internal static string LoadError {
+            get {
+                return ResourceManager.GetString("LoadError", resourceCulture);
+            }
+        }
+
+        internal static string ManageFederations {
+            get {
+                return ResourceManager.GetString("ManageFederations", resourceCulture);
+            }
+        }
+
+        internal static string SaveChanges {
+            get {
+                return ResourceManager.GetString("SaveChanges", resourceCulture);
             }
         }
         

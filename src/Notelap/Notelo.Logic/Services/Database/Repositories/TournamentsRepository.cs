@@ -84,4 +84,13 @@ internal class TournamentsRepository : ITournamentsRepository
 		}
 		return entity.Id;
 	}
+
+	public async Task DeleteAsync(uint id)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var tournament = await context.Tournaments.FindAsync(id)
+			?? throw new DbException(DbErrorEnum.NotFound, $"Tournament {id} was not found.");
+		context.Tournaments.Remove(tournament);
+		await context.SaveChangesAsync();
+	}
 }

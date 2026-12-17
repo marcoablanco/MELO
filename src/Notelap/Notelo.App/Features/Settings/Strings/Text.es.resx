@@ -8,9 +8,13 @@
 	<data name="AnalyticsTitle" xml:space="preserve"><value>Analíticas de uso</value></data>
 	<data name="AnalyticsAllowed" xml:space="preserve"><value>Las analíticas de uso están permitidas.</value></data>
 	<data name="AnalyticsDeclined" xml:space="preserve"><value>Las analíticas de uso están rechazadas.</value></data>
+	<data name="AnalyticsDescription" xml:space="preserve"><value>Permite enviar eventos de uso anónimos. Los errores técnicos se envían independientemente de esta decisión.</value></data>
 	<data name="AnalyticsAccept" xml:space="preserve"><value>Permitir</value></data>
 	<data name="AnalyticsDecline" xml:space="preserve"><value>Rechazar</value></data>
+	<data name="ManageFederations" xml:space="preserve"><value>Gestionar federaciones</value></data>
+	<data name="SaveChanges" xml:space="preserve"><value>Guardar decisión</value></data>
 	<data name="ErrorTitle" xml:space="preserve"><value>Error de ajustes</value></data>
+	<data name="LoadError" xml:space="preserve"><value>No se han podido cargar los ajustes.</value></data>
 	<data name="SaveError" xml:space="preserve"><value>No se ha podido guardar tu decisión. Vuelve a intentarlo.</value></data>
 	<data name="Dismiss" xml:space="preserve"><value>Aceptar</value></data>
 </root>

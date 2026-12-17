@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+	<resheader name="version"><value>2.0</value></resheader>
+	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+	<resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+	<data name="SearchTitle" xml:space="preserve"><value>Federations</value></data>
+	<data name="EditTitle" xml:space="preserve"><value>Edit federation</value></data>
+	<data name="NameHint" xml:space="preserve"><value>Federation name</value></data>
+	<data name="SelectFederation" xml:space="preserve"><value>Select a federation</value></data>
+	<data name="CreateFederation" xml:space="preserve"><value>Add federation</value></data>
+	<data name="EditFederation" xml:space="preserve"><value>Edit</value></data>
+	<data name="DeleteFederation" xml:space="preserve"><value>Delete</value></data>
+	<data name="SaveFederation" xml:space="preserve"><value>Save federation</value></data>
+	<data name="DeleteConfirm" xml:space="preserve"><value>Delete this federation? Existing tournaments and player identifiers that use it prevent deletion.</value></data>
+	<data name="DeleteInUse" xml:space="preserve"><value>This federation is still used by a tournament or player identifier.</value></data>
+	<data name="DuplicateError" xml:space="preserve"><value>A federation with this name already exists.</value></data>
+	<data name="LoadError" xml:space="preserve"><value>Federations could not be loaded.</value></data>
+	<data name="SaveError" xml:space="preserve"><value>The federation could not be saved.</value></data>
+	<data name="DeleteError" xml:space="preserve"><value>The federation could not be deleted.</value></data>
+	<data name="NameRequired" xml:space="preserve"><value>Enter a federation name.</value></data>
+	<data name="Dismiss" xml:space="preserve"><value>OK</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+</root>
