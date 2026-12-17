@@ -42,6 +42,8 @@ Cuando generes clases C#, sigue este orden:
 ## Nomenclatura de campos
 
 - Los campos privados usan `camelCase`, sin guion bajo ni otro prefijo.
+- Los nombres de variables y campos de servicios conservan el sufijo `Service`
+  para identificar su función, por ejemplo `analyticsService`, no `analytics`.
 
 ## Inicialización de propiedades
 

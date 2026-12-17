@@ -32,14 +32,14 @@ public class SettingsDbIntegrationTests
 			.AddSingleton<ISettingsRepository>(s => new SettingsRepository(s))
 			.BuildServiceProvider();
 
-		var settings = new SettingsService(services);
-		Assert.Null(await settings.GetAnalyticsConsentAsync());
-		await settings.SetAnalyticsConsentAsync(initialConsent);
+		var settingsService = new SettingsService(services);
+		Assert.Null(await settingsService.GetAnalyticsConsentAsync());
+		await settingsService.SetAnalyticsConsentAsync(initialConsent);
 
-		var reloaded = new SettingsService(services);
-		Assert.Equal(initialConsent, await reloaded.GetAnalyticsConsentAsync());
-		await reloaded.SetAnalyticsConsentAsync(!initialConsent);
-		Assert.Equal(!initialConsent, await settings.GetAnalyticsConsentAsync());
+		var reloadedSettingsService = new SettingsService(services);
+		Assert.Equal(initialConsent, await reloadedSettingsService.GetAnalyticsConsentAsync());
+		await reloadedSettingsService.SetAnalyticsConsentAsync(!initialConsent);
+		Assert.Equal(!initialConsent, await settingsService.GetAnalyticsConsentAsync());
 
 		await using var verification = new ContextDb(options);
 		var saved = Assert.Single(await verification.Settings.ToListAsync());

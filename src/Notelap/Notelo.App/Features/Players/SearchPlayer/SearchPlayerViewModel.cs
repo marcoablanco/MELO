@@ -5,11 +5,11 @@ using Notelo.App.Services.Navigation;
 
 public class SearchPlayerViewModel : BaseViewModel
 {
-	private readonly INavigationService navigation;
+	private readonly INavigationService navigationService;
 
 	public SearchPlayerViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		navigation = serviceProvider.GetRequiredService<INavigationService>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		OpenCommand = CreateCommand(OpenAsync);
 		CreatePlayerCommand = CreateCommand(CreateAsync);
 	}
@@ -27,16 +27,16 @@ public class SearchPlayerViewModel : BaseViewModel
 	private Task OpenAsync()
 	{
 		if (ForTournament)
-			return navigation.GoToEditParticipationAsync();
+			return navigationService.GoToEditParticipationAsync();
 
-		return navigation.GoToPlayerDetailAsync();
+		return navigationService.GoToPlayerDetailAsync();
 	}
 
 	private Task CreateAsync()
 	{
 		if (ForTournament)
-			return navigation.GoToEditPlayerForTournamentAsync();
+			return navigationService.GoToEditPlayerForTournamentAsync();
 
-		return navigation.GoToEditPlayerAsync();
+		return navigationService.GoToEditPlayerAsync();
 	}
 }

@@ -11,21 +11,21 @@ using ReactiveUI.SourceGenerators;
 
 public partial class DashboardViewModel : BaseViewModel
 {
-	private readonly INavigationService navigation;
+	private readonly INavigationService navigationService;
 	private readonly ITournamentsService tournamentsService;
-	private readonly IAlertService alerts;
-	private readonly IAnalyticsService analytics;
+	private readonly IAlertService alertService;
+	private readonly IAnalyticsService analyticsService;
 
 	public DashboardViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		navigation = serviceProvider.GetRequiredService<INavigationService>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
-		alerts = serviceProvider.GetRequiredService<IAlertService>();
-		analytics = serviceProvider.GetRequiredService<IAnalyticsService>();
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		Tournaments = new List<ResumeTournamentUIModel>();
-		CreateTournamentCommand = CreateCommand(navigation.GoToCreateTournamentAsync);
-		SearchTournamentCommand = CreateCommand(navigation.GoToSearchTournamentAsync);
-		SettingsCommand = CreateCommand(navigation.GoToSettingsAsync);
+		CreateTournamentCommand = CreateCommand(navigationService.GoToCreateTournamentAsync);
+		SearchTournamentCommand = CreateCommand(navigationService.GoToSearchTournamentAsync);
+		SettingsCommand = CreateCommand(navigationService.GoToSettingsAsync);
 		OpenTournamentCommand = CreateCommand<uint>(OpenTournamentAsync);
 	}
 
@@ -54,8 +54,8 @@ public partial class DashboardViewModel : BaseViewModel
 		}
 		catch (Exception exception)
 		{
-			analytics.SendError(exception);
-			await alerts.ShowToastAsync(Text.LoadError);
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.LoadError);
 		}
 	}
 
@@ -63,12 +63,12 @@ public partial class DashboardViewModel : BaseViewModel
 	{
 		try
 		{
-			await navigation.GoToTournamentDetailAsync(id);
+			await navigationService.GoToTournamentDetailAsync(id);
 		}
 		catch (Exception exception)
 		{
-			analytics.SendError(exception);
-			await alerts.ShowToastAsync(Text.OpenError);
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.OpenError);
 		}
 	}
 

@@ -1,377 +1,296 @@
-# Alcance y backlog de Notelo
-
-Este documento es un punto de partida para acordar el alcance y priorizar el
-trabajo. Las decisiones pendientes no se consideran requisitos aprobados.
-
-El [esquema de navegación](Navegacion.md) recoge las pantallas y transiciones
-actuales; deberá revisarse para adaptarlo al nuevo alcance.
-
-## Plan de adaptación
-
-1. Definir el modelo de jugadores, torneos, participaciones y partidas, y
-   acordar sus relaciones, identificadores y datos necesarios.
-2. Completar y conectar la base de datos del modelo acordado, conservando el
-   Elo de cada participación por separado.
-3. Adaptar el acceso a datos y los flujos manuales de creación, edición y
-   búsqueda para que no dependan de las integraciones web.
-4. Revisar las reglas de cálculo, los datos necesarios y la actualización de
-   las variaciones cuando se editen los datos.
-5. Concretar y validar las reglas aún pendientes antes de conectar los flujos.
-
-Durante la adaptación de la base de datos, revisar qué servicios y features
-dependen del modelo anterior. Si es necesario, desconectar temporalmente los
-flujos afectados para poder trabajar en el nuevo modelo sin fingir que
-funcionan; conservar el código útil y mantener la solución compilable. Después
-habrá que revisar y adaptar sus servicios, ViewModels, pantallas y navegación
-al nuevo alcance, y volver a conectar los flujos que correspondan.
-
-La feature anterior de torneos y las pantallas de perfiles se han retirado.
-Las nuevas pantallas son un esqueleto navegable: no buscan, crean, modifican
-ni guardan datos; importar y exportar siguen pendientes. Queda por implementar
-y conectar cada flujo al nuevo modelo.
-
-Se han retirado los servicios, repositorios y migraciones del modelo anterior
-de perfiles y torneos. La descarga y los cálculos se conservan; el cálculo ya
-no guarda resultados en la base de datos.
-
-El esquema nuevo tiene una migración inicial y utiliza `notelo.db`; no migra
-ni elimina el antiguo `notelo.db`. Conserva la tabla de ajustes, pero una base
-nueva vuelve a solicitar el consentimiento. Solo existe el repositorio de
-ajustes; los demás se añadirán cuando hagan falta.
-
-Ajustes está vacío temporalmente y no permite modificar el consentimiento de
-analíticas. La solicitud inicial de consentimiento sigue activa.
-
-### Modelo de datos en definición
-
-1. Distinguir jugadores, torneos, participaciones y partidas.
-2. Guardar cada partida entre dos jugadores como un único registro compartido
-   por sus dos participaciones, incluidas las anónimas. Los cambios se
-   reflejan para ambos jugadores.
-3. Permitir guardar los rivales como jugadores cuando el usuario quiera.
-   También se podrá seleccionar un rival anónimo e introducir su Elo sin
-   tener que guardarlo en el catálogo de jugadores. Los anónimos aparecerán
-   como participantes del torneo y podrán vincularse más adelante a un
-   jugador para dejar de ser anónimos.
-4. Guardar el nombre y los identificadores del jugador, cada uno asociado a
-   la federación que lo emite. Permitir buscarlo por esos datos. No fusionar
-   automáticamente registros sin identificador ni registros potencialmente
-   contradictorios.
-5. Guardar un factor K común para la federación nacional seleccionada en el
-   torneo y permitir un valor específico por participación. Si la participación
-   no tiene uno propio, utilizar el del torneo. Cada federación puede tener
-   reglas y valores de K diferentes.
-6. Al seleccionar un jugador guardado como rival, añadirlo al torneo como
-   participante si todavía no lo está.
-7. Si se vincula un participante anónimo a un jugador que ya participa en
-   el torneo, avisar y dejar que el usuario revise y resuelva la duplicidad;
-   no fusionar las participaciones automáticamente.
-8. El Elo corresponde al jugador en cada torneo y no cambia automáticamente
-   durante este. Se puede corregir: al hacerlo, conservar las partidas y sus
-   resultados, invalidar los cálculos afectados, incluidos los de sus rivales,
-   y recalcularlos automáticamente cuando haya datos suficientes.
-9. Guardar las fechas y la ubicación como datos comunes del torneo, no de
-   cada participación. La fecha de inicio será obligatoria.
-10. Al añadir un jugador conocido a otro torneo, proponer el Elo inicial
-    guardado en su última participación anterior, según la fecha de inicio
-    del torneo, sin sumarle la variación estimada, y permitir que el usuario
-    lo corrija. No utilizar participaciones de torneos posteriores; si falta
-    un Elo en esa participación, dejarlo vacío.
-11. Al modificar otros datos que afectan a los cálculos, como el resultado
-    de una partida o el factor K, invalidar los cálculos afectados y
-    recalcularlos automáticamente cuando haya datos suficientes, conservando
-    las partidas y sus resultados.
-12. Mantener el factor K FIDE independiente del de FADA y de los posibles
-    sistemas futuros. El jugador guarda un K FIDE para proponerlo en nuevas
-    participaciones, inicialmente 20. Si el usuario guarda otro K en una
-    participación, sea mayor o menor, se actualiza el K del jugador con ese
-    valor para proponerlo en futuras participaciones. Los cálculos usan el K
-    guardado en cada participación, sin alterar los torneos anteriores.
-13. Al eliminar un jugador del catálogo, conservar sus participaciones como
-    anónimas, junto con sus partidas y datos.
-14. Al eliminar un torneo, eliminar sus participaciones, partidas y cálculos,
-    pero conservar los jugadores en el catálogo.
-15. Al quitar un jugador de un torneo, conservar sus partidas y convertir su
-    participación en anónima, sin eliminarlo del catálogo. La participación
-    anónima no conserva los identificadores del jugador.
-16. Permitir que un jugador tenga identificadores nacionales de varias
-    federaciones, cada uno asociado a la federación que lo emite, con un
-    máximo de uno por federación. Esta federación no tiene por qué coincidir
-    con la del jugador. Conservar solo el identificador actual, sin guardar
-    versiones anteriores.
-17. Si un identificador de jugador ya existe, avisar y permitir revisar los
-    registros sin fusionarlos automáticamente.
-18. Mostrar el nombre actual del jugador también en sus torneos anteriores.
-    Los identificadores por federación sirven para identificarlo y buscarlo,
-    no para determinar los sistemas de Elo calculados en un torneo. Queda
-    pendiente para más adelante cómo conservar históricamente sus
-    federaciones de pertenencia, que pueden ser varias; no se añadirá una
-    tabla para ese histórico en el modelo inicial.
-19. Registrar también rondas sin partida, como descansos o incomparecencias,
-    sin exigir un rival cuando no lo haya. Queda pendiente decidir cómo
-    afectan a cada cálculo.
-20. Un jugador no puede enfrentarse dos veces a la misma persona en el mismo
-    torneo.
-21. Cada partida corresponde a una ronda del torneo. Una participación solo
-    puede tener un resultado en cada ronda, tenga partida o no.
-22. Contemplar resultados distintos de victoria, tablas y derrota en partidas
-    disputadas: registrar también los byes asignados por emparejamiento, los
-    solicitados y las rondas sin puntos, así como las incomparecencias.
-    Distinguir el motivo, los puntos obtenidos y si hubo partida disputada;
-    los byes no requieren rival y una incomparecencia puede tenerlo. Las
-    puntuaciones y sus efectos en el Elo dependen de las reglas aplicables y
-    quedan pendientes de concretar.
-23. Guardar las variaciones de Elo por partida y jugador, y obtener el total
-    de la participación sumándolas al consultar, sin guardar un total
-    duplicado. Si el rendimiento lo requiere, valorar una caché más adelante.
-24. Calcular automáticamente las variaciones cuando estén disponibles todos
-    los datos necesarios y el resultado sea aplicable.
-25. El Elo es obligatorio para todos los participantes y sistemas aplicables
-    al torneo; un valor de `0` indica que el jugador todavía no tiene Elo en
-    ese sistema.
-26. Permitir registrar un emparejamiento con el resultado pendiente.
-27. Mientras haya resultados pendientes, mostrar la suma de las variaciones
-    ya calculadas, sin esperar a que se resuelvan esos emparejamientos.
-28. En una partida compartida, introducir un único resultado del que se
-    derivan los resultados de ambos jugadores, evitando contradicciones.
-29. Determinar si cada resultado computa para cada sistema de Elo según lo
-    ocurrido y las reglas aplicables, y permitir al usuario establecer una
-    excepción manual por sistema, tanto para incluirlo como para excluirlo.
-    En partidas compartidas, la excepción se aplica por igual a ambos
-    jugadores y se conserva al editar la partida hasta que el usuario la
-    cambie o vuelva al modo automático. La representación de esa excepción
-    y las reglas concretas quedan pendientes.
-30. En una incomparecencia con rival, registrar quién no se presentó además
-    del resultado en puntos; contemplar que falten ambos jugadores.
-31. Al registrar un bye, proponer puntos según su tipo y permitir que el
-    usuario los modifique. Las puntuaciones predeterminadas quedan pendientes
-    de concretar según las reglas aplicables.
-32. Permitir que el usuario añada federaciones que no aparezcan en la app.
-    Al corregir el nombre de una federación, reflejarlo en todos los
-    jugadores, participaciones e identificadores asociados. No permitir
-    eliminar una federación mientras esté en uso y avisar si se intenta
-    añadir otra con el mismo nombre.
-33. Para jugar un torneo de una federación, el jugador debe tener el
-    identificador correspondiente: FIDE para un torneo FIDE y FADA para
-    uno FADA. Como excepción, se permiten rivales anónimos sin identificador.
-    Se puede crear una ficha sin identificadores y completar los necesarios
-    antes de añadir al jugador a un torneo. Si el torneo cuenta para FIDE y
-    FADA, se exigen ambos identificadores a los jugadores no anónimos. La
-    misma validación se aplica al vincular un anónimo a un jugador. No se
-    permite eliminar un identificador mientras sea necesario para algún
-    torneo en el que participa. Si se añade un sistema de Elo al torneo, no
-    se permite guardar el cambio hasta que los jugadores no anónimos tengan
-    los identificadores necesarios y todos los participantes, incluidos los
-    anónimos, tengan el Elo correspondiente.
-34. Al quitar un sistema de Elo de un torneo, conservar los Elo de los
-    participantes, pero borrar los cálculos de ese sistema. Al volver a
-    activarlo, proponer los Elo conservados y permitir corregirlos.
-35. Mantener independientes los datos FIDE y nacionales. El torneo admite
-    una federación nacional del catálogo y guarda su K asociado; puede ser
-    válido también para FIDE. Las participaciones y los cálculos admiten
-    inicialmente FADA; incorporar las reglas de otra federación requerirá
-    adaptar esas partes, sin asumir que comparte las reglas de FADA.
-36. Guardar los identificadores en una tabla que relacione al jugador con la
-    federación emisora y el número. El catálogo incluye inicialmente FIDE,
-    FADA y FEGAXA, además de las federaciones que se añadan más adelante.
-37. Guardar las variaciones calculadas de cada jugador en su resultado de
-    ronda, en campos separados para FIDE y FADA.
-38. Guardar las excepciones manuales de cómputo en la partida compartida,
-    con opciones independientes para FIDE y FADA.
-39. Guardar opcionalmente el año de nacimiento y el género del jugador.
-40. Guardar opcionalmente el club tanto en la ficha del jugador como en cada
-    participación.
-
-#### Propuesta de relaciones de la base de datos
-
-El esquema inicial implementa estas entidades y relaciones. Las reglas de
-negocio que requieren consultar varios registros se completarán al conectar
-los servicios; todavía no son flujos funcionales.
-
-```mermaid
-flowchart LR
-    Jugador["Jugador"] -->|"0..1:N"| Participacion["Participación"]
-    Jugador -->|"1:N"| Identificador["Identificador de jugador"]
-    Federacion["Federación"] -->|"1:N"| Identificador
-    Federacion -->|"0..1:N"| Torneo
-    Torneo["Torneo"] -->|"1:N"| Participacion
-    Torneo -->|"1:N"| Ronda["Ronda"]
-    Ronda -->|"1:N"| Resultado["Resultado de ronda"]
-    Participacion -->|"1:N"| Resultado
-    Ronda -->|"1:N"| Partida["Partida"]
-    Partida -->|"0..1:2"| Resultado
-```
-
-Las etiquetas indican las cardinalidades en el orden origen:destino. Cada
-participación tiene cero o un jugador: si es anónima, no tiene ninguno. Cada
-resultado tiene cero o una partida: un bye no tiene partida; cada partida
-tiene exactamente dos resultados.
-
-1. Un **jugador** puede participar en varios torneos. Una participación está
-   vinculada a un jugador o es anónima, pero siempre pertenece a un torneo.
-2. Un **torneo** puede tener varios participantes. Un jugador guardado no
-   debe tener dos participaciones en el mismo torneo.
-3. Un **identificador** relaciona un jugador con la federación que lo emite.
-   Un jugador puede tener varios, pero como máximo uno por federación. FIDE
-   FADA y FEGAXA figuran inicialmente en el catálogo de federaciones, al que el
-   usuario podrá añadir otras.
-4. Una **ronda** pertenece a un torneo y tiene su número. Puede contener
-   varias partidas y resultados de ronda.
-5. Un **resultado de ronda** relaciona una participación con una ronda. En
-   una partida compartida, su resultado se deriva del resultado único de la
-   partida; en un bye, registra lo ocurrido y los puntos obtenidos sin
-   necesitar partida ni rival. Una participación solo puede tener un
-   resultado por ronda. Guarda por separado sus variaciones FIDE y FADA;
-   los totales se obtienen sumando las variaciones disponibles.
-6. Una **partida** representa un emparejamiento mediante un único registro
-   compartido, vinculado a los resultados de dos participaciones distintas
-   de la misma ronda y torneo. Puede reflejar una incomparecencia sin que se
-   haya disputado la partida. Los resultados deben ser coherentes y dos
-   participantes no pueden enfrentarse más de una vez en el mismo torneo.
-   Contiene las excepciones manuales de cómputo para FIDE y FADA, que se
-   aplican a ambos jugadores.
-
-##### Campos propuestos por tabla
-
-Son los campos principales acordados hasta ahora; los cálculos y sus reglas
-podrían requerir otros datos.
-Cada tabla tendrá una clave primaria `uint`; las referencias indican relaciones
-con otras tablas.
-
-| Tabla | Campos principales |
-|---|---|
-| **Jugador** | Id, nombre, año de nacimiento opcional, género opcional, club opcional y K FIDE para nuevas participaciones (inicialmente 20). |
-| **Federación** | Id y nombre. |
-| **Identificador de jugador** | Id, referencia al jugador, referencia a la federación emisora y número de identificación. |
-| **Torneo** | Id, nombre, fecha de inicio, fecha de fin opcional, ubicación opcional, ritmo de juego, si es válido para FIDE, federación nacional opcional y factor K nacional común opcional. |
-| **Participación** | Id, referencia al torneo, referencia opcional al jugador, club opcional, Elo FIDE y FADA y factores K FIDE y FADA personalizables. |
-| **Ronda** | Id, referencia al torneo y número de ronda. |
-| **Partida** | Id, referencia a la ronda, resultado compartido, datos de incomparecencia y excepciones de cómputo para FIDE y FADA. |
-| **Resultado de ronda** | Id, referencias a la ronda y a la participación, referencia opcional a la partida, datos del bye y variaciones FIDE y FADA del jugador. |
-
-El Elo es obligatorio para los sistemas aplicables al torneo y `0` significa
-que el jugador no tiene Elo en ese sistema. El K FIDE del jugador se propone
-al crear una participación; los cálculos usan el K de la participación. El K
-FADA propio es opcional: si no se personaliza, se usa el del torneo cuando
-la federación nacional del torneo es FADA. El
-resultado de una partida puede estar pendiente; las variaciones se calculan
-cuando proceda. El club se guarda como texto y los tipos de bye quedan por
-concretar. En el esquema inicial, los Elo son opcionales
-para conservarlos al desactivar un sistema; la obligatoriedad según el torneo
-se validará al conectar los servicios.
-
-La partida guarda un resultado explícito desde la perspectiva del primer
-participante; los resultados de ronda indican si corresponden al primero o al
-segundo. Las excepciones de cómputo son opcionales: `null` representa el
-modo automático. Las comprobaciones de exactamente dos participantes por
-partida, rivales repetidos y coherencia de resultados e incomparecencias
-quedan pendientes en la lógica de aplicación.
-
-Queda pendiente concretar los tipos de resultado, su puntuación y sus efectos
-en cada cálculo.
-
-##### Ejemplo: una partida y un bye
-
-En la primera ronda de un torneo, Ana juega contra Luis y un tercer
-participante recibe un bye:
-
-| Registro | Relación | Resultado |
-|---|---|---|
-| Partida | Ronda 1 | Ana gana a Luis |
-| Resultado de ronda | Ana, ronda 1 y la partida | Victoria, derivada de la partida |
-| Resultado de ronda | Luis, ronda 1 y la misma partida | Derrota, derivada de la partida |
-| Resultado de ronda | Tercer participante, ronda 1, sin partida | Bye y puntos concedidos |
-
-Cada jugador, incluido el participante anónimo si lo hubiera, tiene una
-participación en ese torneo. Sus variaciones de Elo se guardan por separado
-en sus resultados de ronda cuando corresponda.
-
-Los Elo y factores K FIDE y FADA se guardarán por participación. El torneo
-guarda un K común vinculado a su federación nacional. Los cálculos de FEGAXA
-y otras federaciones requieren definir e implementar sus propias reglas;
-seleccionarlas no implica que esos cálculos estén disponibles.
-
-Queda pendiente concretar las reglas de cálculo y la forma de conservar el
-histórico de federaciones de pertenencia del jugador. Los ajustes generales
-existentes no se muestran; no se propone eliminarlos.
+# Backlog de Notelo
 
 ## Objetivo
 
-Crear una aplicación de uso personal que calcule cuánto Elo FIDE y Elo nacional
-gana o pierde un jugador en cada torneo, a partir de datos introducidos
-manualmente. Las funciones principales funcionarán sin conexión y los datos se
-guardarán localmente, sin servidor propio.
+Crear una aplicación personal para Android e iOS que permita introducir
+torneos, jugadores y partidas y calcular la variación de Elo FIDE y nacional.
+Los datos se guardan localmente, sin servidor propio, y las funciones
+principales deben funcionar sin conexión.
 
-Más adelante, la aplicación podrá aprovechar los datos almacenados para
-realizar cálculos conjuntos de varios torneos.
+El [esquema de navegación](Navegacion.md) describe la idea general de las
+pantallas, no el estado de su implementación.
 
-## Alcance inicial acordado
+## Estado actual
 
-1. Permitir que el usuario consulte los cálculos de cualquier jugador de un
-   torneo.
-2. Introducir y editar manualmente los torneos y los datos necesarios para los
-   cálculos, incluidas las partidas y los datos de los rivales.
-3. En la lista de torneos, mostrar la variación de Elo FIDE y nacional de cada
-   participación si el cálculo está disponible; dejar vacío el campo
-   correspondiente cuando aún no se haya calculado.
-4. Al introducir el identificador de un jugador guardado localmente, recuperar
-   sus datos para reutilizarlos. Mantener separados los registros sin
-   identificador, sin asumir que pertenecen a la misma persona, y no fusionar
-   automáticamente registros contradictorios o potencialmente duplicados.
-5. Guardar el Elo FIDE y el Elo nacional por jugador y torneo, ya que pueden
-   cambiar entre torneos. Cada participación conserva su propio Elo y sus
-   cálculos; recuperar un jugador no debe sobrescribir el Elo de otros torneos.
-6. Calcular la variación de Elo FIDE y de Elo nacional por torneo. Permitir
-   también el cálculo durante un torneo en curso, con los datos disponibles.
-7. Permitir seleccionar una federación nacional del catálogo, además de FIDE,
-   o utilizar solo uno de ambos. El K nacional se asocia a la federación
-   seleccionada. Calcular el factor K de FADA en función del tiempo de juego y
-   permitir que el usuario lo modifique; las reglas de FEGAXA y otras
-   federaciones quedan pendientes.
-8. Permitir editar y eliminar datos de jugadores y torneos locales. Revisar las
-   copias de seguridad de Android y explicar qué datos se conservan o se eliminan.
-9. Ocultar las funcionalidades de búsqueda, descarga, actualización y demás
-   integraciones basadas en scraping. No consultar fuentes web automáticamente
-   en el nuevo alcance.
-10. Preparar una política de privacidad accesible desde la aplicación y su
-    ficha de Google Play, que explique el almacenamiento local, la posible
-    exportación y las analíticas remotas que se incorporen.
-11. Incorporar analíticas con un servicio remoto, como Azure Application
-    Insights o Firebase. Las funciones principales seguirán funcionando sin
-    conexión; el envío de analíticas requerirá conexión. Revisar los datos
-    enviados, el consentimiento y las condiciones de privacidad aplicables.
-12. Las plataformas iniciales son Android y iOS.
+1. Existe el esquema inicial de SQLite para jugadores, federaciones,
+   identificadores, torneos, participaciones, rondas, partidas y resultados.
+   Las migraciones se aplican al iniciar.
+2. El Dashboard muestra los torneos guardados y permite crearlos, buscarlos y
+   abrirlos. Se pueden guardar y editar los datos del torneo; su detalle muestra
+   el nombre. El editor propone el K de FADA según el ritmo de juego y permite
+   modificarlo.
+3. Las pantallas de jugadores y participaciones son esqueletos navegables.
+   Los accesos de jugadores del Dashboard están deshabilitados y Ajustes está
+   vacío temporalmente.
+4. Se conservan servicios anteriores de descarga y cálculo, pero los cálculos
+   aún no están conectados al nuevo modelo. La app usa Application Insights y
+   solicita el consentimiento de analíticas cuando no está guardado.
 
-## Funcionalidades por valorar
+## Features
 
-1. Exportar e importar torneos mediante archivos XML o CSV, que el usuario pueda
-   guardar o compartir por su cuenta. Informar de los datos incluidos antes de
-   compartirlos y de que borrar un torneo no elimina los archivos exportados.
-2. Aprovechar los datos almacenados para realizar cálculos conjuntos de varios
-   torneos.
+Las casillas recogen trabajo pendiente o parcialmente implementado. El orden
+es una propuesta y algunas tareas dependen de otras features o de decisiones
+todavía abiertas.
+
+### 1. Torneos
+
+**Interfaz**
+
+- [ ] Completar el detalle con los datos del torneo y sus participantes.
+- [ ] Permitir eliminar torneos.
+- [ ] Proponer los jugadores favoritos al crear un torneo para que el usuario
+  decida cuáles añadir.
+- [ ] Mostrar en la lista la variación FIDE y nacional de cada participación
+  cuando esté disponible; dejar vacío lo aún no calculado.
+
+**Lógica**
+
+- [ ] Al añadir un sistema de Elo, exigir a los jugadores no anónimos los
+  identificadores necesarios y a todos los participantes el Elo correspondiente.
+- [ ] Al quitar un sistema de Elo, conservar los Elo de los participantes y
+  borrar los cálculos de ese sistema; al volver a activarlo, proponer los Elo
+  conservados y permitir corregirlos.
+- [ ] Al eliminar un torneo, eliminar sus participaciones, partidas y cálculos,
+  conservando los jugadores del catálogo.
+
+**Base de datos**
+
+- [ ] Revisar el acceso y la eliminación de los datos asociados al torneo.
+
+El torneo guarda nombre, fecha de inicio obligatoria, fecha de fin y ubicación
+opcionales, ritmo de juego, validez FIDE, federación nacional opcional y K
+nacional común opcional. Puede contar para FIDE, para una federación nacional
+o para ambos.
+
+### 2. Federaciones
+
+**Interfaz**
+
+- [ ] Permitir consultar y añadir federaciones, corregir sus nombres e intentar
+  eliminarlas con avisos claros.
+
+**Lógica**
+
+- [ ] Avisar de nombres duplicados y no permitir eliminar una federación en uso.
+- [ ] Reflejar las correcciones de nombre en jugadores, participaciones e
+  identificadores asociados.
+
+**Base de datos**
+
+- [ ] Completar el acceso al catálogo, que incluye inicialmente FIDE, FADA y
+  FEGAXA, y permite añadir otras federaciones.
+
+### 3. Jugadores
+
+**Interfaz**
+
+- [ ] Permitir consultar, crear, editar, buscar y eliminar jugadores, y
+  habilitar sus accesos en el Dashboard.
+- [ ] Permitir gestionar sus identificadores y avisar de los duplicados para
+  que el usuario revise los registros.
+- [ ] Permitir marcar y desmarcar varios jugadores como favoritos y destacarlos
+  en el Dashboard.
+
+**Lógica**
+
+- [ ] Reutilizar los datos de jugadores guardados al introducir o buscar su
+  identificador. Mantener separados los registros sin identificador o
+  potencialmente contradictorios, sin fusionarlos automáticamente.
+- [ ] Permitir fichas sin identificadores. Impedir eliminar un identificador
+  necesario para un torneo en el que participa el jugador.
+- [ ] Al eliminar un jugador del catálogo, conservar sus participaciones como
+  anónimas, junto con sus partidas y datos.
+- [ ] Mostrar el nombre actual del jugador también en sus torneos anteriores.
+- [ ] Utilizar los favoritos como propuesta al crear un torneo, sin añadirlos
+  automáticamente.
+
+**Base de datos**
+
+- [ ] Completar el acceso a jugadores e identificadores: nombre, año de
+  nacimiento, género y club opcionales, y K FIDE para nuevas participaciones,
+  inicialmente 20.
+- [ ] Guardar si cada jugador es favorito.
+- [ ] Asociar cada identificador a su federación emisora, con un máximo de uno
+  por jugador y federación, conservando solo el valor actual.
+
+Los identificadores sirven para buscar e identificar al jugador, no para
+decidir qué sistemas de Elo se calculan. La federación emisora no tiene por
+qué coincidir con una federación de pertenencia del jugador. El club se guarda
+como texto.
+
+### 4. Participaciones
+
+**Interfaz**
+
+- [ ] Permitir añadir, consultar y editar participantes de un torneo,
+  incluyendo club, Elo y factores K.
+- [ ] Permitir añadir participantes anónimos sin identificador y vincularlos
+  posteriormente a jugadores guardados.
+- [ ] Avisar si el jugador vinculado ya participa y permitir revisar y resolver
+  la duplicidad sin fusionar participaciones automáticamente.
+- [ ] Permitir quitar un jugador del torneo sin eliminar su ficha del catálogo.
+
+**Lógica**
+
+- [ ] Exigir a los jugadores no anónimos el identificador de cada sistema
+  aplicable: FIDE para FIDE y el de la federación nacional para su torneo.
+  Aplicar la misma validación al vincular un anónimo.
+- [ ] Exigir Elo para cada sistema aplicable, también a los anónimos. El valor
+  `0` significa que el jugador aún no tiene Elo en ese sistema.
+- [ ] Al añadir un jugador conocido, proponer el Elo guardado en su última
+  participación anterior por fecha de inicio, sin sumarle la variación
+  estimada. No usar torneos posteriores; dejar vacío cualquier Elo ausente y
+  permitir corregir la propuesta.
+- [ ] Proponer el K FIDE del jugador y actualizar el del jugador cuando se
+  guarde otro valor en una participación, sin alterar torneos anteriores.
+- [ ] Usar el K FADA de la participación si está personalizado; en caso
+  contrario, usar el K común del torneo cuando su federación sea FADA.
+- [ ] Al quitar un jugador del torneo, convertir su participación en anónima,
+  sin sus identificadores y conservando sus partidas.
+
+**Base de datos**
+
+- [ ] Completar el acceso a participaciones, conservando por separado el club,
+  Elo y K de cada torneo.
+- [ ] Garantizar que cada participación pertenece a un torneo y tiene cero o un
+  jugador vinculado, sin duplicar un jugador guardado en el mismo torneo.
+
+El club se guarda como texto. Los Elo pueden permanecer opcionales en el
+esquema para conservarlos al desactivar un sistema; su obligatoriedad se
+valida según el torneo.
+
+### 5. Rondas y partidas
+
+**Interfaz**
+
+- [ ] Permitir introducir y editar rondas y emparejamientos, incluso con el
+  resultado pendiente. Permitir elegir un jugador guardado o un rival anónimo.
+- [ ] Registrar rondas sin partida, incluidos descansos, byes y rondas sin
+  puntos. Distinguir byes asignados por emparejamiento y solicitados, motivo,
+  puntos y si hubo partida disputada.
+- [ ] Proponer puntos según el tipo de bye y permitir modificarlos.
+- [ ] Registrar incomparecencias con o sin rival, indicando quién no se
+  presentó y contemplando que falten ambos jugadores.
+- [ ] Permitir incluir o excluir manualmente una partida del cómputo FIDE y
+  FADA por separado, o volver al modo automático.
+
+**Lógica**
+
+- [ ] Al elegir un rival guardado que aún no participa, incorporarlo al
+  torneo. Impedir que dos jugadores se enfrenten más de una vez en el mismo
+  torneo y que una participación tenga más de un resultado por ronda.
+- [ ] Derivar los resultados de ambos jugadores de un único resultado
+  compartido. Validar participantes, resultados e incomparecencias coherentes.
+- [ ] Aplicar las excepciones de cómputo por igual a ambos jugadores y
+  conservarlas al editar hasta que se cambien o se vuelva al modo automático.
+
+**Base de datos**
+
+- [ ] Completar el acceso a rondas, partidas y resultados de ronda. Guardar
+  cada partida una sola vez, vinculada a dos participaciones distintas de la
+  misma ronda y torneo.
+- [ ] Guardar el resultado compartido desde la perspectiva del primer
+  participante y la posición de cada participante.
+- [ ] Guardar en la partida las excepciones independientes para FIDE y FADA;
+  `null` representa el modo automático.
+
+Una ronda pertenece a un torneo; cada resultado de ronda pertenece a una
+participación y a una ronda, y puede tener una partida asociada. Un bye no
+necesita rival ni partida; una partida compartida tiene dos resultados de
+ronda. Las puntuaciones predeterminadas y sus efectos en Elo están pendientes
+de concretar.
+
+### 6. Cálculos de Elo
+
+**Interfaz**
+
+- [ ] Mostrar los cálculos de cualquier jugador, también durante el torneo y
+  mientras existan resultados pendientes, sumando lo ya calculado.
+- [ ] Distinguir las estimaciones de los resultados oficiales.
+
+**Lógica**
+
+- [ ] Concretar y validar las reglas y datos necesarios para FIDE y FADA,
+  incluidos resultados especiales, incomparecencias y casos sin Elo.
+- [ ] Calcular automáticamente cuando haya datos suficientes y el resultado
+  sea aplicable. Determinar por sistema si computa y aplicar las excepciones.
+- [ ] Al corregir Elo, resultados, K u otros datos que afecten al cálculo,
+  conservar las partidas y resultados, invalidar los cálculos afectados,
+  incluidos los de los rivales, y recalcular cuando sea posible.
+- [ ] Mantener independientes los datos y cálculos FIDE y nacionales. FADA es
+  la única federación nacional prevista inicialmente para cálculos; FEGAXA y
+  otras requieren definir e implementar sus propias reglas.
+- [ ] Revisar la vigencia de las fórmulas.
+
+**Base de datos**
+
+- [ ] Guardar por separado las variaciones FIDE y FADA de cada jugador en su
+  resultado de ronda. Obtener el total de la participación sumando las
+  variaciones disponibles, sin duplicarlo en la base de datos.
+
+El Elo es propio de cada participación y no cambia automáticamente durante
+el torneo. Se podrá valorar una caché de totales si fuera necesaria.
+
+### 7. Ajustes y analíticas
+
+**Interfaz**
+
+- [ ] Permitir modificar el consentimiento de analíticas desde Ajustes.
+- [ ] Preparar una política de privacidad accesible desde la app y su ficha de
+  Google Play, que explique el almacenamiento local, las analíticas remotas y
+  la posible exportación.
+
+**Lógica**
+
+- [ ] Revisar los eventos y errores enviados a Application Insights, el
+  consentimiento y las condiciones de privacidad. Las funciones principales
+  deben seguir disponibles sin conexión; el envío requiere conexión.
+- [ ] Mantener ocultas las funcionalidades de búsqueda, descarga y
+  actualización basadas en scraping; no consultar fuentes web automáticamente
+  en el alcance inicial.
+
+**Base de datos**
+
+- [ ] Revisar que los cambios de consentimiento se guarden y se apliquen.
+
+### 8. Copias de seguridad y publicación
+
+**Interfaz**
+
+- [ ] Explicar qué datos se conservan o eliminan mediante las copias de
+  seguridad de Android.
+
+**Lógica y base de datos**
+
+- [ ] Revisar qué datos locales incluyen las copias de seguridad de Android.
+
+**Publicación**
+
+- [ ] Completar la declaración de seguridad de datos de Google Play según las
+  funcionalidades y dependencias finales.
+
+Los datos de jugadores identificables, incluidos menores, pueden ser
+personales. Los datos introducidos o importados pueden contener errores y
+deben poder revisarse y modificarse.
 
 ## Decisiones pendientes
 
-1. ¿Cuáles son las fórmulas y reglas aplicables al Elo FIDE y a cada federación,
-   incluida FADA, y qué datos necesita cada cálculo?
-2. ¿Cómo se detectarán y resolverán las posibles inconsistencias y los
-   registros potencialmente duplicados de jugadores?
-3. ¿Qué ocurre si falta algún dato necesario para un cálculo?
-4. ¿Cómo se gestionará la edición y el borrado de jugadores que participan en
-   varios torneos?
-5. ¿Se añadirá la importación y exportación y, en tal caso, se utilizará XML,
-   CSV u otro formato?
-6. ¿Qué proveedor de analíticas se utilizará y qué eventos y errores se
-   registrarán o enviarán?
-7. ¿Cómo se completará la declaración de seguridad de datos de Google Play según
-   las funcionalidades, copias de seguridad y dependencias finales?
-8. ¿Cómo se adaptarán la navegación y los diseños al nuevo alcance?
+1. ¿Cuáles son las fórmulas y reglas vigentes de FIDE y FADA, incluidos los
+   tipos de resultado, puntuaciones, excepciones y datos necesarios? ¿Qué
+   ocurre cuando falta alguno de esos datos?
+2. ¿Cómo se detectan y resuelven inconsistencias y posibles duplicados de
+   jugadores, sin fusionarlos automáticamente?
+3. ¿Cómo conservar históricamente las federaciones de pertenencia de un
+   jugador? No se añadirá una tabla para ese histórico en el modelo inicial.
+4. ¿Qué eventos y errores se enviarán definitivamente a Application Insights?
+5. ¿Cómo se adaptarán la navegación y los diseños al nuevo alcance?
+6. ¿Se añadirá la importación y exportación? En ese caso, ¿qué formato se
+   utilizará: XML, CSV u otro?
 
-## Restricciones y consideraciones
+## Funcionalidades por valorar
 
-1. Los nombres, identificadores, puntuaciones y resultados de jugadores
-   identificables pueden ser datos personales, incluidos los de menores.
-2. Los datos introducidos o importados pueden contener errores. El usuario debe
-   poder revisarlos y modificarlos.
-3. Revisar las reglas de cálculo vigentes y distinguir las estimaciones de los
-   resultados oficiales.
+1. Importar y exportar torneos mediante archivos que el usuario pueda guardar
+   o compartir. Antes de compartirlos, informar de los datos incluidos y de
+   que eliminar un torneo no elimina los archivos exportados.
+2. Aprovechar los datos almacenados para realizar cálculos conjuntos de varios
+   torneos.

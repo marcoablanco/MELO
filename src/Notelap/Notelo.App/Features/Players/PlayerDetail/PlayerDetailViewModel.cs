@@ -7,9 +7,9 @@ public class PlayerDetailViewModel : BaseViewModel
 {
 	public PlayerDetailViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		var navigation = serviceProvider.GetRequiredService<INavigationService>();
-		EditCommand = CreateCommand(navigation.GoToEditPlayerAsync);
-		TournamentCommand = CreateCommand(navigation.GoToSearchTournamentAsync);
+		var navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		EditCommand = CreateCommand(navigationService.GoToEditPlayerAsync);
+		TournamentCommand = CreateCommand(navigationService.GoToSearchTournamentAsync);
 	}
 
 	public ReactiveCommand<RxVoid, RxVoid> EditCommand { get; }

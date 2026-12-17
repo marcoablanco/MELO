@@ -14,17 +14,17 @@ public class AnalyticsServiceTests
 	[Fact]
 	public void EventsAreSentOnlyWithConsent()
 	{
-		var insights = Substitute.For<IInsightsService>();
-		using var provider = CreateProvider(insights);
+		var insightsService = Substitute.For<IInsightsService>();
+		using var provider = CreateProvider(insightsService);
 		var service = new AnalyticsService(provider);
 
 		var properties = new Dictionary<string, string>();
 		service.SendEvent(EventEnum.AppStart, "https://example.test", properties);
-		insights.DidNotReceive().TrackEvent(Arg.Any<string>(), Arg.Any<Dictionary<string, string>?>());
+		insightsService.DidNotReceive().TrackEvent(Arg.Any<string>(), Arg.Any<Dictionary<string, string>?>());
 
 		service.UserConsent = true;
 		service.SendEvent(EventEnum.AppStart, "https://example.test", properties);
-		insights.Received(1).TrackEvent(nameof(EventEnum.AppStart),
+		insightsService.Received(1).TrackEvent(nameof(EventEnum.AppStart),
 			Arg.Is<Dictionary<string, string>?>(p => p != null && p["Url"] == "https://example.test"));
 		Assert.Empty(properties);
 	}
@@ -32,14 +32,14 @@ public class AnalyticsServiceTests
 	[Fact]
 	public void ErrorsAreSentWithoutConsent()
 	{
-		var insights = Substitute.For<IInsightsService>();
-		using var provider = CreateProvider(insights);
+		var insightsService = Substitute.For<IInsightsService>();
+		using var provider = CreateProvider(insightsService);
 		var service = new AnalyticsService(provider);
 		var exception = new InvalidOperationException("test");
 
 		service.SendError(exception);
 
-		insights.Received(1).TrackError(exception, null);
+		insightsService.Received(1).TrackError(exception, null);
 	}
 
 	[Fact]
@@ -53,10 +53,10 @@ public class AnalyticsServiceTests
 		Assert.IsType<AnalyticsService>(provider.GetRequiredService<IAnalyticsService>());
 	}
 
-	private ServiceProvider CreateProvider(IInsightsService insights)
+	private ServiceProvider CreateProvider(IInsightsService insightsService)
 	{
 		return new ServiceCollection()
-			.AddSingleton(insights)
+			.AddSingleton(insightsService)
 			.BuildServiceProvider();
 	}
 }

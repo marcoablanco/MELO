@@ -246,11 +246,11 @@ public class EditTournamentViewModelTests
 			Tournaments = Substitute.For<ITournamentsService>();
 			Navigation = Substitute.For<INavigationService>();
 			Alerts = Substitute.For<IAlertService>();
-			var analytics = Substitute.For<IAnalyticsService>();
+			var analyticsService = Substitute.For<IAnalyticsService>();
 			Tournaments.SaveAsync(Arg.Any<TournamentModel>()).Returns(7u);
 			var services = new ServiceCollection()
 				.AddSingleton<ILogger<BaseViewModel>>(NullLogger<BaseViewModel>.Instance)
-				.AddSingleton(analytics)
+				.AddSingleton(analyticsService)
 				.AddSingleton(Tournaments)
 				.AddSingleton<IRatingsService>(serviceProvider => new RatingsService(serviceProvider))
 				.AddSingleton(Navigation)

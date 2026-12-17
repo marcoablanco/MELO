@@ -48,7 +48,13 @@
 				<ButtonControl x:Name="BtnSearchTournament" Style="{StaticResource DashboardActionStyle}" StyleType="Secondary"
 							   FontImage="{Static MaterialSymbols.Search}" Text="{Static strings:Text.Search}" />
 
-				<VerticalStackLayout x:Name="LstTournaments" Spacing="8" />
+				<VerticalStackLayout x:Name="LstTournaments" Spacing="8">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate>
+							<ResumeTournamentControl />
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
 			</VerticalStackLayout>
 
 			<Border Style="{StaticResource DashboardSurfaceCardStyle}"
