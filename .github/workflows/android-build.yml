@@ -66,6 +66,7 @@ jobs:
           dotnet publish src/Notelap/Notelo.App/Notelo.App.csproj \
             --framework net11.0-android \
             --configuration Release \
+            --property:TargetFrameworks=net11.0-android \
             --property:AndroidPackageFormats=apk \
             --property:AndroidKeyStore=true \
             --property:AndroidSigningKeyStore="$RUNNER_TEMP/notelo-release.keystore" \
