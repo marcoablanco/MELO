@@ -6,9 +6,29 @@
 				 x:TypeArguments="feature:EditParticipationViewModel"
 				 Title="{x:Static strings:Text.EditParticipationTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<ButtonControl x:Name="BtnDetail"
-					   Text="{Static strings:Text.SaveParticipation}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<EntryControl x:Name="TxtPlayerName" ValidationType="Required"
+						  Hint="{Static strings:Text.PlayerNameHint}" />
+			<EntryControl x:Name="TxtClub"
+						  Hint="{Static strings:Text.ClubHint}" />
+			<EntryControl x:Name="TxtFideRating" StyleType="Numeric" ValidationType="NonNegativeInteger"
+						  Hint="{Static strings:Text.FideRatingHint}" />
+			<EntryControl x:Name="TxtFideKFactor" StyleType="Numeric" ValidationType="NonNegativeInteger"
+						  Hint="{Static strings:Text.FideKHint}" />
+			<EntryControl x:Name="TxtFadaRating" StyleType="Numeric" ValidationType="NonNegativeInteger"
+						  Hint="{Static strings:Text.FadaRatingHint}" />
+			<EntryControl x:Name="TxtFadaKFactor" StyleType="Numeric" ValidationType="NonNegativeInteger"
+						  Hint="{Static strings:Text.FadaKHint}" />
+			<LabelControl x:Name="LblNationalRatingUnavailable" StyleType="Secondary"
+						  Text="{Static strings:Text.NationalRatingUnavailable}" />
+			<LabelControl StyleType="Secondary"
+						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
+			<ButtonControl x:Name="BtnSave"
+						   Text="{Static strings:Text.SaveParticipation}" />
+			<ButtonControl x:Name="BtnCancel" StyleType="Secondary"
+						   Text="{Static strings:Text.Cancel}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

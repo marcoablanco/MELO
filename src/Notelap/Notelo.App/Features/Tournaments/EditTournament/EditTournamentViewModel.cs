@@ -201,6 +201,12 @@ public partial class EditTournamentViewModel : BaseViewModel
 				   });
 			return;
 		}
+		catch (TournamentRatingSystemException exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.RatingSystemRequirementsError);
+			return;
+		}
 		catch (Exception exception)
 		{
 			analyticsService.SendError(exception);

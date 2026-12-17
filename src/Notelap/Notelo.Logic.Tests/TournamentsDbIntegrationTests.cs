@@ -9,6 +9,7 @@ using Notelo.Logic.Services.Database;
 using Notelo.Logic.Services.Database.Exceptions;
 using Notelo.Logic.Services.Database.Models;
 using Notelo.Logic.Services.Database.Repositories;
+using Notelo.Logic.Services.Players;
 using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using DbCommand = System.Data.Common.DbCommand;
@@ -39,10 +40,7 @@ public class TournamentsDbIntegrationTests
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			   .Returns(_ => Task.FromResult(new ContextDb(options)));
-		using var services = new ServiceCollection()
-							 .AddSingleton(factory)
-							 .AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
-							 .BuildServiceProvider();
+		using var services = BuildServices(factory);
 		var service = new TournamentsService(services);
 		interceptor.Commands.Clear();
 
@@ -68,10 +66,7 @@ public class TournamentsDbIntegrationTests
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			   .Returns(_ => Task.FromResult(new ContextDb(options)));
-		using var services = new ServiceCollection()
-							 .AddSingleton(factory)
-							 .AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
-							 .BuildServiceProvider();
+		using var services = BuildServices(factory);
 		var service = new TournamentsService(services);
 		var tournament = new TournamentModel
 		{
@@ -121,10 +116,7 @@ public class TournamentsDbIntegrationTests
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			   .Returns(_ => Task.FromResult(new ContextDb(options)));
-		using var services = new ServiceCollection()
-							 .AddSingleton(factory)
-							 .AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
-							 .BuildServiceProvider();
+		using var services = BuildServices(factory);
 		var service = new TournamentsService(services);
 		var federations = await service.GetNationalFederationsAsync();
 		Assert.Equal(new[] { "FADA", "FEGAXA" }, federations.Select(federation => federation.Name));
@@ -217,10 +209,7 @@ public class TournamentsDbIntegrationTests
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			   .Returns(_ => Task.FromResult(new ContextDb(options)));
-		using var services = new ServiceCollection()
-							 .AddSingleton(factory)
-							 .AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
-							 .BuildServiceProvider();
+		using var services = BuildServices(factory);
 		var service = new TournamentsService(services);
 		var tournament = new TournamentModel
 		{
@@ -288,10 +277,7 @@ public class TournamentsDbIntegrationTests
 		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
 		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
 			   .Returns(_ => Task.FromResult(new ContextDb(options)));
-		using var services = new ServiceCollection()
-							 .AddSingleton(factory)
-							 .AddSingleton<ITournamentsRepository>(serviceProvider => new TournamentsRepository(serviceProvider))
-							 .BuildServiceProvider();
+		using var services = BuildServices(factory);
 		var service = new TournamentsService(services);
 
 		await service.DeleteAsync(1);
@@ -308,6 +294,151 @@ public class TournamentsDbIntegrationTests
 
 		var missing = await Assert.ThrowsAsync<DbException>(() => service.DeleteAsync(1));
 		Assert.Equal(DbErrorEnum.NotFound, missing.Error);
+	}
+
+	[Fact]
+	public async Task AddingFideRequiresExistingParticipantRatingsAndIdentifiers()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+			await context.Database.MigrateAsync();
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
+			   .Returns(_ => Task.FromResult(new ContextDb(options)));
+		await using var services = BuildServices(factory);
+		var tournamentsService = services.GetRequiredService<ITournamentsService>();
+		var playersService = services.GetRequiredService<IPlayersService>();
+		var participationsService = services.GetRequiredService<ITournamentParticipationsService>();
+		var tournament = new TournamentModel
+		{
+			Name = "National Open",
+			StartDate = new DateOnly(2026, 1, 1),
+			GameDuration = TimeSpan.FromMinutes(90),
+			GameIncrement = TimeSpan.Zero,
+			NationalFederationId = FederationDb.FadaId
+		};
+		tournament.Id = await tournamentsService.SaveAsync(tournament);
+		var playerId = await playersService.SaveAsync(new PlayerModel
+		{
+			Name = "Ana",
+			Identifiers = new List<PlayerIdentifierModel>
+			{
+				new() { FederationId = FederationDb.FideId, Identifier = "100" },
+				new() { FederationId = FederationDb.FadaId, Identifier = "200" }
+			}
+		});
+		var participation = await participationsService.GetAsync(tournament.Id, null, playerId);
+		participation.FadaRating = 0;
+		var participationId = await participationsService.SaveAsync(participation);
+
+		tournament.IsFide = true;
+		await Assert.ThrowsAsync<TournamentRatingSystemException>(
+			() => tournamentsService.SaveAsync(tournament));
+
+		participation = await participationsService.GetAsync(tournament.Id, participationId, null);
+		participation.FideRating = 0;
+		await participationsService.SaveAsync(participation);
+		await tournamentsService.SaveAsync(tournament);
+
+		Assert.True((await tournamentsService.GetAsync(tournament.Id)).IsFide);
+	}
+
+	[Fact]
+	public async Task RemovingRatingSystemsClearsOnlyTheirChangesAndKeepsRatings()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+			await context.Database.MigrateAsync();
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>())
+			   .Returns(_ => Task.FromResult(new ContextDb(options)));
+		await using var services = BuildServices(factory);
+		var tournamentsService = services.GetRequiredService<ITournamentsService>();
+		var playersService = services.GetRequiredService<IPlayersService>();
+		var participationsService = services.GetRequiredService<ITournamentParticipationsService>();
+		var tournament = new TournamentModel
+		{
+			Name = "Rated Open",
+			StartDate = new DateOnly(2026, 1, 1),
+			GameDuration = TimeSpan.FromMinutes(90),
+			GameIncrement = TimeSpan.Zero,
+			IsFide = true,
+			NationalFederationId = FederationDb.FadaId
+		};
+		tournament.Id = await tournamentsService.SaveAsync(tournament);
+		var playerId = await playersService.SaveAsync(new PlayerModel
+		{
+			Name = "Ana",
+			Identifiers = new List<PlayerIdentifierModel>
+			{
+				new() { FederationId = FederationDb.FideId, Identifier = "100" },
+				new() { FederationId = FederationDb.FadaId, Identifier = "200" }
+			}
+		});
+		var participation = await participationsService.GetAsync(tournament.Id, null, playerId);
+		participation.FideRating = 1200;
+		participation.FadaRating = 1100;
+		var participationId = await participationsService.SaveAsync(participation);
+		uint roundId;
+		await using (var context = new ContextDb(options))
+		{
+			context.Rounds.Add(new RoundDb { TournamentId = tournament.Id, Number = 1 });
+			await context.SaveChangesAsync();
+			roundId = await context.Rounds.Select(round => round.Id).SingleAsync();
+			context.RoundResults.Add(new RoundResultDb
+			{
+				TournamentId = tournament.Id,
+				RoundId = roundId,
+				ParticipationId = participationId,
+				FideRatingChange = 4,
+				FadaRatingChange = -3
+			});
+			await context.SaveChangesAsync();
+		}
+
+		tournament.IsFide = false;
+		await tournamentsService.SaveAsync(tournament);
+		var updatedParticipation = await participationsService.GetAsync(tournament.Id, participationId, null);
+		Assert.Equal(1200, updatedParticipation.FideRating);
+		Assert.Equal(1100, updatedParticipation.FadaRating);
+		Assert.Null(updatedParticipation.FideRatingChange);
+		Assert.Equal(-3, updatedParticipation.FadaRatingChange);
+
+		tournament.IsFide = true;
+		await tournamentsService.SaveAsync(tournament);
+		tournament.NationalFederationId = null;
+		await tournamentsService.SaveAsync(tournament);
+		updatedParticipation = await participationsService.GetAsync(tournament.Id, participationId, null);
+		Assert.Null(updatedParticipation.FadaRatingChange);
+		Assert.Null(await GetFadaRatingAsync(options, tournament.Id));
+	}
+
+	private ServiceProvider BuildServices(IDbContextFactory<ContextDb> factory)
+	{
+		return new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton<ITournamentsRepository>(serviceProvider => new TournamentsRepository(serviceProvider))
+			.AddSingleton<ITournamentParticipationsRepository>(serviceProvider =>
+				new TournamentParticipationsRepository(serviceProvider))
+			.AddSingleton<IPlayersRepository>(serviceProvider => new PlayersRepository(serviceProvider))
+			.AddSingleton<IPlayersService>(serviceProvider => new PlayersService(serviceProvider))
+			.AddSingleton<ITournamentsService>(serviceProvider => new TournamentsService(serviceProvider))
+			.AddSingleton<ITournamentParticipationsService>(serviceProvider =>
+				new TournamentParticipationsService(serviceProvider))
+			.BuildServiceProvider();
+	}
+
+	private async Task<decimal?> GetFadaRatingAsync(DbContextOptions<ContextDb> options, uint tournamentId)
+	{
+		await using var context = new ContextDb(options);
+		return await context.RoundResults
+			.Where(result => result.TournamentId == tournamentId)
+			.Select(result => result.FadaRatingChange)
+			.SingleAsync();
 	}
 
 	private sealed class CommandCaptureInterceptor : DbCommandInterceptor

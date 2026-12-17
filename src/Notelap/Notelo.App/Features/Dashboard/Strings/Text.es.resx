@@ -27,4 +27,7 @@
 	<data name="NavigationError" xml:space="preserve"><value>No se ha podido abrir la pantalla.</value></data>
 	<data name="Players" xml:space="preserve"><value>Jugadores</value></data>
 	<data name="PlayersPending" xml:space="preserve"><value>La gestión de jugadores estará disponible próximamente.</value></data>
+	<data name="FavoritePlayers" xml:space="preserve"><value>Tus jugadores favoritos</value></data>
+	<data name="OpenFavorite" xml:space="preserve"><value>Abrir jugador favorito</value></data>
+	<data name="SelectFavorite" xml:space="preserve"><value>Selecciona primero un jugador favorito.</value></data>
 </root>

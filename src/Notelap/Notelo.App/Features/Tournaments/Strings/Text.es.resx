@@ -38,6 +38,7 @@
 	<data name="RatingSystems" xml:space="preserve"><value>Sistemas de Elo</value></data>
 	<data name="RatingSystemsDescription" xml:space="preserve"><value>Selecciona al menos un sistema de Elo para este torneo.</value></data>
 	<data name="RatingSystemRequired" xml:space="preserve"><value>Selecciona al menos un sistema de Elo.</value></data>
+	<data name="RatingSystemRequirementsError" xml:space="preserve"><value>Antes de añadir un sistema de Elo, introduce el Elo requerido de cada participante y el identificador de cada jugador vinculado.</value></data>
 	<data name="RequiredTournamentFields" xml:space="preserve"><value>Indica el nombre, la fecha de inicio, la duración y el incremento.</value></data>
 	<data name="InvalidTournamentDates" xml:space="preserve"><value>La fecha de fin no puede ser anterior a la de inicio.</value></data>
 	<data name="TournamentSaveError" xml:space="preserve"><value>No se ha podido guardar el torneo.</value></data>
@@ -52,4 +53,36 @@
 	<data name="TournamentDeleteNavigationError" xml:space="preserve"><value>El torneo se ha eliminado, pero no se ha podido abrir la pantalla anterior.</value></data>
 	<data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
 	<data name="SelectTournament" xml:space="preserve"><value>Selecciona un torneo</value></data>
+	<data name="TournamentDetailsFormat" xml:space="preserve"><value>Inicio: {0}&#10;Fin: {1}&#10;Ubicación: {2}&#10;Válido para FIDE: {3}&#10;Federación nacional: {4}&#10;Duración (minutos): {5}&#10;Incremento (segundos): {6}&#10;Factor K nacional: {7}</value></data>
+	<data name="Yes" xml:space="preserve"><value>Sí</value></data>
+	<data name="No" xml:space="preserve"><value>No</value></data>
+	<data name="Unavailable" xml:space="preserve"><value>No disponible</value></data>
+	<data name="Participants" xml:space="preserve"><value>Participantes</value></data>
+	<data name="NoParticipants" xml:space="preserve"><value>Aún no se han añadido participantes.</value></data>
+	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Añadir participante anónimo</value></data>
+	<data name="ParticipantFormat" xml:space="preserve"><value>{0} | FIDE: {1} | FADA: {2} | Variación FIDE: {3} | Variación FADA: {4}</value></data>
+	<data name="NoCalculatedChange" xml:space="preserve"><value>Sin calcular</value></data>
+	<data name="SelectParticipantFirst" xml:space="preserve"><value>Selecciona primero un participante.</value></data>
+	<data name="ParticipationLoadError" xml:space="preserve"><value>No se pudieron cargar los datos de participación.</value></data>
+	<data name="PlayerNameHint" xml:space="preserve"><value>Nombre del jugador</value></data>
+	<data name="ClubHint" xml:space="preserve"><value>Club (opcional)</value></data>
+	<data name="FideRatingHint" xml:space="preserve"><value>Elo FIDE (introduce 0 si no tiene Elo)</value></data>
+	<data name="FadaRatingHint" xml:space="preserve"><value>Elo FADA (introduce 0 si no tiene Elo)</value></data>
+	<data name="FideKHint" xml:space="preserve"><value>Factor K FIDE (opcional)</value></data>
+	<data name="FadaKHint" xml:space="preserve"><value>Factor K FADA (opcional)</value></data>
+	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Los cálculos automáticos de Elo y los emparejamientos aún no están disponibles. Los Elo y factores K se pueden revisar manualmente.</value></data>
+	<data name="NationalRatingUnavailable" xml:space="preserve"><value>La introducción del Elo nacional aún no está disponible para esta federación.</value></data>
+	<data name="ParticipationSaveError" xml:space="preserve"><value>No se pudo guardar la participación. Revisa los identificadores y Elo obligatorios.</value></data>
+	<data name="ParticipationDuplicatePlayer" xml:space="preserve"><value>Este jugador ya participa en el torneo.</value></data>
+	<data name="MakeAnonymous" xml:space="preserve"><value>Desvincular jugador</value></data>
+	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>¿Desvincular este jugador? La participación y sus resultados se conservarán como anónimos.</value></data>
+	<data name="AnonymousParticipant" xml:space="preserve"><value>Participante anónimo</value></data>
+	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Nombre: {0}&#10;Club: {1}&#10;Elo FIDE: {2}&#10;K FIDE: {3}&#10;Variación FIDE: {4}&#10;Elo FADA: {5}&#10;K FADA: {6}&#10;Variación FADA: {7}</value></data>
+	<data name="NoRating" xml:space="preserve"><value>No introducido</value></data>
+	<data name="InvalidParticipation" xml:space="preserve"><value>Introduce el nombre y los Elo obligatorios no negativos. Usa 0 si no tiene Elo.</value></data>
+	<data name="CreateParticipationTitle" xml:space="preserve"><value>Añadir participante</value></data>
+	<data name="ParticipationNavigationError" xml:space="preserve"><value>No se pudo abrir la pantalla de participación.</value></data>
+	<data name="FavoriteParticipants" xml:space="preserve"><value>Elige un jugador favorito para añadir</value></data>
+	<data name="AddFavoriteParticipant" xml:space="preserve"><value>Revisar y añadir jugador favorito</value></data>
+	<data name="SelectFavorite" xml:space="preserve"><value>Selecciona primero un jugador favorito.</value></data>
 </root>

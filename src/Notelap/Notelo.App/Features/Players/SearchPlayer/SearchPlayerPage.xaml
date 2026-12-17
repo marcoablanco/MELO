@@ -6,13 +6,26 @@
 				 x:TypeArguments="feature:SearchPlayerViewModel"
 				 Title="{x:Static strings:Text.SearchTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<ButtonControl x:Name="BtnOpen"
-					   Text="{Static strings:Text.OpenPlayer}" />
-		<ButtonControl x:Name="BtnSelect"
-					   Text="{Static strings:Text.SelectPlayer}" />
-		<ButtonControl x:Name="BtnCreate"
-					   Text="{Static strings:Text.CreatePlayer}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<EntryControl x:Name="TxtSearch"
+						  Hint="{Static strings:Text.SearchHint}" />
+			<EntryControl x:Name="TxtIdentifier"
+						  Hint="{Static strings:Text.IdentifierHint}" />
+			<PickerControl x:Name="PckFederation"
+						   Hint="{Static strings:Text.FederationHint}" />
+			<ButtonControl x:Name="BtnSearch"
+						   Text="{Static strings:Text.Search}" />
+			<LabelControl x:Name="LblDuplicateWarning" />
+			<PickerControl x:Name="PckPlayers"
+						   Hint="{Static strings:Text.SelectPlayer}" />
+			<ButtonControl x:Name="BtnOpen"
+						   Text="{Static strings:Text.OpenPlayer}" />
+			<ButtonControl x:Name="BtnSelect"
+						   Text="{Static strings:Text.SelectPlayer}" />
+			<ButtonControl x:Name="BtnCreate"
+						   Text="{Static strings:Text.CreatePlayer}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

@@ -6,16 +6,33 @@
 				 x:TypeArguments="feature:TournamentDetailViewModel"
 				 Title="{x:Static strings:Text.DetailTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<LabelControl x:Name="LblName" StyleType="Title" />
-		<ButtonControl x:Name="BtnEdit"
-					   Text="{Static strings:Text.EditTournament}" />
-		<ButtonControl x:Name="BtnDelete" StyleType="Secondary"
-					   Text="{Static strings:Text.DeleteTournament}" />
-		<ButtonControl x:Name="BtnSearchPlayer"
-					   Text="{Static strings:Text.SearchPlayer}" />
-		<ButtonControl x:Name="BtnParticipation"
-					   Text="{Static strings:Text.OpenParticipation}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<LabelControl x:Name="LblName" StyleType="Title" />
+			<LabelControl x:Name="LblDetails" />
+			<LabelControl StyleType="Secondary"
+						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
+			<LabelControl StyleType="Bold"
+						  Text="{Static strings:Text.Participants}" />
+			<LabelControl x:Name="LblNoParticipants"
+						  Text="{Static strings:Text.NoParticipants}" />
+			<PickerControl x:Name="PckParticipants"
+						   Hint="{Static strings:Text.Participants}" />
+			<ButtonControl x:Name="BtnOpenParticipation"
+						   Text="{Static strings:Text.OpenParticipation}" />
+			<PickerControl x:Name="PckFavoritePlayers"
+						   Hint="{Static strings:Text.FavoriteParticipants}" />
+			<ButtonControl x:Name="BtnAddFavorite" StyleType="Secondary"
+						   Text="{Static strings:Text.AddFavoriteParticipant}" />
+			<ButtonControl x:Name="BtnSearchPlayer"
+						   Text="{Static strings:Text.SearchPlayer}" />
+			<ButtonControl x:Name="BtnAddAnonymous" StyleType="Secondary"
+						   Text="{Static strings:Text.AddAnonymousParticipant}" />
+			<ButtonControl x:Name="BtnEdit"
+						   Text="{Static strings:Text.EditTournament}" />
+			<ButtonControl x:Name="BtnDelete" StyleType="Secondary"
+						   Text="{Static strings:Text.DeleteTournament}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

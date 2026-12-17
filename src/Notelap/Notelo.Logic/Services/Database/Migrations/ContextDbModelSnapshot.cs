@@ -101,6 +101,9 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<string>("Club")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("AnonymousName")
+                    .HasColumnType("TEXT");
+
                 b.Property<int?>("FadaKFactor")
                     .HasColumnType("INTEGER");
 

@@ -160,6 +160,10 @@ namespace Notelo.App.Features.Tournaments.Strings {
             get { return ResourceManager.GetString("RatingSystemRequired", resourceCulture); }
         }
 
+        internal static string RatingSystemRequirementsError {
+            get { return ResourceManager.GetString("RatingSystemRequirementsError", resourceCulture); }
+        }
+
         internal static string TournamentName {
             get { return ResourceManager.GetString("TournamentName", resourceCulture); }
         }
@@ -311,5 +315,38 @@ namespace Notelo.App.Features.Tournaments.Strings {
                 return ResourceManager.GetString("SearchTitle", resourceCulture);
             }
         }
+
+        internal static string TournamentDetailsFormat { get { return ResourceManager.GetString("TournamentDetailsFormat", resourceCulture); } }
+        internal static string Yes { get { return ResourceManager.GetString("Yes", resourceCulture); } }
+        internal static string No { get { return ResourceManager.GetString("No", resourceCulture); } }
+        internal static string Unavailable { get { return ResourceManager.GetString("Unavailable", resourceCulture); } }
+        internal static string Participants { get { return ResourceManager.GetString("Participants", resourceCulture); } }
+        internal static string NoParticipants { get { return ResourceManager.GetString("NoParticipants", resourceCulture); } }
+        internal static string AddAnonymousParticipant { get { return ResourceManager.GetString("AddAnonymousParticipant", resourceCulture); } }
+        internal static string ParticipantFormat { get { return ResourceManager.GetString("ParticipantFormat", resourceCulture); } }
+        internal static string NoCalculatedChange { get { return ResourceManager.GetString("NoCalculatedChange", resourceCulture); } }
+        internal static string SelectParticipantFirst { get { return ResourceManager.GetString("SelectParticipantFirst", resourceCulture); } }
+        internal static string ParticipationLoadError { get { return ResourceManager.GetString("ParticipationLoadError", resourceCulture); } }
+        internal static string PlayerNameHint { get { return ResourceManager.GetString("PlayerNameHint", resourceCulture); } }
+        internal static string ClubHint { get { return ResourceManager.GetString("ClubHint", resourceCulture); } }
+        internal static string FideRatingHint { get { return ResourceManager.GetString("FideRatingHint", resourceCulture); } }
+        internal static string FadaRatingHint { get { return ResourceManager.GetString("FadaRatingHint", resourceCulture); } }
+        internal static string FideKHint { get { return ResourceManager.GetString("FideKHint", resourceCulture); } }
+        internal static string FadaKHint { get { return ResourceManager.GetString("FadaKHint", resourceCulture); } }
+        internal static string RatingCalculationUnavailable { get { return ResourceManager.GetString("RatingCalculationUnavailable", resourceCulture); } }
+        internal static string NationalRatingUnavailable { get { return ResourceManager.GetString("NationalRatingUnavailable", resourceCulture); } }
+        internal static string ParticipationSaveError { get { return ResourceManager.GetString("ParticipationSaveError", resourceCulture); } }
+        internal static string ParticipationDuplicatePlayer { get { return ResourceManager.GetString("ParticipationDuplicatePlayer", resourceCulture); } }
+        internal static string MakeAnonymous { get { return ResourceManager.GetString("MakeAnonymous", resourceCulture); } }
+        internal static string MakeAnonymousConfirm { get { return ResourceManager.GetString("MakeAnonymousConfirm", resourceCulture); } }
+        internal static string AnonymousParticipant { get { return ResourceManager.GetString("AnonymousParticipant", resourceCulture); } }
+        internal static string ParticipationDetailsFormat { get { return ResourceManager.GetString("ParticipationDetailsFormat", resourceCulture); } }
+        internal static string NoRating { get { return ResourceManager.GetString("NoRating", resourceCulture); } }
+        internal static string InvalidParticipation { get { return ResourceManager.GetString("InvalidParticipation", resourceCulture); } }
+        internal static string CreateParticipationTitle { get { return ResourceManager.GetString("CreateParticipationTitle", resourceCulture); } }
+        internal static string ParticipationNavigationError { get { return ResourceManager.GetString("ParticipationNavigationError", resourceCulture); } }
+        internal static string FavoriteParticipants { get { return ResourceManager.GetString("FavoriteParticipants", resourceCulture); } }
+        internal static string AddFavoriteParticipant { get { return ResourceManager.GetString("AddFavoriteParticipant", resourceCulture); } }
+        internal static string SelectFavorite { get { return ResourceManager.GetString("SelectFavorite", resourceCulture); } }
     }
 }

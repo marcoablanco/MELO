@@ -25,6 +25,12 @@ internal class PlayersService : IPlayersService
 		return repository.FindByIdentifierAsync(federationId, identifier);
 	}
 
+	public Task<List<ResumeTournamentModel>> GetTournamentResumesAsync(uint playerId)
+	{
+		playerId.EnsureThat(value => value > 0, "A player ID must be positive.");
+		return repository.GetTournamentResumesAsync(playerId);
+	}
+
 	public async Task<PlayerModel> GetAsync(uint id)
 	{
 		return await repository.GetAsync(id)
@@ -46,6 +52,19 @@ internal class PlayersService : IPlayersService
 		});
 		player.Identifiers.Select(identifier => identifier.FederationId)
 			.EnsureThat(ids => ids.Distinct().Count() == ids.Count(), "A player can have only one identifier per federation.");
+		if (player.Id > 0)
+		{
+			var existingPlayer = await repository.GetAsync(player.Id)
+				?? throw new KeyNotFoundException($"Player {player.Id} was not found.");
+			var updatedFederationIds = player.Identifiers.Select(identifier => identifier.FederationId).ToList();
+			foreach (var identifier in existingPlayer.Identifiers.Where(identifier =>
+						 !updatedFederationIds.Contains(identifier.FederationId)))
+			{
+				if (await repository.IsIdentifierRequiredAsync(player.Id, identifier.FederationId))
+					throw new DbException(DbErrorEnum.InUse,
+						$"The federation identifier {identifier.FederationId} is required by an existing tournament.");
+			}
+		}
 		return await repository.SaveAsync(player);
 	}
 

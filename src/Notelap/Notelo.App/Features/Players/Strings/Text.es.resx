@@ -9,9 +9,48 @@
 	<data name="DetailTitle" xml:space="preserve"><value>Jugador</value></data>
 	<data name="OpenPlayer" xml:space="preserve"><value>Abrir jugador</value></data>
 	<data name="CreatePlayer" xml:space="preserve"><value>Crear jugador</value></data>
-	<data name="SelectPlayer" xml:space="preserve"><value>Seleccionar jugador para el torneo</value></data>
-	<data name="SavePlayer" xml:space="preserve"><value>Ir al jugador</value></data>
-	<data name="SaveParticipation" xml:space="preserve"><value>Ir a la participación</value></data>
+	<data name="SelectPlayer" xml:space="preserve"><value>Añadir jugador seleccionado</value></data>
+	<data name="SavePlayer" xml:space="preserve"><value>Guardar jugador</value></data>
+	<data name="SaveParticipation" xml:space="preserve"><value>Continuar a la participación</value></data>
 	<data name="EditPlayer" xml:space="preserve"><value>Editar jugador</value></data>
-	<data name="OpenTournament" xml:space="preserve"><value>Abrir torneo asociado</value></data>
+	<data name="OpenTournament" xml:space="preserve"><value>Torneos asociados</value></data>
+	<data name="SearchHint" xml:space="preserve"><value>Nombre del jugador</value></data>
+	<data name="IdentifierHint" xml:space="preserve"><value>Identificador federativo (opcional)</value></data>
+	<data name="FederationHint" xml:space="preserve"><value>Federación del identificador</value></data>
+	<data name="Search" xml:space="preserve"><value>Buscar</value></data>
+	<data name="NoResults" xml:space="preserve"><value>No se encontraron jugadores.</value></data>
+	<data name="DuplicateCandidates" xml:space="preserve"><value>Varios jugadores usan este identificador. Revisa los candidatos; los registros no se fusionan.</value></data>
+	<data name="SelectPlayerFirst" xml:space="preserve"><value>Selecciona primero un jugador.</value></data>
+	<data name="LoadError" xml:space="preserve"><value>No se pudieron cargar los jugadores.</value></data>
+	<data name="SaveError" xml:space="preserve"><value>No se pudo guardar el jugador. Revisa el identificador e inténtalo de nuevo.</value></data>
+	<data name="DeleteError" xml:space="preserve"><value>No se pudo eliminar el jugador.</value></data>
+	<data name="DeleteConfirm" xml:space="preserve"><value>¿Eliminar este jugador? Sus participaciones y resultados se conservarán como anónimos.</value></data>
+	<data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+	<data name="NameHint" xml:space="preserve"><value>Nombre (obligatorio)</value></data>
+	<data name="BirthYearHint" xml:space="preserve"><value>Año de nacimiento (opcional)</value></data>
+	<data name="GenderHint" xml:space="preserve"><value>Género (opcional)</value></data>
+	<data name="ClubHint" xml:space="preserve"><value>Club (opcional)</value></data>
+	<data name="FideKHint" xml:space="preserve"><value>Factor K FIDE</value></data>
+	<data name="IdentifierValueHint" xml:space="preserve"><value>Valor del identificador</value></data>
+	<data name="AddIdentifier" xml:space="preserve"><value>Añadir o actualizar identificador</value></data>
+	<data name="RemoveIdentifier" xml:space="preserve"><value>Eliminar identificador seleccionado</value></data>
+	<data name="Identifiers" xml:space="preserve"><value>Identificadores</value></data>
+	<data name="FederationRequired" xml:space="preserve"><value>Selecciona la federación del identificador.</value></data>
+	<data name="IdentifierRequired" xml:space="preserve"><value>Introduce el valor del identificador.</value></data>
+	<data name="Favorite" xml:space="preserve"><value>Añadir a favoritos</value></data>
+	<data name="Unfavorite" xml:space="preserve"><value>Quitar de favoritos</value></data>
+	<data name="DeletePlayer" xml:space="preserve"><value>Eliminar jugador</value></data>
+	<data name="RatingUnavailable" xml:space="preserve"><value>Los cálculos automáticos de Elo aún no están disponibles. Los Elo y factores K se pueden revisar manualmente.</value></data>
+	<data name="NoAssociatedTournaments" xml:space="preserve"><value>No hay torneos asociados.</value></data>
+	<data name="SelectTournament" xml:space="preserve"><value>Selecciona primero un torneo.</value></data>
+	<data name="IdentifierInUse" xml:space="preserve"><value>Este identificador es necesario para un torneo guardado y no se puede eliminar.</value></data>
+	<data name="SelectIdentifierFirst" xml:space="preserve"><value>Selecciona primero un identificador.</value></data>
+	<data name="OpenError" xml:space="preserve"><value>No se pudo abrir el jugador.</value></data>
+	<data name="AnyFederation" xml:space="preserve"><value>Cualquier federación</value></data>
+	<data name="SelectFederation" xml:space="preserve"><value>Selecciona una federación</value></data>
+	<data name="SelectIdentifier" xml:space="preserve"><value>Selecciona un identificador</value></data>
+	<data name="NoIdentifiers" xml:space="preserve"><value>No se han añadido identificadores.</value></data>
+	<data name="DuplicateConfirmationTitle" xml:space="preserve"><value>Identificador ya utilizado</value></data>
+	<data name="CreateTitle" xml:space="preserve"><value>Crear jugador</value></data>
+	<data name="PlayerDetailsFormat" xml:space="preserve"><value>Año de nacimiento: {0}&#10;Género: {1}&#10;Club: {2}&#10;Factor K FIDE: {3}&#10;{4}</value></data>
 </root>

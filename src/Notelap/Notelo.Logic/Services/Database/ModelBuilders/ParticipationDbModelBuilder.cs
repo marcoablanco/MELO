@@ -11,6 +11,7 @@ public class ParticipationDbModelBuilder : IEntityTypeConfiguration<Participatio
 		builder.HasKey(participation => participation.Id);
 		builder.HasAlternateKey(participation => new { participation.Id, participation.TournamentId });
 		builder.HasIndex(participation => new { participation.TournamentId, participation.PlayerId }).IsUnique();
+		builder.Property(participation => participation.AnonymousName);
 		builder.HasOne<TournamentDb>().WithMany().HasForeignKey(participation => participation.TournamentId).OnDelete(DeleteBehavior.Cascade);
 		builder.HasOne<PlayerDb>().WithMany().HasForeignKey(participation => participation.PlayerId).OnDelete(DeleteBehavior.SetNull);
 	}

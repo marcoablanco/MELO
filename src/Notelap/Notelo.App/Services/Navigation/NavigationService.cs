@@ -64,18 +64,24 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.TournamentDetail);
 	}
 
-	public Task GoToParticipationDetailAsync()
+	public Task GoToParticipationDetailAsync(uint tournamentId, uint participationId)
 	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>>();
+		route.GetPage().ViewModel.SetData(tournamentId, participationId);
 		return Shell.Current.GoToAsync(Routes.ParticipationDetail);
 	}
 
-	public Task GoToEditParticipationAsync()
+	public Task GoToEditParticipationAsync(uint tournamentId, uint? participationId, uint? playerId)
 	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<EditParticipationPage, EditParticipationViewModel>>();
+		route.GetPage().ViewModel.SetData(tournamentId, participationId, playerId);
 		return Shell.Current.GoToAsync(Routes.EditParticipation);
 	}
 
-	public Task GoToPlayerDetailAsync()
+	public Task GoToPlayerDetailAsync(uint playerId)
 	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>>();
+		route.GetPage().ViewModel.SetData(playerId);
 		return Shell.Current.GoToAsync(Routes.PlayerDetail);
 	}
 
@@ -94,28 +100,21 @@ public class NavigationService : INavigationService
 	public Task GoToSearchPlayerAsync()
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>();
-		route.GetPage().ViewModel.SetData(false);
+		route.GetPage().ViewModel.SetData(false, null);
 		return Shell.Current.GoToAsync(Routes.SearchPlayer);
 	}
 
-	public Task GoToSearchPlayerForTournamentAsync()
+	public Task GoToSearchPlayerForTournamentAsync(uint tournamentId)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>();
-		route.GetPage().ViewModel.SetData(true);
+		route.GetPage().ViewModel.SetData(true, tournamentId);
 		return Shell.Current.GoToAsync(Routes.SearchPlayer);
 	}
 
-	public Task GoToEditPlayerAsync()
+	public Task GoToEditPlayerAsync(uint? playerId, bool isForTournament, uint? tournamentId)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>();
-		route.GetPage().ViewModel.SetData(false);
-		return Shell.Current.GoToAsync(Routes.EditPlayer);
-	}
-
-	public Task GoToEditPlayerForTournamentAsync()
-	{
-		var route = serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>();
-		route.GetPage().ViewModel.SetData(true);
+		route.GetPage().ViewModel.SetData(playerId, isForTournament, tournamentId);
 		return Shell.Current.GoToAsync(Routes.EditPlayer);
 	}
 

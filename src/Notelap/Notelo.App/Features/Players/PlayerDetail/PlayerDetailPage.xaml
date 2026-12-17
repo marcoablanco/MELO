@@ -6,11 +6,26 @@
 				 x:TypeArguments="feature:PlayerDetailViewModel"
 				 Title="{x:Static strings:Text.DetailTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<ButtonControl x:Name="BtnEdit"
-					   Text="{Static strings:Text.EditPlayer}" />
-		<ButtonControl x:Name="BtnTournament"
-					   Text="{Static strings:Text.OpenTournament}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<LabelControl x:Name="LblName" StyleType="Title" />
+			<LabelControl x:Name="LblDetails" />
+			<LabelControl StyleType="Secondary"
+						  Text="{Static strings:Text.RatingUnavailable}" />
+			<LabelControl StyleType="Bold"
+						  Text="{Static strings:Text.OpenTournament}" />
+			<LabelControl x:Name="LblNoTournaments"
+						  Text="{Static strings:Text.NoAssociatedTournaments}" />
+			<PickerControl x:Name="PckTournaments"
+						   Hint="{Static strings:Text.OpenTournament}" />
+			<ButtonControl x:Name="BtnOpenTournament" StyleType="Secondary"
+						   Text="{Static strings:Text.OpenTournament}" />
+			<ButtonControl x:Name="BtnFavorite" />
+			<ButtonControl x:Name="BtnEdit"
+						   Text="{Static strings:Text.EditPlayer}" />
+			<ButtonControl x:Name="BtnDelete" StyleType="Secondary"
+						   Text="{Static strings:Text.DeletePlayer}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

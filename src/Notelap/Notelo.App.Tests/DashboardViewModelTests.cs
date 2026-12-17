@@ -10,6 +10,7 @@ using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
+using Notelo.Logic.Services.Players;
 using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using Xunit;
@@ -45,6 +46,39 @@ public class DashboardViewModelTests
 
 		await fixture.ViewModel.OnAppearingAsync();
 		Assert.Empty(fixture.ViewModel.Tournaments);
+	}
+
+	[Fact]
+	public async Task AppearingLoadsFavoritePlayers()
+	{
+		var fixture = new Fixture();
+		fixture.Players.SearchAsync(null).Returns(new List<PlayerModel>
+		{
+			new() { Id = 3, Name = "Ana", IsFavorite = true },
+			new() { Id = 4, Name = "Luis", IsFavorite = false }
+		});
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		var favorite = Assert.Single(fixture.ViewModel.FavoritePlayers);
+		Assert.Equal(3u, favorite.Id);
+		Assert.Equal(new[] { "Ana" }, fixture.ViewModel.FavoritePlayerNames);
+	}
+
+	[Fact]
+	public async Task OpeningFavoriteUsesItsPlayerIdentifier()
+	{
+		var fixture = new Fixture();
+		fixture.Players.SearchAsync(null).Returns(new List<PlayerModel>
+		{
+			new() { Id = 3, Name = "Ana", IsFavorite = true }
+		});
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.SelectedFavoriteIndex = 0;
+
+		await fixture.ExecuteAsync(fixture.ViewModel.OpenFavoriteCommand);
+
+		await fixture.Navigation.Received(1).GoToPlayerDetailAsync(3);
 	}
 
 	[Fact]
@@ -98,12 +132,15 @@ public class DashboardViewModelTests
 		public Fixture()
 		{
 			Tournaments = Substitute.For<ITournamentsService>();
+			Players = Substitute.For<IPlayersService>();
+			Players.SearchAsync(null).Returns(new List<PlayerModel>());
 			Navigation = Substitute.For<INavigationService>();
 			Alerts = Substitute.For<IAlertService>();
 			Analytics = Substitute.For<IAnalyticsService>();
 			var services = new ServiceCollection()
 				.AddSingleton<ILogger<BaseViewModel>>(NullLogger<BaseViewModel>.Instance)
 				.AddSingleton(Tournaments)
+				.AddSingleton(Players)
 				.AddSingleton(Navigation)
 				.AddSingleton(Alerts)
 				.AddSingleton(Analytics)
@@ -112,6 +149,7 @@ public class DashboardViewModelTests
 		}
 
 		public ITournamentsService Tournaments { get; }
+		public IPlayersService Players { get; }
 		public INavigationService Navigation { get; }
 		public IAlertService Alerts { get; }
 		public IAnalyticsService Analytics { get; }

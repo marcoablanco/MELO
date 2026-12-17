@@ -44,6 +44,8 @@ public static class AppBootstrapper
 			.AddSingleton<IFederationsService>(s => new FederationsService(s))
 			.AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
 			.AddSingleton<ITournamentsService>(s => new TournamentsService(s))
+			.AddSingleton<ITournamentParticipationsRepository>(s => new TournamentParticipationsRepository(s))
+			.AddSingleton<ITournamentParticipationsService>(s => new TournamentParticipationsService(s))
 			.AddSingleton<IRatingsService>(s => new RatingsService(s))
 			.AddSingleton(s => new HttpClient())
 			.AddSingleton<IChessResultsService>(s => new ChessResultsService(s));

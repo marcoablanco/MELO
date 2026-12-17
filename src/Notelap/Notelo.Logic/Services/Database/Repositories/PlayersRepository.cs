@@ -45,6 +45,34 @@ internal class PlayersRepository : IPlayersRepository
 		return await AddIdentifiersAsync(context, players);
 	}
 
+	public async Task<List<ResumeTournamentModel>> GetTournamentResumesAsync(uint playerId)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		return await context.Participations.AsNoTracking()
+							.Where(participation => participation.PlayerId == playerId)
+							.Join(context.Tournaments.AsNoTracking(),
+								participation => participation.TournamentId,
+								tournament => tournament.Id,
+								(_, tournament) => tournament)
+							.OrderByDescending(tournament => tournament.StartDate)
+							.ThenBy(tournament => tournament.Name)
+							.Select(tournament => new ResumeTournamentModel(
+								tournament.Id, tournament.Name, tournament.StartDate))
+							.ToListAsync();
+	}
+
+	public async Task<bool> IsIdentifierRequiredAsync(uint playerId, uint federationId)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		return await context.Tournaments.AsNoTracking()
+							.AnyAsync(tournament =>
+								context.Participations.Any(participation =>
+									participation.PlayerId == playerId &&
+									participation.TournamentId == tournament.Id) &&
+								((federationId == FederationDb.FideId && tournament.IsFide) ||
+								 tournament.NationalFederationId == federationId));
+	}
+
 	public async Task<PlayerModel?> GetAsync(uint id)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
@@ -108,6 +136,12 @@ internal class PlayersRepository : IPlayersRepository
 		await using var context = await contextFactory.CreateDbContextAsync();
 		var player = await context.Players.FindAsync(id)
 			?? throw new DbException(DbErrorEnum.NotFound, $"Player {id} was not found.");
+		var participations = await context.Participations.Where(item => item.PlayerId == id).ToListAsync();
+		foreach (var participation in participations)
+		{
+			participation.AnonymousName = player.Name;
+			participation.PlayerId = null;
+		}
 		context.Players.Remove(player);
 		await context.SaveChangesAsync();
 	}

@@ -12,24 +12,33 @@ pantallas, no el estado de su implementación.
 
 ## Estado actual
 
-1. Existe el esquema inicial de SQLite para jugadores, federaciones,
-   identificadores, torneos, participaciones, rondas, partidas y resultados.
-   Las migraciones se aplican al iniciar.
-2. El Dashboard muestra los torneos guardados y permite crearlos, buscarlos y
-   abrirlos. Se pueden guardar y editar los datos del torneo; su detalle muestra
-   el nombre y permite eliminar el torneo con sus datos dependientes, conservando
-   los jugadores del catálogo. El editor propone el K de FADA según el ritmo de
-   juego y permite modificarlo.
-3. El catálogo de jugadores ya tiene modelos, persistencia, búsqueda por nombre
-   o identificador, gestión de identificadores y favoritos; sus pantallas siguen
-   siendo esqueletos. La gestión de federaciones ya permite consultar, crear,
-   corregir nombres y eliminar federaciones no referenciadas.
-4. Ajustes permite consultar y cambiar el consentimiento de analíticas y acceder
-   a la gestión de federaciones. La política de privacidad y la revisión final de
-   analíticas siguen pendientes.
-5. Se conservan servicios anteriores de descarga y cálculo, pero los cálculos
-   aún no están conectados al nuevo modelo. No se consultan fuentes web
-   automáticamente.
+1. La aplicación ya permite gestionar torneos, jugadores, federaciones y
+   participaciones guardadas localmente. El Dashboard da acceso a torneos,
+   búsqueda y creación de jugadores, favoritos y ajustes.
+2. El detalle del torneo muestra sus datos y participantes, permite editar o
+   eliminar el torneo y añadir participantes guardados, favoritos o anónimos.
+   Los favoritos se revisan y editan antes de incorporarlos; no se añaden
+   automáticamente. Los Elo y variaciones muestran cuándo no se han introducido
+   o calculado.
+3. Las fichas de jugadores permiten buscar, crear, editar, eliminar, gestionar
+   identificadores y favoritos, y consultar torneos asociados. Al borrar un
+   jugador, sus participaciones, Elo y resultados se conservan como anónimos.
+4. Se validan identificadores y Elo al añadir participantes o activar sistemas
+   de valoración en un torneo existente. Se conservan los Elo al desactivar un
+   sistema y no se inventan cálculos automáticos.
+5. Las pantallas de participación permiten introducir, consultar, modificar y
+   desvincular participantes. Los emparejamientos, las rondas, la vinculación
+   posterior de anónimos y la resolución asistida de duplicados siguen
+   pendientes.
+6. La introducción de partidas y los cálculos automáticos FIDE/FADA no están
+   disponibles. La pantalla avisa de esta limitación. Se conservan los servicios
+   anteriores de descarga y cálculo, pero no se conectan al flujo nuevo ni se
+   consultan fuentes web automáticamente.
+7. Las compilaciones Android Debug y Release pasan, pero la política de
+   privacidad, la revisión de analíticas, las copias de seguridad y la
+   preparación de la ficha/declaración de Google Play siguen pendientes. No se
+   ha verificado una publicación firmada ni una compilación de iOS, por lo que
+   la app aún no está lista para publicar.
 
 ## Features
 
@@ -41,22 +50,22 @@ todavía abiertas.
 
 **Interfaz**
 
-- [ ] Completar el detalle con los datos del torneo y sus participantes.
+- [x] Completar el detalle con los datos del torneo y sus participantes.
 - [x] Permitir eliminar torneos, eliminando sus datos dependientes y conservando
   los jugadores del catálogo.
-- [ ] Proponer los jugadores favoritos al crear un torneo para que el usuario
-  decida cuáles añadir.
-- [ ] Mostrar en la lista la variación FIDE y nacional de cada participación
-  cuando esté disponible; dejar vacío lo aún no calculado.
+- [x] Proponer jugadores favoritos desde el detalle para que el usuario revise
+  los datos antes de añadirlos; no incorporarlos automáticamente.
+- [x] Mostrar en la lista el Elo y la variación FIDE/nacional; indicar cuando
+  una variación todavía no está calculada.
 
 **Lógica**
 
-- [ ] Al añadir un sistema de Elo, exigir a los jugadores no anónimos los
+- [x] Al añadir un sistema de Elo, exigir a los jugadores no anónimos los
   identificadores necesarios y a todos los participantes el Elo correspondiente.
-- [ ] Al quitar un sistema de Elo, conservar los Elo de los participantes y
-  borrar los cálculos de ese sistema; al volver a activarlo, proponer los Elo
-  conservados y permitir corregirlos.
-- [ ] Al eliminar un torneo, eliminar sus participaciones, partidas y cálculos,
+- [x] Al quitar un sistema de Elo, conservar los Elo de los participantes y
+  borrar los cálculos de ese sistema; al volver a activarlo, permitir revisar y
+  corregir los Elo conservados.
+- [x] Al eliminar un torneo, eliminar sus participaciones, partidas y cálculos,
   conservando los jugadores del catálogo.
 
 **Base de datos**
@@ -92,11 +101,12 @@ o para ambos.
 
 **Interfaz**
 
-- [ ] Permitir consultar, crear, editar, buscar y eliminar jugadores, y
+- [x] Permitir consultar, crear, editar, buscar y eliminar jugadores, y
   habilitar sus accesos en el Dashboard.
 - [ ] Permitir gestionar sus identificadores y avisar de los duplicados para
-  que el usuario revise los registros.
-- [ ] Permitir marcar y desmarcar varios jugadores como favoritos y destacarlos
+  que el usuario revise los registros. Se impiden duplicados y se notifica el
+  conflicto, pero aún no hay flujo para revisar y resolver registros.
+- [x] Permitir marcar y desmarcar jugadores como favoritos y destacarlos
   en el Dashboard.
 
 **Lógica**
@@ -104,13 +114,13 @@ o para ambos.
 - [x] Reutilizar los datos de jugadores guardados al introducir o buscar su
   identificador. Mantener separados los registros sin identificador o
   potencialmente contradictorios, sin fusionarlos automáticamente.
-- [ ] Permitir fichas sin identificadores. Impedir eliminar un identificador
+- [x] Permitir fichas sin identificadores. Impedir eliminar un identificador
   necesario para un torneo en el que participa el jugador.
-- [ ] Al eliminar un jugador del catálogo, conservar sus participaciones como
+- [x] Al eliminar un jugador del catálogo, conservar sus participaciones como
   anónimas, junto con sus partidas y datos.
-- [ ] Mostrar el nombre actual del jugador también en sus torneos anteriores.
-- [ ] Utilizar los favoritos como propuesta al crear un torneo, sin añadirlos
-  automáticamente.
+- [x] Mostrar el nombre actual del jugador también en sus torneos anteriores.
+- [x] Utilizar los favoritos como propuesta desde el detalle del torneo y
+  permitir revisar la participación antes de añadirla.
 
 **Base de datos**
 
@@ -130,37 +140,41 @@ como texto.
 
 **Interfaz**
 
-- [ ] Permitir añadir, consultar y editar participantes de un torneo,
+- [x] Permitir añadir, consultar y editar participantes de un torneo,
   incluyendo club, Elo y factores K.
 - [ ] Permitir añadir participantes anónimos sin identificador y vincularlos
-  posteriormente a jugadores guardados.
+  posteriormente a jugadores guardados. Se pueden añadir y desvincular, pero
+  la vinculación posterior sigue pendiente.
 - [ ] Avisar si el jugador vinculado ya participa y permitir revisar y resolver
-  la duplicidad sin fusionar participaciones automáticamente.
-- [ ] Permitir quitar un jugador del torneo sin eliminar su ficha del catálogo.
+  la duplicidad sin fusionar participaciones automáticamente. La duplicidad se
+  impide y se informa, pero aún no puede revisarse ni resolverse desde la app.
+- [x] Permitir quitar un jugador del torneo sin eliminar su ficha del catálogo,
+  convirtiendo la participación en anónima y conservando sus resultados.
 
 **Lógica**
 
-- [ ] Exigir a los jugadores no anónimos el identificador de cada sistema
+- [x] Exigir a los jugadores no anónimos el identificador de cada sistema
   aplicable: FIDE para FIDE y el de la federación nacional para su torneo.
-  Aplicar la misma validación al vincular un anónimo.
-- [ ] Exigir Elo para cada sistema aplicable, también a los anónimos. El valor
-  `0` significa que el jugador aún no tiene Elo en ese sistema.
-- [ ] Al añadir un jugador conocido, proponer el Elo guardado en su última
+  Aplicar la validación al añadir un jugador conocido.
+- [x] Exigir Elo para cada sistema disponible, también a los anónimos. El valor
+  `0` significa que el jugador aún no tiene Elo en ese sistema. La introducción
+  de Elo nacional solo está disponible para FADA.
+- [x] Al añadir un jugador conocido, proponer el Elo guardado en su última
   participación anterior por fecha de inicio, sin sumarle la variación
   estimada. No usar torneos posteriores; dejar vacío cualquier Elo ausente y
   permitir corregir la propuesta.
-- [ ] Proponer el K FIDE del jugador y actualizar el del jugador cuando se
+- [x] Proponer el K FIDE del jugador y actualizar el del jugador cuando se
   guarde otro valor en una participación, sin alterar torneos anteriores.
-- [ ] Usar el K FADA de la participación si está personalizado; en caso
+- [x] Usar el K FADA de la participación si está personalizado; en caso
   contrario, usar el K común del torneo cuando su federación sea FADA.
-- [ ] Al quitar un jugador del torneo, convertir su participación en anónima,
+- [x] Al quitar un jugador del torneo, convertir su participación en anónima,
   sin sus identificadores y conservando sus partidas.
 
 **Base de datos**
 
-- [ ] Completar el acceso a participaciones, conservando por separado el club,
+- [x] Completar el acceso a participaciones, conservando por separado el club,
   Elo y K de cada torneo.
-- [ ] Garantizar que cada participación pertenece a un torneo y tiene cero o un
+- [x] Garantizar que cada participación pertenece a un torneo y tiene cero o un
   jugador vinculado, sin duplicar un jugador guardado en el mismo torneo.
 
 El club se guarda como texto. Los Elo pueden permanecer opcionales en el
@@ -239,9 +253,10 @@ inferir a partir de los servicios antiguos.
 
 **Base de datos**
 
-- [ ] Guardar por separado las variaciones FIDE y FADA de cada jugador en su
+- [x] Guardar por separado las variaciones FIDE y FADA de cada jugador en su
   resultado de ronda. Obtener el total de la participación sumando las
-  variaciones disponibles, sin duplicarlo en la base de datos.
+  variaciones disponibles, sin duplicarlo en la base de datos. Si no existen
+  variaciones calculadas, el total permanece sin calcular.
 
 El Elo es propio de cada participación y no cambia automáticamente durante
 el torneo. Se podrá valorar una caché de totales si fuera necesaria.
@@ -299,8 +314,7 @@ deben poder revisarse y modificarse.
 3. ¿Cómo conservar históricamente las federaciones de pertenencia de un
    jugador? No se añadirá una tabla para ese histórico en el modelo inicial.
 4. ¿Qué eventos y errores se enviarán definitivamente a Application Insights?
-5. ¿Cómo se adaptarán la navegación y los diseños al nuevo alcance?
-6. ¿Se añadirá la importación y exportación? En ese caso, ¿qué formato se
+5. ¿Se añadirá la importación y exportación? En ese caso, ¿qué formato se
    utilizará: XML, CSV u otro?
 
 ## Funcionalidades por valorar

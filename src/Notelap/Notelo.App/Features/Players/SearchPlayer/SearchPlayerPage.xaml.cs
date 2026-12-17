@@ -1,9 +1,14 @@
 namespace Notelo.App.Features.Players.SearchPlayer;
 
+using Notelo.Logic.Services.Analytics;
+
 public partial class SearchPlayerPage
 {
+	private readonly IAnalyticsService analyticsService;
+
 	public SearchPlayerPage(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		InitializeComponent();
 	}
 
@@ -11,10 +16,22 @@ public partial class SearchPlayerPage
 	{
 		base.OnActivated(disposables);
 
-		BtnOpen.IsVisible = !ViewModel.ForTournament;
-		BtnSelect.IsVisible = ViewModel.ForTournament;
-		BtnOpen.Command = ViewModel.OpenCommand;
-		BtnSelect.Command = ViewModel.OpenCommand;
-		BtnCreate.Command = ViewModel.CreatePlayerCommand;
+		disposables.Add(this.Bind(ViewModel, vm => vm.SearchText, page => page.TxtSearch.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.IdentifierText, page => page.TxtIdentifier.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SelectedFederationIndex, page => page.PckFederation.SelectedIndex));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SelectedPlayerIndex, page => page.PckPlayers.SelectedIndex));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.FederationNames, page => page.PckFederation.ItemsSource));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PlayerNames, page => page.PckPlayers.ItemsSource));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.DuplicateWarning, page => page.LblDuplicateWarning.Text));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchCommand, page => page.BtnSearch.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenCommand, page => page.BtnOpen.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenCommand, page => page.BtnSelect.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CreatePlayerCommand, page => page.BtnCreate.Command));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.ForTournament)
+								 .Subscribe(forTournament =>
+								 {
+									 BtnOpen.IsVisible = !forTournament;
+									 BtnSelect.IsVisible = forTournament;
+								 }, analyticsService.SendError));
 	}
 }

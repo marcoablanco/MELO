@@ -71,6 +71,22 @@ internal class TournamentsRepository : ITournamentsRepository
 		{
 			entity = await context.Tournaments.FindAsync(tournament.Id)
 				?? throw new DbException(DbErrorEnum.NotFound, $"Tournament {tournament.Id} was not found.");
+			var clearFideCalculations = entity.IsFide && !values.IsFide;
+			var clearFadaCalculations = entity.NationalFederationId == FederationDb.FadaId &&
+				values.NationalFederationId != FederationDb.FadaId;
+			if (clearFideCalculations || clearFadaCalculations)
+			{
+				var results = await context.RoundResults
+					.Where(result => result.TournamentId == tournament.Id)
+					.ToListAsync();
+				foreach (var result in results)
+				{
+					if (clearFideCalculations)
+						result.FideRatingChange = null;
+					if (clearFadaCalculations)
+						result.FadaRatingChange = null;
+				}
+			}
 			context.Entry(entity).CurrentValues.SetValues(values);
 		}
 

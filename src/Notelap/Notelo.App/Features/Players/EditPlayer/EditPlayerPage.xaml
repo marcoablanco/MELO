@@ -6,11 +6,39 @@
 				 x:TypeArguments="feature:EditPlayerViewModel"
 				 Title="{x:Static strings:Text.EditTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<ButtonControl x:Name="BtnPlayer"
-					   Text="{Static strings:Text.SavePlayer}" />
-		<ButtonControl x:Name="BtnParticipation"
-					   Text="{Static strings:Text.SaveParticipation}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<EntryControl x:Name="TxtName" ValidationType="Required"
+						  Hint="{Static strings:Text.NameHint}" />
+			<EntryControl x:Name="TxtBirthYear" StyleType="Numeric" ValidationType="NonNegativeInteger"
+						  Hint="{Static strings:Text.BirthYearHint}" />
+			<EntryControl x:Name="TxtGender"
+						  Hint="{Static strings:Text.GenderHint}" />
+			<EntryControl x:Name="TxtClub"
+						  Hint="{Static strings:Text.ClubHint}" />
+			<EntryControl x:Name="TxtFideKFactor" StyleType="Numeric"
+						  ValidationType="Required, NonNegativeInteger"
+						  Hint="{Static strings:Text.FideKHint}" />
+			<LabelControl StyleType="Bold"
+						  Text="{Static strings:Text.Identifiers}" />
+			<PickerControl x:Name="PckFederation"
+						   Hint="{Static strings:Text.FederationHint}" />
+			<EntryControl x:Name="TxtIdentifier"
+						  Hint="{Static strings:Text.IdentifierValueHint}" />
+			<ButtonControl x:Name="BtnAddIdentifier"
+						   Text="{Static strings:Text.AddIdentifier}" />
+			<PickerControl x:Name="PckIdentifiers"
+						   Hint="{Static strings:Text.SelectIdentifier}" />
+			<ButtonControl x:Name="BtnRemoveIdentifier" StyleType="Secondary"
+						   Text="{Static strings:Text.RemoveIdentifier}" />
+			<LabelControl x:Name="LblIdentifiers" />
+			<ButtonControl x:Name="BtnSave"
+						   Text="{Static strings:Text.SavePlayer}" />
+			<ButtonControl x:Name="BtnParticipation"
+						   Text="{Static strings:Text.SaveParticipation}" />
+			<ButtonControl x:Name="BtnCancel" StyleType="Secondary"
+						   Text="{Static strings:Text.Cancel}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

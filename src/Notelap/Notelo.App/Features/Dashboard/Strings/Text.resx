@@ -27,4 +27,7 @@
 	<data name="NavigationError" xml:space="preserve"><value>Could not open the screen.</value></data>
 	<data name="Players" xml:space="preserve"><value>Players</value></data>
 	<data name="PlayersPending" xml:space="preserve"><value>Player management is coming soon.</value></data>
+	<data name="FavoritePlayers" xml:space="preserve"><value>Your favorite players</value></data>
+	<data name="OpenFavorite" xml:space="preserve"><value>Open favorite player</value></data>
+	<data name="SelectFavorite" xml:space="preserve"><value>Select a favorite player first.</value></data>
 </root>

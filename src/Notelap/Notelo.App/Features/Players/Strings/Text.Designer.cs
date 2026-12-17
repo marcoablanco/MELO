@@ -149,5 +149,45 @@ namespace Notelo.App.Features.Players.Strings {
                 return ResourceManager.GetString("SelectPlayer", resourceCulture);
             }
         }
+
+        internal static string SearchHint { get { return ResourceManager.GetString("SearchHint", resourceCulture); } }
+        internal static string IdentifierHint { get { return ResourceManager.GetString("IdentifierHint", resourceCulture); } }
+        internal static string FederationHint { get { return ResourceManager.GetString("FederationHint", resourceCulture); } }
+        internal static string Search { get { return ResourceManager.GetString("Search", resourceCulture); } }
+        internal static string NoResults { get { return ResourceManager.GetString("NoResults", resourceCulture); } }
+        internal static string DuplicateCandidates { get { return ResourceManager.GetString("DuplicateCandidates", resourceCulture); } }
+        internal static string SelectPlayerFirst { get { return ResourceManager.GetString("SelectPlayerFirst", resourceCulture); } }
+        internal static string LoadError { get { return ResourceManager.GetString("LoadError", resourceCulture); } }
+        internal static string SaveError { get { return ResourceManager.GetString("SaveError", resourceCulture); } }
+        internal static string DeleteError { get { return ResourceManager.GetString("DeleteError", resourceCulture); } }
+        internal static string DeleteConfirm { get { return ResourceManager.GetString("DeleteConfirm", resourceCulture); } }
+        internal static string Cancel { get { return ResourceManager.GetString("Cancel", resourceCulture); } }
+        internal static string NameHint { get { return ResourceManager.GetString("NameHint", resourceCulture); } }
+        internal static string BirthYearHint { get { return ResourceManager.GetString("BirthYearHint", resourceCulture); } }
+        internal static string GenderHint { get { return ResourceManager.GetString("GenderHint", resourceCulture); } }
+        internal static string ClubHint { get { return ResourceManager.GetString("ClubHint", resourceCulture); } }
+        internal static string FideKHint { get { return ResourceManager.GetString("FideKHint", resourceCulture); } }
+        internal static string IdentifierValueHint { get { return ResourceManager.GetString("IdentifierValueHint", resourceCulture); } }
+        internal static string AddIdentifier { get { return ResourceManager.GetString("AddIdentifier", resourceCulture); } }
+        internal static string RemoveIdentifier { get { return ResourceManager.GetString("RemoveIdentifier", resourceCulture); } }
+        internal static string Identifiers { get { return ResourceManager.GetString("Identifiers", resourceCulture); } }
+        internal static string FederationRequired { get { return ResourceManager.GetString("FederationRequired", resourceCulture); } }
+        internal static string IdentifierRequired { get { return ResourceManager.GetString("IdentifierRequired", resourceCulture); } }
+        internal static string Favorite { get { return ResourceManager.GetString("Favorite", resourceCulture); } }
+        internal static string Unfavorite { get { return ResourceManager.GetString("Unfavorite", resourceCulture); } }
+        internal static string DeletePlayer { get { return ResourceManager.GetString("DeletePlayer", resourceCulture); } }
+        internal static string RatingUnavailable { get { return ResourceManager.GetString("RatingUnavailable", resourceCulture); } }
+        internal static string NoAssociatedTournaments { get { return ResourceManager.GetString("NoAssociatedTournaments", resourceCulture); } }
+        internal static string OpenError { get { return ResourceManager.GetString("OpenError", resourceCulture); } }
+        internal static string AnyFederation { get { return ResourceManager.GetString("AnyFederation", resourceCulture); } }
+        internal static string SelectFederation { get { return ResourceManager.GetString("SelectFederation", resourceCulture); } }
+        internal static string SelectIdentifier { get { return ResourceManager.GetString("SelectIdentifier", resourceCulture); } }
+        internal static string NoIdentifiers { get { return ResourceManager.GetString("NoIdentifiers", resourceCulture); } }
+        internal static string DuplicateConfirmationTitle { get { return ResourceManager.GetString("DuplicateConfirmationTitle", resourceCulture); } }
+        internal static string CreateTitle { get { return ResourceManager.GetString("CreateTitle", resourceCulture); } }
+        internal static string PlayerDetailsFormat { get { return ResourceManager.GetString("PlayerDetailsFormat", resourceCulture); } }
+        internal static string SelectTournament { get { return ResourceManager.GetString("SelectTournament", resourceCulture); } }
+        internal static string IdentifierInUse { get { return ResourceManager.GetString("IdentifierInUse", resourceCulture); } }
+        internal static string SelectIdentifierFirst { get { return ResourceManager.GetString("SelectIdentifierFirst", resourceCulture); } }
     }
 }

@@ -1,14 +1,181 @@
 namespace Notelo.App.Features.Tournaments.EditParticipation;
 
+using System.Globalization;
 using Notelo.App.Bases;
+using Notelo.App.Features.Tournaments.Strings;
+using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
+using Notelo.Logic.Models;
+using Notelo.Logic.Services.Analytics;
+using Notelo.Logic.Services.Tournaments;
+using ReactiveUI.SourceGenerators;
 
-public class EditParticipationViewModel : BaseViewModel
+public partial class EditParticipationViewModel : BaseViewModel
 {
+	private readonly IAlertService alertService;
+	private readonly IAnalyticsService analyticsService;
+	private readonly INavigationService navigationService;
+	private readonly ITournamentParticipationsService participationsService;
+	private readonly ITournamentsService tournamentsService;
+	private uint tournamentId;
+	private uint? participationId;
+	private uint? playerId;
+	private TournamentModel? tournament;
+	private ParticipationModel? participation;
+
 	public EditParticipationViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
-		DetailCommand = CreateCommand(serviceProvider.GetRequiredService<INavigationService>().GoToParticipationDetailAsync);
+		alertService = serviceProvider.GetRequiredService<IAlertService>();
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
+		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		participationsService = serviceProvider.GetRequiredService<ITournamentParticipationsService>();
+		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
+		PlayerName = string.Empty;
+		Club = string.Empty;
+		FideRatingText = string.Empty;
+		FadaRatingText = string.Empty;
+		FideKFactorText = string.Empty;
+		FadaKFactorText = string.Empty;
+		IsCreating = true;
+		IsPlayerNameEditable = true;
+		Title = Text.CreateParticipationTitle;
+		SaveCommand = CreateCommand(SaveAsync);
+		CancelCommand = CreateCommand(navigationService.GoBackAsync);
 	}
 
-	public ReactiveCommand<RxVoid, RxVoid> DetailCommand { get; }
+	[Reactive]
+	public partial string PlayerName { get; set; }
+
+	[Reactive]
+	public partial string Club { get; set; }
+
+	[Reactive]
+	public partial string FideRatingText { get; set; }
+
+	[Reactive]
+	public partial string FadaRatingText { get; set; }
+
+	[Reactive]
+	public partial string FideKFactorText { get; set; }
+
+	[Reactive]
+	public partial string FadaKFactorText { get; set; }
+
+	[Reactive]
+	public partial bool IsCreating { get; private set; }
+
+	[Reactive]
+	public partial bool IsPlayerNameEditable { get; private set; }
+
+	[Reactive]
+	public partial bool IsFideRatingVisible { get; private set; }
+
+	[Reactive]
+	public partial bool IsFadaRatingVisible { get; private set; }
+
+	[Reactive]
+	public partial bool IsNationalRatingUnavailable { get; private set; }
+
+	[Reactive]
+	public partial string Title { get; private set; }
+
+	public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> CancelCommand { get; }
+
+	public void SetData(uint id, uint? participation, uint? player)
+	{
+		if (id == 0)
+			throw new ArgumentOutOfRangeException(nameof(id));
+		if (participation.HasValue && participation.Value == 0)
+			throw new ArgumentOutOfRangeException(nameof(participation));
+		if (player.HasValue && player.Value == 0)
+			throw new ArgumentOutOfRangeException(nameof(player));
+		tournamentId = id;
+		participationId = participation;
+		playerId = player;
+		IsCreating = !participation.HasValue;
+		Title = IsCreating ? Text.CreateParticipationTitle : Text.EditParticipationTitle;
+	}
+
+	public override async Task OnAppearingAsync()
+	{
+		await base.OnAppearingAsync();
+		try
+		{
+			tournament = await tournamentsService.GetAsync(tournamentId);
+			participation = await participationsService.GetAsync(tournamentId, participationId, playerId);
+			PlayerName = participation.PlayerName;
+			Club = participation.Club ?? string.Empty;
+			FideRatingText = Format(participation.FideRating);
+			FadaRatingText = Format(participation.FadaRating);
+			FideKFactorText = Format(participation.FideKFactor);
+			FadaKFactorText = Format(participation.FadaKFactor);
+			IsPlayerNameEditable = !participation.PlayerId.HasValue;
+			IsFideRatingVisible = tournament.IsFide;
+			IsFadaRatingVisible = tournament.NationalFederationId == FederationModel.FadaId;
+			IsNationalRatingUnavailable = tournament.NationalFederationId.HasValue &&
+										  tournament.NationalFederationId != FederationModel.FadaId;
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationLoadError);
+		}
+	}
+
+	private async Task SaveAsync()
+	{
+		if (!ValidateControls() || participation is null || tournament is null)
+			return;
+		if (PlayerName.IsNullOrWhiteSpace())
+		{
+			await alertService.ShowToastAsync(Text.InvalidParticipation);
+			return;
+		}
+
+		try
+		{
+			participation.PlayerName = PlayerName.Trim();
+			participation.Club = Normalize(Club);
+			participation.FideRating = IsFideRatingVisible ? ParseOptionalInteger(FideRatingText) : participation.FideRating;
+			participation.FadaRating = IsFadaRatingVisible ? ParseOptionalInteger(FadaRatingText) : participation.FadaRating;
+			participation.FideKFactor = ParseOptionalInteger(FideKFactorText);
+			participation.FadaKFactor = ParseOptionalInteger(FadaKFactorText);
+			var savedId = await participationsService.SaveAsync(participation);
+			await navigationService.GoToParticipationDetailAsync(tournamentId, savedId);
+		}
+		catch (ArgumentException exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.InvalidParticipation);
+		}
+		catch (Notelo.Logic.Services.Database.Exceptions.DbException exception)
+			when (exception.Error == Notelo.Logic.Services.Database.Exceptions.DbErrorEnum.Duplicate)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationDuplicatePlayer);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationSaveError);
+		}
+	}
+
+	private string Format(int? value)
+	{
+		return value?.ToString(CultureInfo.CurrentUICulture) ?? string.Empty;
+	}
+
+	private int? ParseOptionalInteger(string value)
+	{
+		if (value.IsNullOrWhiteSpace())
+			return null;
+		return int.Parse(value, NumberStyles.None, CultureInfo.CurrentUICulture);
+	}
+
+	private string? Normalize(string value)
+	{
+		return value.IsNullOrWhiteSpace() ? null : value.Trim();
+	}
 }

@@ -64,13 +64,16 @@
 								  Text="{Static strings:Text.Players}" />
 
 					<LabelControl StyleType="Secondary"
-								  Text="{Static strings:Text.PlayersPending}" />
+								  Text="{Static strings:Text.FavoritePlayers}" />
 
-					<ButtonControl Style="{StaticResource DashboardPendingActionStyle}" StyleType="Secondary"
-								   Text="{Static strings:Text.SearchPlayer}" IsEnabled="False" />
-
-					<ButtonControl Style="{StaticResource DashboardPendingActionStyle}" StyleType="Secondary"
-								   Text="{Static strings:Text.CreatePlayer}" IsEnabled="False" />
+					<PickerControl x:Name="PckFavoritePlayers"
+								   Hint="{Static strings:Text.FavoritePlayers}" />
+					<ButtonControl x:Name="BtnOpenFavorite" StyleType="Secondary"
+								   Text="{Static strings:Text.OpenFavorite}" />
+					<ButtonControl x:Name="BtnSearchPlayer" StyleType="Secondary"
+								   Text="{Static strings:Text.SearchPlayer}" />
+					<ButtonControl x:Name="BtnCreatePlayer" StyleType="Secondary"
+								   Text="{Static strings:Text.CreatePlayer}" />
 				</VerticalStackLayout>
 			</Border>
 		</VerticalStackLayout>

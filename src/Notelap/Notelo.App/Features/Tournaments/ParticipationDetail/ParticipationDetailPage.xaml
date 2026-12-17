@@ -6,9 +6,17 @@
 				 x:TypeArguments="feature:ParticipationDetailViewModel"
 				 Title="{x:Static strings:Text.ParticipationTitle}">
 
-	<VerticalStackLayout Padding="24" Spacing="12">
-		<ButtonControl x:Name="BtnEdit"
-					   Text="{Static strings:Text.EditParticipation}" />
-	</VerticalStackLayout>
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<LabelControl x:Name="LblName" StyleType="Title" />
+			<LabelControl x:Name="LblDetails" />
+			<LabelControl StyleType="Secondary"
+						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
+			<ButtonControl x:Name="BtnEdit"
+						   Text="{Static strings:Text.EditParticipation}" />
+			<ButtonControl x:Name="BtnMakeAnonymous" StyleType="Secondary"
+						   Text="{Static strings:Text.MakeAnonymous}" />
+		</VerticalStackLayout>
+	</ScrollView>
 
 </BaseContentPage>

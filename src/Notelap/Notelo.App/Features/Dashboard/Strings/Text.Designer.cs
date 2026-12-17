@@ -139,5 +139,8 @@ namespace Notelo.App.Features.Dashboard.Strings {
         internal static string NavigationError { get { return ResourceManager.GetString("NavigationError", resourceCulture); } }
         internal static string Players { get { return ResourceManager.GetString("Players", resourceCulture); } }
         internal static string PlayersPending { get { return ResourceManager.GetString("PlayersPending", resourceCulture); } }
+        internal static string FavoritePlayers { get { return ResourceManager.GetString("FavoritePlayers", resourceCulture); } }
+        internal static string OpenFavorite { get { return ResourceManager.GetString("OpenFavorite", resourceCulture); } }
+        internal static string SelectFavorite { get { return ResourceManager.GetString("SelectFavorite", resourceCulture); } }
     }
 }

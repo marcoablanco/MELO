@@ -38,6 +38,7 @@
 	<data name="RatingSystems" xml:space="preserve"><value>Rating systems</value></data>
 	<data name="RatingSystemsDescription" xml:space="preserve"><value>Select at least one rating system for this tournament.</value></data>
 	<data name="RatingSystemRequired" xml:space="preserve"><value>Select at least one rating system.</value></data>
+	<data name="RatingSystemRequirementsError" xml:space="preserve"><value>Before adding a rating system, enter its required rating for every participant and identifier for every linked player.</value></data>
 	<data name="RequiredTournamentFields" xml:space="preserve"><value>Enter a name, start date, game duration and increment.</value></data>
 	<data name="InvalidTournamentDates" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
 	<data name="TournamentSaveError" xml:space="preserve"><value>The tournament could not be saved.</value></data>
@@ -52,4 +53,36 @@
 	<data name="TournamentDeleteNavigationError" xml:space="preserve"><value>The tournament was deleted, but the previous screen could not be opened.</value></data>
 	<data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
 	<data name="SelectTournament" xml:space="preserve"><value>Select a tournament</value></data>
+	<data name="TournamentDetailsFormat" xml:space="preserve"><value>Start: {0}&#10;End: {1}&#10;Location: {2}&#10;FIDE rated: {3}&#10;National federation: {4}&#10;Game duration (minutes): {5}&#10;Increment (seconds): {6}&#10;National K factor: {7}</value></data>
+	<data name="Yes" xml:space="preserve"><value>Yes</value></data>
+	<data name="No" xml:space="preserve"><value>No</value></data>
+	<data name="Unavailable" xml:space="preserve"><value>Not available</value></data>
+	<data name="Participants" xml:space="preserve"><value>Participants</value></data>
+	<data name="NoParticipants" xml:space="preserve"><value>No participants have been added.</value></data>
+	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Add anonymous participant</value></data>
+	<data name="ParticipantFormat" xml:space="preserve"><value>{0} | FIDE: {1} | FADA: {2} | FIDE change: {3} | FADA change: {4}</value></data>
+	<data name="NoCalculatedChange" xml:space="preserve"><value>Not calculated</value></data>
+	<data name="SelectParticipantFirst" xml:space="preserve"><value>Select a participant first.</value></data>
+	<data name="ParticipationLoadError" xml:space="preserve"><value>Participation data could not be loaded.</value></data>
+	<data name="PlayerNameHint" xml:space="preserve"><value>Player name</value></data>
+	<data name="ClubHint" xml:space="preserve"><value>Club (optional)</value></data>
+	<data name="FideRatingHint" xml:space="preserve"><value>FIDE rating (enter 0 if unrated)</value></data>
+	<data name="FadaRatingHint" xml:space="preserve"><value>FADA rating (enter 0 if unrated)</value></data>
+	<data name="FideKHint" xml:space="preserve"><value>FIDE K factor (optional)</value></data>
+	<data name="FadaKHint" xml:space="preserve"><value>FADA K factor (optional)</value></data>
+	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Automatic Elo calculations and pairings are not available yet. Ratings and K factors can be reviewed manually.</value></data>
+	<data name="NationalRatingUnavailable" xml:space="preserve"><value>National rating entry is not available for this federation yet.</value></data>
+	<data name="ParticipationSaveError" xml:space="preserve"><value>Participation could not be saved. Check required identifiers and ratings.</value></data>
+	<data name="ParticipationDuplicatePlayer" xml:space="preserve"><value>This player already participates in the tournament.</value></data>
+	<data name="MakeAnonymous" xml:space="preserve"><value>Unlink player</value></data>
+	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>Unlink this player? The participation and its results will be kept as anonymous.</value></data>
+	<data name="AnonymousParticipant" xml:space="preserve"><value>Anonymous participant</value></data>
+	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FIDE rating: {2}&#10;FIDE K: {3}&#10;FIDE change: {4}&#10;FADA rating: {5}&#10;FADA K: {6}&#10;FADA change: {7}</value></data>
+	<data name="NoRating" xml:space="preserve"><value>Not entered</value></data>
+	<data name="InvalidParticipation" xml:space="preserve"><value>Enter a participant name and the required non-negative ratings. Use 0 when unrated.</value></data>
+	<data name="CreateParticipationTitle" xml:space="preserve"><value>Add participant</value></data>
+	<data name="ParticipationNavigationError" xml:space="preserve"><value>Could not open the participation screen.</value></data>
+	<data name="FavoriteParticipants" xml:space="preserve"><value>Choose a favorite player to add</value></data>
+	<data name="AddFavoriteParticipant" xml:space="preserve"><value>Review and add favorite player</value></data>
+	<data name="SelectFavorite" xml:space="preserve"><value>Select a favorite player first.</value></data>
 </root>

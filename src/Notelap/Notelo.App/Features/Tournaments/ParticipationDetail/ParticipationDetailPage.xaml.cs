@@ -1,9 +1,14 @@
 namespace Notelo.App.Features.Tournaments.ParticipationDetail;
 
+using Notelo.Logic.Services.Analytics;
+
 public partial class ParticipationDetailPage
 {
+	private readonly IAnalyticsService analyticsService;
+
 	public ParticipationDetailPage(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
+		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		InitializeComponent();
 	}
 
@@ -11,6 +16,12 @@ public partial class ParticipationDetailPage
 	{
 		base.OnActivated(disposables);
 
-		BtnEdit.Command = ViewModel.EditCommand;
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Name, page => page.LblName.Text));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Details, page => page.LblDetails.Text));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.EditCommand, page => page.BtnEdit.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.MakeAnonymousCommand,
+			page => page.BtnMakeAnonymous.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.IsLinked,
+			page => page.BtnMakeAnonymous.IsVisible));
 	}
 }

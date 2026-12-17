@@ -1,11 +1,16 @@
 namespace Notelo.Logic.Tests;
 
 using Notelo.Logic.Services.Database;
+using Notelo.Logic.Models;
+using Notelo.Logic.Services.Database.Exceptions;
 using Notelo.Logic.Services.Database.Models;
+using Notelo.Logic.Services.Database.Repositories;
+using Notelo.Logic.Services.Players;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 public class NewDatabaseIntegrationTests
@@ -197,5 +202,151 @@ public class NewDatabaseIntegrationTests
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("DELETE FROM Federations WHERE Id = 1"));
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("INSERT INTO Federations (Name) VALUES ('fide')"));
 		Assert.Equal(2, await context.PlayerIdentifiers.CountAsync());
+	}
+
+	[Fact]
+	public async Task PlayerHistoryAndRequiredIdentifiersFollowTournamentSystems()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var serviceProvider = new ServiceCollection()
+			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+			.AddSingleton<IPlayersRepository, PlayersRepository>()
+			.BuildServiceProvider();
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
+			context.PlayerIdentifiers.Add(new PlayerIdentifierDb
+			{
+				PlayerId = 1,
+				FederationId = FederationDb.FideId,
+				Identifier = "100"
+			});
+			context.Tournaments.Add(new TournamentDb
+			{
+				Id = 1,
+				Name = "Rated Open",
+				StartDate = new DateOnly(2026, 1, 1),
+				IsFide = true
+			});
+			context.Participations.Add(new ParticipationDb
+			{
+				Id = 1,
+				TournamentId = 1,
+				PlayerId = 1,
+				FideRating = 1200
+			});
+			await context.SaveChangesAsync();
+		}
+
+		var playersService = new PlayersService(serviceProvider);
+		var history = await playersService.GetTournamentResumesAsync(1);
+		var tournament = Assert.Single(history);
+		Assert.Equal("Rated Open", tournament.Name);
+		Assert.Equal(new DateOnly(2026, 1, 1), tournament.StartDate);
+		Assert.True(await serviceProvider.GetRequiredService<IPlayersRepository>()
+			.IsIdentifierRequiredAsync(1, FederationDb.FideId));
+
+		var player = await playersService.GetAsync(1);
+		player.Identifiers.Clear();
+		var exception = await Assert.ThrowsAsync<DbException>(() => playersService.SaveAsync(player));
+		Assert.Equal(DbErrorEnum.InUse, exception.Error);
+	}
+
+	[Fact]
+	public async Task DeletingPlayerThroughServicePreservesAnonymousNameAndResults()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var serviceProvider = new ServiceCollection()
+			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+			.AddSingleton<IPlayersRepository, PlayersRepository>()
+			.BuildServiceProvider();
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
+			context.Tournaments.Add(new TournamentDb
+			{
+				Id = 1,
+				Name = "Open",
+				StartDate = new DateOnly(2026, 1, 1)
+			});
+			context.Participations.Add(new ParticipationDb
+			{
+				Id = 1,
+				TournamentId = 1,
+				PlayerId = 1,
+				FideRating = 1200
+			});
+			context.Rounds.Add(new RoundDb { Id = 1, TournamentId = 1, Number = 1 });
+			context.RoundResults.Add(new RoundResultDb
+			{
+				Id = 1,
+				TournamentId = 1,
+				RoundId = 1,
+				ParticipationId = 1,
+				FideRatingChange = 3
+			});
+			await context.SaveChangesAsync();
+		}
+
+		await new PlayersService(serviceProvider).DeleteAsync(1);
+
+		await using var verification = new ContextDb(options);
+		var participation = await verification.Participations.SingleAsync();
+		Assert.Null(participation.PlayerId);
+		Assert.Equal("Ana", participation.AnonymousName);
+		Assert.Equal(1200, participation.FideRating);
+		Assert.Equal(3, (await verification.RoundResults.SingleAsync()).FideRatingChange);
+	}
+
+	[Fact]
+	public async Task FideIdentifierCanBeRemovedWhenOnlyNationalTournamentUsesPlayer()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var serviceProvider = new ServiceCollection()
+			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+			.AddSingleton<IPlayersRepository, PlayersRepository>()
+			.BuildServiceProvider();
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
+			context.PlayerIdentifiers.Add(new PlayerIdentifierDb
+			{
+				PlayerId = 1,
+				FederationId = FederationDb.FideId,
+				Identifier = "100"
+			});
+			context.Tournaments.Add(new TournamentDb
+			{
+				Id = 1,
+				Name = "National Open",
+				StartDate = new DateOnly(2026, 1, 1),
+				NationalFederationId = FederationDb.FadaId
+			});
+			context.Participations.Add(new ParticipationDb
+			{
+				Id = 1,
+				TournamentId = 1,
+				PlayerId = 1,
+				FadaRating = 1200
+			});
+			await context.SaveChangesAsync();
+		}
+
+		var playersService = new PlayersService(serviceProvider);
+		var player = await playersService.GetAsync(1);
+		player.Identifiers.Clear();
+		await playersService.SaveAsync(player);
+
+		var savedPlayer = await playersService.GetAsync(1);
+		Assert.Empty(savedPlayer.Identifiers);
 	}
 }
