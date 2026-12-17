@@ -14,6 +14,7 @@ public interface INavigationService
 	Task GoToEditParticipationAsync(uint tournamentId, uint? participationId, uint? playerId);
 	Task GoToSearchPlayerAsync();
 	Task GoToSearchPlayerForTournamentAsync(uint tournamentId);
+	Task GoToSearchPlayerForParticipationAsync(uint tournamentId, uint participationId);
 	Task GoToEditPlayerAsync(uint? playerId, bool isForTournament, uint? tournamentId);
 	Task GoToPlayerDetailAsync(uint playerId);
 	Task GoToSearchFederationAsync();

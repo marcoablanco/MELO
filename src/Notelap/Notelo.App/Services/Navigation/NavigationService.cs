@@ -111,6 +111,13 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.SearchPlayer);
 	}
 
+	public Task GoToSearchPlayerForParticipationAsync(uint tournamentId, uint participationId)
+	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>();
+		route.GetPage().ViewModel.SetData(true, tournamentId, participationId);
+		return Shell.Current.GoToAsync(Routes.SearchPlayer);
+	}
+
 	public Task GoToEditPlayerAsync(uint? playerId, bool isForTournament, uint? tournamentId)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>();
@@ -127,27 +134,26 @@ public class NavigationService : INavigationService
 	private void RegisterRoutes()
 	{
 		Routing.RegisterRoute(Routes.Settings,
-							  serviceProvider.GetRequiredService<RouteBuilder<SettingsPage, SettingsViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<SettingsPage, SettingsViewModel>>());
 		Routing.RegisterRoute(Routes.SearchTournament,
-							  serviceProvider.GetRequiredService<RouteBuilder<SearchTournamentPage, SearchTournamentViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<SearchTournamentPage, SearchTournamentViewModel>>());
 		Routing.RegisterRoute(Routes.EditTournament,
-							  serviceProvider.GetRequiredService<RouteBuilder<EditTournamentPage, EditTournamentViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<EditTournamentPage, EditTournamentViewModel>>());
 		Routing.RegisterRoute(Routes.TournamentDetail,
-							  serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>());
 		Routing.RegisterRoute(Routes.ParticipationDetail,
-							  serviceProvider.GetRequiredService<RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>>());
 		Routing.RegisterRoute(Routes.EditParticipation,
-							  serviceProvider.GetRequiredService<RouteBuilder<EditParticipationPage, EditParticipationViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<EditParticipationPage, EditParticipationViewModel>>());
 		Routing.RegisterRoute(Routes.SearchPlayer,
-							  serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>>());
 		Routing.RegisterRoute(Routes.EditPlayer,
-							  serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>());
 		Routing.RegisterRoute(Routes.PlayerDetail,
-							  serviceProvider.GetRequiredService<RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<PlayerDetailPage, PlayerDetailViewModel>>());
 		Routing.RegisterRoute(Routes.SearchFederation,
-							  serviceProvider.GetRequiredService<RouteBuilder<SearchFederationPage, SearchFederationViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<SearchFederationPage, SearchFederationViewModel>>());
 		Routing.RegisterRoute(Routes.EditFederation,
-							  serviceProvider.GetRequiredService<RouteBuilder<EditFederationPage, EditFederationViewModel>>());
+			serviceProvider.GetRequiredService<RouteBuilder<EditFederationPage, EditFederationViewModel>>());
 	}
-
 }

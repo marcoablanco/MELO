@@ -21,6 +21,8 @@
 		<Compile Include="..\Notelo.App\Bases\BaseViewModel.cs" Link="Bases\BaseViewModel.cs" />
 		<Compile Include="..\Notelo.App\Controls\Validations\*.cs" Link="Controls\Validations\%(Filename)%(Extension)" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\EditTournament\EditTournamentViewModel.cs" Link="Features\EditTournamentViewModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Players\SearchPlayer\SearchPlayerViewModel.cs" Link="Features\SearchPlayerViewModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Players\Strings\Text.Designer.cs" Link="Features\Players\Text.Designer.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\Strings\Text.Designer.cs" Link="Features\Text.Designer.cs" />
 		<Compile Include="..\Notelo.App\Features\Dashboard\DashboardViewModel.cs" Link="Features\Dashboard\DashboardViewModel.cs" />
 		<Compile Include="..\Notelo.App\Models\ResumeTournamentUIModel.cs" Link="Models\ResumeTournamentUIModel.cs" />
@@ -28,6 +30,7 @@
 		<Compile Include="..\Notelo.App\Services\Alerts\IAlertService.cs" Link="Services\IAlertService.cs" />
 		<Compile Include="..\Notelo.App\Services\Navigation\INavigationService.cs" Link="Services\INavigationService.cs" />
 		<EmbeddedResource Include="..\Notelo.App\Features\Tournaments\Strings\Text.resx" LogicalName="Notelo.App.Features.Tournaments.Strings.Text.resources" />
+		<EmbeddedResource Include="..\Notelo.App\Features\Players\Strings\Text.resx" LogicalName="Notelo.App.Features.Players.Strings.Text.resources" ManifestResourceName="Notelo.App.Features.Players.Strings.Text" />
 		<EmbeddedResource Include="..\Notelo.App\Features\Dashboard\Strings\Text.resx" LogicalName="Notelo.App.Features.Dashboard.Strings.Text.resources" ManifestResourceName="Notelo.App.Features.Dashboard.Strings.Text" />
 	</ItemGroup>
 </Project>

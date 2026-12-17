@@ -10,6 +10,7 @@
 	<data name="OpenPlayer" xml:space="preserve"><value>Open player</value></data>
 	<data name="CreatePlayer" xml:space="preserve"><value>Create player</value></data>
 	<data name="SelectPlayer" xml:space="preserve"><value>Add selected player</value></data>
+	<data name="LinkPlayer" xml:space="preserve"><value>Link selected player</value></data>
 	<data name="SavePlayer" xml:space="preserve"><value>Save player</value></data>
 	<data name="SaveParticipation" xml:space="preserve"><value>Continue to participation</value></data>
 	<data name="EditPlayer" xml:space="preserve"><value>Edit player</value></data>

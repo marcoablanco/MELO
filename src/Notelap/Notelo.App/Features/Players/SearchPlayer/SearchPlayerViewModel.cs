@@ -64,17 +64,26 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 	[Reactive]
 	public partial bool ForTournament { get; private set; }
+
+	[Reactive]
+	public partial bool CanCreatePlayer { get; private set; }
+
+	public uint? ParticipationId { get; private set; }
 	public uint? TournamentId { get; private set; }
 	public ReactiveCommand<RxVoid, RxVoid> SearchCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> OpenCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> CreatePlayerCommand { get; }
 
-	public void SetData(bool isForTournament, uint? tournamentId)
+	public void SetData(bool isForTournament, uint? tournamentId, uint? participationId = null)
 	{
 		if (isForTournament && (!tournamentId.HasValue || tournamentId.Value == 0))
 			throw new ArgumentOutOfRangeException(nameof(tournamentId));
+		if (participationId.HasValue && (!isForTournament || participationId.Value == 0))
+			throw new ArgumentOutOfRangeException(nameof(participationId));
 		ForTournament = isForTournament;
 		TournamentId = isForTournament ? tournamentId : null;
+		ParticipationId = participationId;
+		CanCreatePlayer = !participationId.HasValue;
 	}
 
 	public override async Task OnAppearingAsync()
@@ -141,7 +150,8 @@ public partial class SearchPlayerViewModel : BaseViewModel
 		try
 		{
 			if (ForTournament)
-				await navigationService.GoToEditParticipationAsync(TournamentId!.Value, null, players[SelectedPlayerIndex].Id);
+				await navigationService.GoToEditParticipationAsync(TournamentId!.Value, ParticipationId,
+					players[SelectedPlayerIndex].Id);
 			else
 				await navigationService.GoToPlayerDetailAsync(players[SelectedPlayerIndex].Id);
 		}
@@ -154,6 +164,8 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 	private async Task CreateAsync()
 	{
+		if (!CanCreatePlayer)
+			return;
 		try
 		{
 			await navigationService.GoToEditPlayerAsync(null, ForTournament, TournamentId);

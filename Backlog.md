@@ -26,10 +26,9 @@ pantallas, no el estado de su implementación.
 4. Se validan identificadores y Elo al añadir participantes o activar sistemas
    de valoración en un torneo existente. Se conservan los Elo al desactivar un
    sistema y no se inventan cálculos automáticos.
-5. Las pantallas de participación permiten introducir, consultar, modificar y
-   desvincular participantes. Los emparejamientos, las rondas, la vinculación
-   posterior de anónimos y la resolución asistida de duplicados siguen
-   pendientes.
+5. Las pantallas de participación permiten introducir, consultar, modificar,
+   desvincular y volver a vincular participantes anónimos. Los emparejamientos,
+   las rondas y la resolución asistida de duplicados siguen pendientes.
 6. La introducción de partidas y los cálculos automáticos FIDE/FADA no están
    disponibles. La pantalla avisa de esta limitación. Se conservan los servicios
    anteriores de descarga y cálculo, pero no se conectan al flujo nuevo ni se
@@ -142,9 +141,8 @@ como texto.
 
 - [x] Permitir añadir, consultar y editar participantes de un torneo,
   incluyendo club, Elo y factores K.
-- [ ] Permitir añadir participantes anónimos sin identificador y vincularlos
-  posteriormente a jugadores guardados. Se pueden añadir y desvincular, pero
-  la vinculación posterior sigue pendiente.
+- [x] Permitir añadir participantes anónimos sin identificador y vincularlos
+  posteriormente a jugadores guardados desde el detalle de la participación.
 - [ ] Avisar si el jugador vinculado ya participa y permitir revisar y resolver
   la duplicidad sin fusionar participaciones automáticamente. La duplicidad se
   impide y se informa, pero aún no puede revisarse ni resolverse desde la app.

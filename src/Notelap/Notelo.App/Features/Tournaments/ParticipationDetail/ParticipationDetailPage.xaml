@@ -14,6 +14,8 @@
 						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
 			<ButtonControl x:Name="BtnEdit"
 						   Text="{Static strings:Text.EditParticipation}" />
+			<ButtonControl x:Name="BtnLinkPlayer" StyleType="Secondary"
+						   Text="{Static strings:Text.LinkPlayer}" />
 			<ButtonControl x:Name="BtnMakeAnonymous" StyleType="Secondary"
 						   Text="{Static strings:Text.MakeAnonymous}" />
 		</VerticalStackLayout>

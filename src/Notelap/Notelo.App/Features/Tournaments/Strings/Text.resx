@@ -16,6 +16,7 @@
 	<data name="SearchPlayer" xml:space="preserve"><value>Search or create player</value></data>
 	<data name="OpenParticipation" xml:space="preserve"><value>Open participation</value></data>
 	<data name="EditParticipation" xml:space="preserve"><value>Edit participation</value></data>
+	<data name="LinkPlayer" xml:space="preserve"><value>Link to saved player</value></data>
 	<data name="SaveParticipation" xml:space="preserve"><value>Go to participation</value></data>
 	<data name="TournamentName" xml:space="preserve"><value>Tournament name</value></data>
 	<data name="StartDate" xml:space="preserve"><value>Start</value></data>

@@ -28,6 +28,7 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 		Details = string.Empty;
 		IsLinked = false;
 		EditCommand = CreateCommand(EditAsync);
+		LinkPlayerCommand = CreateCommand(LinkPlayerAsync);
 		MakeAnonymousCommand = CreateCommand(MakeAnonymousAsync);
 	}
 
@@ -41,6 +42,7 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 	public partial bool IsLinked { get; private set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> EditCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> LinkPlayerCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> MakeAnonymousCommand { get; }
 
 	public void SetData(uint id, uint participation)
@@ -112,6 +114,21 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationSaveError);
+		}
+	}
+
+	private async Task LinkPlayerAsync()
+	{
+		if (IsLinked)
+			return;
+		try
+		{
+			await navigationService.GoToSearchPlayerForParticipationAsync(tournamentId, participationId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
 		}
 	}
 

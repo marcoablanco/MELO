@@ -7,6 +7,7 @@ using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
+using Notelo.Logic.Services.Players;
 using Notelo.Logic.Services.Tournaments;
 using ReactiveUI.SourceGenerators;
 
@@ -15,6 +16,7 @@ public partial class EditParticipationViewModel : BaseViewModel
 	private readonly IAlertService alertService;
 	private readonly IAnalyticsService analyticsService;
 	private readonly INavigationService navigationService;
+	private readonly IPlayersService playersService;
 	private readonly ITournamentParticipationsService participationsService;
 	private readonly ITournamentsService tournamentsService;
 	private uint tournamentId;
@@ -28,6 +30,7 @@ public partial class EditParticipationViewModel : BaseViewModel
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
+		playersService = serviceProvider.GetRequiredService<IPlayersService>();
 		participationsService = serviceProvider.GetRequiredService<ITournamentParticipationsService>();
 		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
 		PlayerName = string.Empty;
@@ -104,6 +107,13 @@ public partial class EditParticipationViewModel : BaseViewModel
 		{
 			tournament = await tournamentsService.GetAsync(tournamentId);
 			participation = await participationsService.GetAsync(tournamentId, participationId, playerId);
+			if (participationId.HasValue && playerId.HasValue)
+			{
+				var linkedPlayer = await playersService.GetAsync(playerId.Value);
+				participation.PlayerId = linkedPlayer.Id;
+				participation.PlayerName = linkedPlayer.Name;
+			}
+
 			PlayerName = participation.PlayerName;
 			Club = participation.Club ?? string.Empty;
 			FideRatingText = Format(participation.FideRating);

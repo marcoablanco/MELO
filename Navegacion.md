@@ -1,6 +1,6 @@
 # Navegación de Notelo
 
-Esquema básico del nuevo alcance, pendiente de ampliar y revisar.
+Esquema general de las pantallas actuales y de las funciones aún pendientes.
 
 El diagrama describe las pantallas y transiciones previstas, independientemente
 de su estado de implementación.
@@ -91,6 +91,8 @@ flowchart TD
     Jugadores -->|Seleccionar jugador para el torneo| EditarParticipacion
     Torneo -->|Abrir jugador del torneo| Participacion
     Participacion -->|Editar participación| EditarParticipacion
+    Participacion -->|Vincular jugador guardado| Jugadores
+    Jugadores -->|Elegir jugador para vincular| EditarParticipacion
     EditarParticipacion -->|Guardar participación| Participacion
 
     classDef pantalla fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
@@ -114,16 +116,18 @@ flowchart TD
    jugadores, añadir participantes anónimos y revisar favoritos antes de
    incorporarlos. La exportación del torneo está pendiente.
 6. **SearchPlayer:** pantalla compartida, accesible desde el Dashboard
-   o desde un torneo. Permite buscar jugadores guardados o crear uno nuevo;
-   desde un torneo, la selección continúa a la edición de la participación.
+   o desde un torneo. Permite buscar jugadores guardados o crear uno nuevo.
+   Desde una participación anónima, permite elegir un jugador guardado para
+   vincularlo; la validación del torneo se aplica al guardar.
 7. **EditPlayer:** permite crear o editar un jugador mediante campos editables.
 8. **PlayerDetail:** muestra sus datos generales como etiquetas y permite editarlo,
    marcarlo o desmarcarlo como favorito y abrir los torneos asociados. No muestra
    el Elo de una participación concreta.
 9. **ParticipationDetail:** muestra mediante etiquetas los datos del jugador o
    participante anónimo, su Elo, su factor K y las variaciones disponibles para
-   ese torneo. Permite editar la participación o desvincular al jugador. Las
-   partidas todavía no están disponibles.
+   ese torneo. Permite editar la participación, desvincular al jugador o
+   vincular a un jugador guardado si es anónima. Las partidas todavía no están
+   disponibles.
 10. **EditParticipation:** permite introducir o modificar los datos de la
     participación mediante campos editables. Al añadir un jugador guardado,
     propone los datos disponibles de su participación anterior y permite

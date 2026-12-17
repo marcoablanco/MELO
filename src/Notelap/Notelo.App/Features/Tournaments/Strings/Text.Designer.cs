@@ -225,6 +225,12 @@ namespace Notelo.App.Features.Tournaments.Strings {
                 return ResourceManager.GetString("EditParticipation", resourceCulture);
             }
         }
+
+        internal static string LinkPlayer {
+            get {
+                return ResourceManager.GetString("LinkPlayer", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Busca una cadena traducida similar a Edit participation.

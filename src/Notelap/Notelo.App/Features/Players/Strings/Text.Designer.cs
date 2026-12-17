@@ -150,6 +150,12 @@ namespace Notelo.App.Features.Players.Strings {
             }
         }
 
+        internal static string LinkPlayer {
+            get {
+                return ResourceManager.GetString("LinkPlayer", resourceCulture);
+            }
+        }
+
         internal static string SearchHint { get { return ResourceManager.GetString("SearchHint", resourceCulture); } }
         internal static string IdentifierHint { get { return ResourceManager.GetString("IdentifierHint", resourceCulture); } }
         internal static string FederationHint { get { return ResourceManager.GetString("FederationHint", resourceCulture); } }

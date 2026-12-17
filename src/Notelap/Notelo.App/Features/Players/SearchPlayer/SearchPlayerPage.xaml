@@ -23,6 +23,8 @@
 						   Text="{Static strings:Text.OpenPlayer}" />
 			<ButtonControl x:Name="BtnSelect"
 						   Text="{Static strings:Text.SelectPlayer}" />
+			<ButtonControl x:Name="BtnLink"
+						   Text="{Static strings:Text.LinkPlayer}" />
 			<ButtonControl x:Name="BtnCreate"
 						   Text="{Static strings:Text.CreatePlayer}" />
 		</VerticalStackLayout>

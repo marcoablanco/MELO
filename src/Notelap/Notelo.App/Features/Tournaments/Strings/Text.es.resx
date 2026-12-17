@@ -16,6 +16,7 @@
 	<data name="SearchPlayer" xml:space="preserve"><value>Buscar o crear jugador</value></data>
 	<data name="OpenParticipation" xml:space="preserve"><value>Abrir participación</value></data>
 	<data name="EditParticipation" xml:space="preserve"><value>Editar participación</value></data>
+	<data name="LinkPlayer" xml:space="preserve"><value>Vincular a jugador guardado</value></data>
 	<data name="SaveParticipation" xml:space="preserve"><value>Ir a la participación</value></data>
 	<data name="TournamentName" xml:space="preserve"><value>Nombre del torneo</value></data>
 	<data name="StartDate" xml:space="preserve"><value>Inicio</value></data>
