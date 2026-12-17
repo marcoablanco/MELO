@@ -28,6 +28,7 @@ public partial class PlayerDetailViewModel : BaseViewModel
 		playersService = serviceProvider.GetRequiredService<IPlayersService>();
 		Name = string.Empty;
 		Details = string.Empty;
+		RatingHistory = string.Empty;
 		FavoriteButtonText = Text.Favorite;
 		TournamentNames = new List<string>();
 		SelectedTournamentIndex = -1;
@@ -43,6 +44,9 @@ public partial class PlayerDetailViewModel : BaseViewModel
 
 	[Reactive]
 	public partial string Details { get; private set; }
+
+	[Reactive]
+	public partial string RatingHistory { get; private set; }
 
 	[Reactive]
 	public partial string FavoriteButtonText { get; private set; }
@@ -77,6 +81,7 @@ public partial class PlayerDetailViewModel : BaseViewModel
 		{
 			player = await playersService.GetAsync(playerId);
 			tournaments = await playersService.GetTournamentResumesAsync(playerId);
+			var ratingHistory = await playersService.GetRatingHistoryAsync(playerId);
 			TournamentNames = tournaments.Select(tournament => tournament.Name).ToList();
 			SelectedTournamentIndex = -1;
 			Name = player.Name;
@@ -89,6 +94,14 @@ public partial class PlayerDetailViewModel : BaseViewModel
 					$"{item.FederationName}: {item.Identifier}"));
 			Details = string.Format(CultureInfo.CurrentUICulture, Text.PlayerDetailsFormat,
 				birthYear, gender, club, player.FideKFactor, identifiers);
+			RatingHistory = ratingHistory.Count == 0
+				? Text.NoRatingHistory
+				: string.Join(Environment.NewLine, ratingHistory.Select(entry =>
+					string.Format(CultureInfo.CurrentUICulture, Text.RatingHistoryEntryFormat,
+						entry.StartDate.ToString("d", CultureInfo.CurrentUICulture),
+						entry.TournamentName,
+						entry.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
+						entry.FadaRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating)));
 			FavoriteButtonText = player.IsFavorite ? Text.Unfavorite : Text.Favorite;
 		}
 		catch (Exception exception)
@@ -106,6 +119,7 @@ public partial class PlayerDetailViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.SelectTournament);
 			return;
 		}
+
 		try
 		{
 			await navigationService.GoToTournamentDetailAsync(tournaments[SelectedTournamentIndex].Id);

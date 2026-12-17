@@ -169,13 +169,13 @@ public class NewDatabaseIntegrationTests
 		await using var context = new ContextDb(options);
 		await context.Database.MigrateAsync();
 		await context.Database.ExecuteSqlRawAsync("""
-			INSERT INTO Players (Id, Name) VALUES (1, 'Ana');
-			INSERT INTO Tournaments (Id, Name, StartDate, IsFide) VALUES (1, 'First', '2026-01-01', 0), (2, 'Second', '2026-01-01', 0);
-			INSERT INTO Participations (Id, TournamentId, PlayerId) VALUES (1, 1, 1), (2, 1, NULL), (3, 2, NULL);
-			INSERT INTO Rounds (Id, TournamentId, Number) VALUES (1, 1, 1), (2, 2, 1);
-			INSERT INTO Games (Id, RoundId) VALUES (1, 1);
-			INSERT INTO RoundResults (Id, TournamentId, RoundId, ParticipationId, GameId, GameSide) VALUES (1, 1, 1, 1, 1, 1);
-			""");
+												  INSERT INTO Players (Id, Name) VALUES (1, 'Ana');
+												  INSERT INTO Tournaments (Id, Name, StartDate, IsFide) VALUES (1, 'First', '2026-01-01', 0), (2, 'Second', '2026-01-01', 0);
+												  INSERT INTO Participations (Id, TournamentId, PlayerId) VALUES (1, 1, 1), (2, 1, NULL), (3, 2, NULL);
+												  INSERT INTO Rounds (Id, TournamentId, Number) VALUES (1, 1, 1), (2, 2, 1);
+												  INSERT INTO Games (Id, RoundId) VALUES (1, 1);
+												  INSERT INTO RoundResults (Id, TournamentId, RoundId, ParticipationId, GameId, GameSide) VALUES (1, 1, 1, 1, 1, 1);
+												  """);
 
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("INSERT INTO Participations (TournamentId, PlayerId) VALUES (1, 1)"));
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("INSERT INTO RoundResults (TournamentId, RoundId, ParticipationId) VALUES (2, 2, 1)"));
@@ -194,9 +194,9 @@ public class NewDatabaseIntegrationTests
 		await using var context = new ContextDb(options);
 		await context.Database.MigrateAsync();
 		await context.Database.ExecuteSqlRawAsync("""
-			INSERT INTO Players (Id, Name) VALUES (1, 'Ana'), (2, 'Luis');
-			INSERT INTO PlayerIdentifiers (PlayerId, FederationId, Identifier) VALUES (1, 1, '123'), (2, 1, '123');
-			""");
+												  INSERT INTO Players (Id, Name) VALUES (1, 'Ana'), (2, 'Luis');
+												  INSERT INTO PlayerIdentifiers (PlayerId, FederationId, Identifier) VALUES (1, 1, '123'), (2, 1, '123');
+												  """);
 
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("INSERT INTO PlayerIdentifiers (PlayerId, FederationId, Identifier) VALUES (1, 1, '456')"));
 		await Assert.ThrowsAsync<SqliteException>(() => context.Database.ExecuteSqlRawAsync("DELETE FROM Federations WHERE Id = 1"));
@@ -211,33 +211,33 @@ public class NewDatabaseIntegrationTests
 		await connection.OpenAsync();
 		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
 		await using var serviceProvider = new ServiceCollection()
-			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
-			.AddSingleton<IPlayersRepository, PlayersRepository>()
-			.BuildServiceProvider();
+										  .AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+										  .AddSingleton<IPlayersRepository, PlayersRepository>()
+										  .BuildServiceProvider();
 		await using (var context = new ContextDb(options))
 		{
 			await context.Database.MigrateAsync();
 			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
 			context.PlayerIdentifiers.Add(new PlayerIdentifierDb
-			{
-				PlayerId = 1,
-				FederationId = FederationDb.FideId,
-				Identifier = "100"
-			});
+										  {
+											  PlayerId = 1,
+											  FederationId = FederationDb.FideId,
+											  Identifier = "100"
+										  });
 			context.Tournaments.Add(new TournamentDb
-			{
-				Id = 1,
-				Name = "Rated Open",
-				StartDate = new DateOnly(2026, 1, 1),
-				IsFide = true
-			});
+									{
+										Id = 1,
+										Name = "Rated Open",
+										StartDate = new DateOnly(2026, 1, 1),
+										IsFide = true
+									});
 			context.Participations.Add(new ParticipationDb
-			{
-				Id = 1,
-				TournamentId = 1,
-				PlayerId = 1,
-				FideRating = 1200
-			});
+									   {
+										   Id = 1,
+										   TournamentId = 1,
+										   PlayerId = 1,
+										   FideRating = 1200
+									   });
 			await context.SaveChangesAsync();
 		}
 
@@ -247,12 +247,57 @@ public class NewDatabaseIntegrationTests
 		Assert.Equal("Rated Open", tournament.Name);
 		Assert.Equal(new DateOnly(2026, 1, 1), tournament.StartDate);
 		Assert.True(await serviceProvider.GetRequiredService<IPlayersRepository>()
-			.IsIdentifierRequiredAsync(1, FederationDb.FideId));
+										 .IsIdentifierRequiredAsync(1, FederationDb.FideId));
 
 		var player = await playersService.GetAsync(1);
 		player.Identifiers.Clear();
 		var exception = await Assert.ThrowsAsync<DbException>(() => playersService.SaveAsync(player));
 		Assert.Equal(DbErrorEnum.InUse, exception.Error);
+	}
+
+	[Fact]
+	public async Task PlayerRatingHistoryReturnsRecordedRatingsInChronologicalOrder()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var serviceProvider = new ServiceCollection()
+										  .AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+										  .AddSingleton<IPlayersRepository, PlayersRepository>()
+										  .BuildServiceProvider();
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Players.AddRange(
+				new PlayerDb { Id = 1, Name = "Ana" },
+				new PlayerDb { Id = 2, Name = "Luis" });
+			context.Tournaments.AddRange(
+				new TournamentDb { Id = 1, Name = "Later", StartDate = new DateOnly(2026, 2, 1), IsFide = true, NationalFederationId = FederationDb.FadaId },
+				new TournamentDb { Id = 2, Name = "Earlier", StartDate = new DateOnly(2026, 1, 1), IsFide = true, NationalFederationId = FederationDb.FadaId });
+			context.Participations.AddRange(
+				new ParticipationDb { Id = 1, TournamentId = 1, PlayerId = 1, FideRating = 1200 },
+				new ParticipationDb { Id = 2, TournamentId = 2, PlayerId = 1, FideRating = 1100, FadaRating = 900 },
+				new ParticipationDb { Id = 3, TournamentId = 2, PlayerId = 2, FideRating = 1800, FadaRating = 1700 });
+			await context.SaveChangesAsync();
+		}
+
+		var history = await new PlayersService(serviceProvider).GetRatingHistoryAsync(1);
+
+		Assert.Collection(history,
+			entry =>
+			{
+				Assert.Equal("Earlier", entry.TournamentName);
+				Assert.Equal(new DateOnly(2026, 1, 1), entry.StartDate);
+				Assert.Equal(1100, entry.FideRating);
+				Assert.Equal(900, entry.FadaRating);
+			},
+			entry =>
+			{
+				Assert.Equal("Later", entry.TournamentName);
+				Assert.Equal(new DateOnly(2026, 2, 1), entry.StartDate);
+				Assert.Equal(1200, entry.FideRating);
+				Assert.Null(entry.FadaRating);
+			});
 	}
 
 	[Fact]
@@ -262,35 +307,35 @@ public class NewDatabaseIntegrationTests
 		await connection.OpenAsync();
 		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
 		await using var serviceProvider = new ServiceCollection()
-			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
-			.AddSingleton<IPlayersRepository, PlayersRepository>()
-			.BuildServiceProvider();
+										  .AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+										  .AddSingleton<IPlayersRepository, PlayersRepository>()
+										  .BuildServiceProvider();
 		await using (var context = new ContextDb(options))
 		{
 			await context.Database.MigrateAsync();
 			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
 			context.Tournaments.Add(new TournamentDb
-			{
-				Id = 1,
-				Name = "Open",
-				StartDate = new DateOnly(2026, 1, 1)
-			});
+									{
+										Id = 1,
+										Name = "Open",
+										StartDate = new DateOnly(2026, 1, 1)
+									});
 			context.Participations.Add(new ParticipationDb
-			{
-				Id = 1,
-				TournamentId = 1,
-				PlayerId = 1,
-				FideRating = 1200
-			});
+									   {
+										   Id = 1,
+										   TournamentId = 1,
+										   PlayerId = 1,
+										   FideRating = 1200
+									   });
 			context.Rounds.Add(new RoundDb { Id = 1, TournamentId = 1, Number = 1 });
 			context.RoundResults.Add(new RoundResultDb
-			{
-				Id = 1,
-				TournamentId = 1,
-				RoundId = 1,
-				ParticipationId = 1,
-				FideRatingChange = 3
-			});
+									 {
+										 Id = 1,
+										 TournamentId = 1,
+										 RoundId = 1,
+										 ParticipationId = 1,
+										 FideRatingChange = 3
+									 });
 			await context.SaveChangesAsync();
 		}
 
@@ -311,33 +356,33 @@ public class NewDatabaseIntegrationTests
 		await connection.OpenAsync();
 		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
 		await using var serviceProvider = new ServiceCollection()
-			.AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
-			.AddSingleton<IPlayersRepository, PlayersRepository>()
-			.BuildServiceProvider();
+										  .AddDbContextFactory<ContextDb>(builder => builder.UseSqlite(connection))
+										  .AddSingleton<IPlayersRepository, PlayersRepository>()
+										  .BuildServiceProvider();
 		await using (var context = new ContextDb(options))
 		{
 			await context.Database.MigrateAsync();
 			context.Players.Add(new PlayerDb { Id = 1, Name = "Ana" });
 			context.PlayerIdentifiers.Add(new PlayerIdentifierDb
-			{
-				PlayerId = 1,
-				FederationId = FederationDb.FideId,
-				Identifier = "100"
-			});
+										  {
+											  PlayerId = 1,
+											  FederationId = FederationDb.FideId,
+											  Identifier = "100"
+										  });
 			context.Tournaments.Add(new TournamentDb
-			{
-				Id = 1,
-				Name = "National Open",
-				StartDate = new DateOnly(2026, 1, 1),
-				NationalFederationId = FederationDb.FadaId
-			});
+									{
+										Id = 1,
+										Name = "National Open",
+										StartDate = new DateOnly(2026, 1, 1),
+										NationalFederationId = FederationDb.FadaId
+									});
 			context.Participations.Add(new ParticipationDb
-			{
-				Id = 1,
-				TournamentId = 1,
-				PlayerId = 1,
-				FadaRating = 1200
-			});
+									   {
+										   Id = 1,
+										   TournamentId = 1,
+										   PlayerId = 1,
+										   FadaRating = 1200
+									   });
 			await context.SaveChangesAsync();
 		}
 

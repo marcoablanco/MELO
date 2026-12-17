@@ -31,6 +31,12 @@ internal class PlayersService : IPlayersService
 		return repository.GetTournamentResumesAsync(playerId);
 	}
 
+	public Task<List<PlayerRatingHistoryModel>> GetRatingHistoryAsync(uint playerId)
+	{
+		playerId.EnsureThat(value => value > 0, "A player ID must be positive.");
+		return repository.GetRatingHistoryAsync(playerId);
+	}
+
 	public async Task<PlayerModel> GetAsync(uint id)
 	{
 		return await repository.GetAsync(id)

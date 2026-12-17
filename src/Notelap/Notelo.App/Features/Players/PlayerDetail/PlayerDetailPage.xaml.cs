@@ -13,6 +13,7 @@ public partial class PlayerDetailPage
 
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Name, page => page.LblName.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Details, page => page.LblDetails.Text));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.RatingHistory, page => page.LblRatingHistory.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.FavoriteButtonText, page => page.BtnFavorite.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.EditCommand, page => page.BtnEdit.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.FavoriteCommand, page => page.BtnFavorite.Command));

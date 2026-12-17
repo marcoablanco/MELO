@@ -17,16 +17,4 @@ internal class FederationsService : IFederationsService
 	{
 		return repository.GetAllAsync();
 	}
-
-	public Task<uint> SaveAsync(FederationModel federation)
-	{
-		federation.EnsureNotNull();
-		federation.Name.EnsureNotNullOrEmpty();
-		return repository.SaveAsync(federation);
-	}
-
-	public Task DeleteAsync(uint id)
-	{
-		return repository.DeleteAsync(id);
-	}
 }

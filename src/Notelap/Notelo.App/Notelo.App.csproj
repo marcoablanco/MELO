@@ -74,7 +74,7 @@
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Text.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
-		<EmbeddedResource Update="Controls\Strings\Text.resx;Bases\Strings\Text.resx;Features\Settings\Strings\Text.resx;Features\Tournaments\Strings\Text.resx;Features\Players\Strings\Text.resx;Features\Federations\Strings\Text.resx">
+		<EmbeddedResource Update="Controls\Strings\Text.resx;Bases\Strings\Text.resx;Features\Settings\Strings\Text.resx;Features\Tournaments\Strings\Text.resx;Features\Players\Strings\Text.resx">
 			<Generator>ResXFileCodeGenerator</Generator>
 			<LastGenOutput>Text.Designer.cs</LastGenOutput>
 		</EmbeddedResource>
@@ -92,7 +92,7 @@
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Text.resx</DependentUpon>
 		</Compile>
-		<Compile Update="Controls\Strings\Text.Designer.cs;Bases\Strings\Text.Designer.cs;Features\Settings\Strings\Text.Designer.cs;Features\Tournaments\Strings\Text.Designer.cs;Features\Players\Strings\Text.Designer.cs;Features\Federations\Strings\Text.Designer.cs">
+		<Compile Update="Controls\Strings\Text.Designer.cs;Bases\Strings\Text.Designer.cs;Features\Settings\Strings\Text.Designer.cs;Features\Tournaments\Strings\Text.Designer.cs;Features\Players\Strings\Text.Designer.cs">
 			<DesignTime>True</DesignTime>
 			<AutoGen>True</AutoGen>
 			<DependentUpon>Text.resx</DependentUpon>

@@ -16,8 +16,6 @@
 		</Grid>
 		<ButtonControl x:Name="BtnSave"
 					   Text="{Static strings:Text.SaveChanges}" />
-		<ButtonControl x:Name="BtnFederations" StyleType="Secondary"
-					   Text="{Static strings:Text.ManageFederations}" />
 	</VerticalStackLayout>
 
 </BaseContentPage>

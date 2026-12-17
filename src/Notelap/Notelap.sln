@@ -23,6 +23,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Copilot", "01.Copilot", 
 		..\..\.copilot\temp.log = ..\..\.copilot\temp.log
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02.GitHub", "02.GitHub", "{7C4AF145-1F65-4F9B-9F93-28420A3393D2}"
+	ProjectSection(SolutionItems) = preProject
+		..\..\.github\workflows\android-preview.yml = ..\..\.github\workflows\android-preview.yml
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Tests", "01.Tests", "{B2A00003-0003-0003-0003-000000000003}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02.Presentations", "02.Presentations", "{B2A00001-0001-0001-0001-000000000001}"
@@ -100,6 +105,7 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{34FF38F8-9DC0-40C3-A048-F21754276701} = {B2A00001-0001-0001-0001-000000000001}
 		{415B801A-EA8B-454A-8006-2D13A74C907A} = {3E1DF695-4C60-452B-BBB4-8CC00A2A44D1}
+		{7C4AF145-1F65-4F9B-9F93-28420A3393D2} = {3E1DF695-4C60-452B-BBB4-8CC00A2A44D1}
 		{643D1B89-F49F-4BD4-9A29-B43E6739CC9C} = {B2A00002-0002-0002-0002-000000000002}
 		{325EE750-5ACE-4A78-8C2B-2BD3B5C47B6D} = {B2A00003-0003-0003-0003-000000000003}
 	EndGlobalSection

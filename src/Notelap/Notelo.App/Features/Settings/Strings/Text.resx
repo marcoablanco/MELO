@@ -11,7 +11,6 @@
 	<data name="AnalyticsDescription" xml:space="preserve"><value>Allow anonymous usage events. Technical errors are sent independently of this choice.</value></data>
 	<data name="AnalyticsAccept" xml:space="preserve"><value>Allow</value></data>
 	<data name="AnalyticsDecline" xml:space="preserve"><value>Decline</value></data>
-	<data name="ManageFederations" xml:space="preserve"><value>Manage federations</value></data>
 	<data name="SaveChanges" xml:space="preserve"><value>Save choice</value></data>
 	<data name="ErrorTitle" xml:space="preserve"><value>Settings error</value></data>
 	<data name="LoadError" xml:space="preserve"><value>Your settings could not be loaded.</value></data>

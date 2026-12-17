@@ -183,6 +183,10 @@ namespace Notelo.App.Features.Players.Strings {
         internal static string Unfavorite { get { return ResourceManager.GetString("Unfavorite", resourceCulture); } }
         internal static string DeletePlayer { get { return ResourceManager.GetString("DeletePlayer", resourceCulture); } }
         internal static string RatingUnavailable { get { return ResourceManager.GetString("RatingUnavailable", resourceCulture); } }
+        internal static string RatingHistoryTitle { get { return ResourceManager.GetString("RatingHistoryTitle", resourceCulture); } }
+        internal static string NoRatingHistory { get { return ResourceManager.GetString("NoRatingHistory", resourceCulture); } }
+        internal static string NoRating { get { return ResourceManager.GetString("NoRating", resourceCulture); } }
+        internal static string RatingHistoryEntryFormat { get { return ResourceManager.GetString("RatingHistoryEntryFormat", resourceCulture); } }
         internal static string NoAssociatedTournaments { get { return ResourceManager.GetString("NoAssociatedTournaments", resourceCulture); } }
         internal static string OpenError { get { return ResourceManager.GetString("OpenError", resourceCulture); } }
         internal static string AnyFederation { get { return ResourceManager.GetString("AnyFederation", resourceCulture); } }

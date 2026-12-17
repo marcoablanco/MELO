@@ -34,14 +34,14 @@ internal class PlayersRepository : IPlayersRepository
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 		var playerIds = await context.PlayerIdentifiers.AsNoTracking()
-										.Where(item => item.FederationId == federationId && item.Identifier == identifier.Trim())
-										.Select(item => item.PlayerId)
-										.ToListAsync();
+									 .Where(item => item.FederationId == federationId && item.Identifier == identifier.Trim())
+									 .Select(item => item.PlayerId)
+									 .ToListAsync();
 		var players = await context.Players.AsNoTracking()
-									.Where(player => playerIds.Contains(player.Id))
-									.OrderBy(player => player.Name)
-									.ThenBy(player => player.Id)
-									.ToListAsync();
+								   .Where(player => playerIds.Contains(player.Id))
+								   .OrderBy(player => player.Name)
+								   .ThenBy(player => player.Id)
+								   .ToListAsync();
 		return await AddIdentifiersAsync(context, players);
 	}
 
@@ -59,6 +59,28 @@ internal class PlayersRepository : IPlayersRepository
 							.Select(tournament => new ResumeTournamentModel(
 								tournament.Id, tournament.Name, tournament.StartDate))
 							.ToListAsync();
+	}
+
+	public async Task<List<PlayerRatingHistoryModel>> GetRatingHistoryAsync(uint playerId)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var entries = await context.Participations.AsNoTracking()
+								   .Where(participation => participation.PlayerId == playerId)
+								   .Join(context.Tournaments.AsNoTracking(),
+									   participation => participation.TournamentId,
+									   tournament => tournament.Id,
+									   (participation, tournament) => new PlayerRatingHistoryModel(
+										   tournament.Id,
+										   tournament.Name,
+										   tournament.StartDate,
+										   participation.FideRating,
+										   participation.FadaRating))
+								   .ToListAsync();
+
+		return entries.OrderBy(entry => entry.StartDate)
+					  .ThenBy(entry => entry.TournamentName)
+					  .ThenBy(entry => entry.TournamentId)
+					  .ToList();
 	}
 
 	public async Task<bool> IsIdentifierRequiredAsync(uint playerId, uint federationId)
@@ -96,7 +118,7 @@ internal class PlayersRepository : IPlayersRepository
 		else
 		{
 			entity = await context.Players.FindAsync(player.Id)
-				?? throw new DbException(DbErrorEnum.NotFound, $"Player {player.Id} was not found.");
+					 ?? throw new DbException(DbErrorEnum.NotFound, $"Player {player.Id} was not found.");
 		}
 
 		entity.Name = player.Name.Trim();
@@ -114,12 +136,13 @@ internal class PlayersRepository : IPlayersRepository
 			foreach (var identifier in player.Identifiers)
 			{
 				context.PlayerIdentifiers.Add(new PlayerIdentifierDb
-				{
-					PlayerId = entity.Id,
-					FederationId = identifier.FederationId,
-					Identifier = identifier.Identifier.Trim()
-				});
+											  {
+												  PlayerId = entity.Id,
+												  FederationId = identifier.FederationId,
+												  Identifier = identifier.Identifier.Trim()
+											  });
 			}
+
 			await context.SaveChangesAsync();
 			await transaction.CommitAsync();
 		}
@@ -135,13 +158,14 @@ internal class PlayersRepository : IPlayersRepository
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 		var player = await context.Players.FindAsync(id)
-			?? throw new DbException(DbErrorEnum.NotFound, $"Player {id} was not found.");
+					 ?? throw new DbException(DbErrorEnum.NotFound, $"Player {id} was not found.");
 		var participations = await context.Participations.Where(item => item.PlayerId == id).ToListAsync();
 		foreach (var participation in participations)
 		{
 			participation.AnonymousName = player.Name;
 			participation.PlayerId = null;
 		}
+
 		context.Players.Remove(player);
 		await context.SaveChangesAsync();
 	}
@@ -150,29 +174,29 @@ internal class PlayersRepository : IPlayersRepository
 	{
 		var playerIds = players.Select(player => player.Id).ToList();
 		var identifiers = await context.PlayerIdentifiers.AsNoTracking()
-										 .Where(identifier => playerIds.Contains(identifier.PlayerId))
-										 .ToListAsync();
+									   .Where(identifier => playerIds.Contains(identifier.PlayerId))
+									   .ToListAsync();
 		var federationNames = await context.Federations.AsNoTracking()
-											.ToDictionaryAsync(federation => federation.Id, federation => federation.Name);
+										   .ToDictionaryAsync(federation => federation.Id, federation => federation.Name);
 
 		return players.Select(player => new PlayerModel
-		{
-			Id = player.Id,
-			Name = player.Name,
-			BirthYear = player.BirthYear,
-			Gender = player.Gender,
-			Club = player.Club,
-			FideKFactor = player.FideKFactor,
-			IsFavorite = player.IsFavorite,
-			Identifiers = identifiers.Where(identifier => identifier.PlayerId == player.Id)
-									 .Select(identifier => new PlayerIdentifierModel
-									 {
-										 FederationId = identifier.FederationId,
-										 Identifier = identifier.Identifier,
-										 FederationName = federationNames[identifier.FederationId]
-									 })
-									 .ToList()
-		}).ToList();
+										{
+											Id = player.Id,
+											Name = player.Name,
+											BirthYear = player.BirthYear,
+											Gender = player.Gender,
+											Club = player.Club,
+											FideKFactor = player.FideKFactor,
+											IsFavorite = player.IsFavorite,
+											Identifiers = identifiers.Where(identifier => identifier.PlayerId == player.Id)
+																	 .Select(identifier => new PlayerIdentifierModel
+																						   {
+																							   FederationId = identifier.FederationId,
+																							   Identifier = identifier.Identifier,
+																							   FederationName = federationNames[identifier.FederationId]
+																						   })
+																	 .ToList()
+										}).ToList();
 	}
 
 	private string? Normalize(string? value)

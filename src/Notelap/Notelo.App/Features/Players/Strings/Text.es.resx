@@ -42,6 +42,10 @@
 	<data name="Unfavorite" xml:space="preserve"><value>Quitar de favoritos</value></data>
 	<data name="DeletePlayer" xml:space="preserve"><value>Eliminar jugador</value></data>
 	<data name="RatingUnavailable" xml:space="preserve"><value>Los cálculos automáticos de Elo aún no están disponibles. Los Elo y factores K se pueden revisar manualmente.</value></data>
+	<data name="RatingHistoryTitle" xml:space="preserve"><value>Elo registrado manualmente por torneo</value></data>
+	<data name="NoRatingHistory" xml:space="preserve"><value>Aún no hay registros de Elo en torneos.</value></data>
+	<data name="NoRating" xml:space="preserve"><value>No indicado</value></data>
+	<data name="RatingHistoryEntryFormat" xml:space="preserve"><value>{0} — {1}: FIDE {2}; FADA {3}</value></data>
 	<data name="NoAssociatedTournaments" xml:space="preserve"><value>No hay torneos asociados.</value></data>
 	<data name="SelectTournament" xml:space="preserve"><value>Selecciona primero un torneo.</value></data>
 	<data name="IdentifierInUse" xml:space="preserve"><value>Este identificador es necesario para un torneo guardado y no se puede eliminar.</value></data>

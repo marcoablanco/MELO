@@ -10,6 +10,10 @@ Limita los cambios a lo solicitado y respeta las decisiones y el código existen
 No sustituyas `CultureInfo.CurrentUICulture` por `CultureInfo.CurrentCulture`
 ni cambies el comportamiento sin que se haya pedido.
 
+Todo archivo nuevo debe estar visible desde `Notelap.sln`: inclúyelo en el
+proyecto correspondiente o como elemento de solución, sin moverlo de la
+ubicación que requiera su herramienta o plataforma.
+
 Además de las reglas generales de este archivo, consulta las reglas específicas
 de cada sección al trabajar en ella:
 

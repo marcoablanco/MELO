@@ -42,6 +42,10 @@
 	<data name="Unfavorite" xml:space="preserve"><value>Remove from favorites</value></data>
 	<data name="DeletePlayer" xml:space="preserve"><value>Delete player</value></data>
 	<data name="RatingUnavailable" xml:space="preserve"><value>Automatic rating calculations are not available yet. Ratings and K factors can be reviewed manually.</value></data>
+	<data name="RatingHistoryTitle" xml:space="preserve"><value>Manually recorded ratings by tournament</value></data>
+	<data name="NoRatingHistory" xml:space="preserve"><value>No tournament rating records yet.</value></data>
+	<data name="NoRating" xml:space="preserve"><value>Not entered</value></data>
+	<data name="RatingHistoryEntryFormat" xml:space="preserve"><value>{0} — {1}: FIDE {2}; FADA {3}</value></data>
 	<data name="NoAssociatedTournaments" xml:space="preserve"><value>No associated tournaments.</value></data>
 	<data name="SelectTournament" xml:space="preserve"><value>Select a tournament first.</value></data>
 	<data name="IdentifierInUse" xml:space="preserve"><value>This identifier is required by a saved tournament and cannot be removed.</value></data>

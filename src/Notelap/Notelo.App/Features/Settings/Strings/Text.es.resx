@@ -11,7 +11,6 @@
 	<data name="AnalyticsDescription" xml:space="preserve"><value>Permite enviar eventos de uso anónimos. Los errores técnicos se envían independientemente de esta decisión.</value></data>
 	<data name="AnalyticsAccept" xml:space="preserve"><value>Permitir</value></data>
 	<data name="AnalyticsDecline" xml:space="preserve"><value>Rechazar</value></data>
-	<data name="ManageFederations" xml:space="preserve"><value>Gestionar federaciones</value></data>
 	<data name="SaveChanges" xml:space="preserve"><value>Guardar decisión</value></data>
 	<data name="ErrorTitle" xml:space="preserve"><value>Error de ajustes</value></data>
 	<data name="LoadError" xml:space="preserve"><value>No se han podido cargar los ajustes.</value></data>

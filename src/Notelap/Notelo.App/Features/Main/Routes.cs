@@ -12,6 +12,4 @@ public class Routes
 	public const string SearchPlayer = "SearchPlayerPage";
 	public const string EditPlayer = "EditPlayerPage";
 	public const string PlayerDetail = "PlayerDetailPage";
-	public const string SearchFederation = "SearchFederationPage";
-	public const string EditFederation = "EditFederationPage";
 }

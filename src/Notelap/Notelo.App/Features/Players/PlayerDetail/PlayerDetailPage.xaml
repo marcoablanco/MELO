@@ -13,6 +13,9 @@
 			<LabelControl StyleType="Secondary"
 						  Text="{Static strings:Text.RatingUnavailable}" />
 			<LabelControl StyleType="Bold"
+						  Text="{Static strings:Text.RatingHistoryTitle}" />
+			<LabelControl x:Name="LblRatingHistory" />
+			<LabelControl StyleType="Bold"
 						  Text="{Static strings:Text.OpenTournament}" />
 			<LabelControl x:Name="LblNoTournaments"
 						  Text="{Static strings:Text.NoAssociatedTournaments}" />

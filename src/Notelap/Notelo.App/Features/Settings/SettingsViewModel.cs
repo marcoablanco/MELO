@@ -3,7 +3,6 @@ namespace Notelo.App.Features.Settings;
 using Notelo.App.Bases;
 using Notelo.App.Features.Settings.Strings;
 using Notelo.App.Services.Alerts;
-using Notelo.App.Services.Navigation;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Settings;
 using ReactiveUI.SourceGenerators;
@@ -18,18 +17,15 @@ public partial class SettingsViewModel : BaseViewModel
 	{
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
-		var navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		settingsService = serviceProvider.GetRequiredService<ISettingsService>();
 		AnalyticsConsent = false;
 		SaveCommand = CreateCommand(SaveAsync);
-		ManageFederationsCommand = CreateCommand(navigationService.GoToSearchFederationAsync);
 	}
 
 	[Reactive]
 	public partial bool AnalyticsConsent { get; set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> ManageFederationsCommand { get; }
 
 	public override async Task OnAppearingAsync()
 	{

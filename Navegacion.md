@@ -52,15 +52,6 @@ flowchart TD
     subgraph SettingsFeature["Settings"]
         Settings["Settings"]
     end
-    subgraph FederacionesFeature["Federations"]
-        subgraph FederacionesCarpeta["SearchFederation"]
-            Federaciones["SearchFederation"]
-        end
-        subgraph EditarFederacionCarpeta["EditFederation"]
-            EditarFederacion["EditFederation"]
-        end
-    end
-
     Shell -->|Muestra al iniciar| Inicio
     Inicio -->|Inicialización completada| Dashboard
     Dashboard -->|Crear torneo| EditarTorneo
@@ -75,11 +66,6 @@ flowchart TD
     Dashboard -->|Crear jugador| EditarJugador
     Dashboard -->|Abrir jugador favorito| Jugador
     Dashboard -->|Ajustes| Settings
-    Settings -->|Gestionar federaciones| Federaciones
-    Federaciones -->|Crear federación| EditarFederacion
-    Federaciones -->|Editar federación| EditarFederacion
-    Federaciones -->|Eliminar federación| Federaciones
-    EditarFederacion -->|Guardar federación| Federaciones
     Jugadores -->|Abrir jugador desde Dashboard| Jugador
     Jugadores -->|Crear jugador| EditarJugador
     EditarJugador -->|Guardar jugador desde Dashboard| Jugador
@@ -96,7 +82,7 @@ flowchart TD
     EditarParticipacion -->|Guardar participación| Participacion
 
     classDef pantalla fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
-    class Inicio,Dashboard,BuscarTorneo,EditarTorneo,Torneo,Jugadores,EditarJugador,Jugador,EditarParticipacion,Participacion,Settings,Federaciones,EditarFederacion pantalla
+    class Inicio,Dashboard,BuscarTorneo,EditarTorneo,Torneo,Jugadores,EditarJugador,Jugador,EditarParticipacion,Participacion,Settings pantalla
 ```
 
 ## Pantallas
@@ -121,8 +107,9 @@ flowchart TD
    vincularlo; la validación del torneo se aplica al guardar.
 7. **EditPlayer:** permite crear o editar un jugador mediante campos editables.
 8. **PlayerDetail:** muestra sus datos generales como etiquetas y permite editarlo,
-   marcarlo o desmarcarlo como favorito y abrir los torneos asociados. No muestra
-   el Elo de una participación concreta.
+   marcarlo o desmarcarlo como favorito y abrir los torneos asociados. También
+   muestra por fecha y torneo los Elo FIDE/FADA registrados manualmente en cada
+   participación; no calcula ni agrega progresiones.
 9. **ParticipationDetail:** muestra mediante etiquetas los datos del jugador o
    participante anónimo, su Elo, su factor K y las variaciones disponibles para
    ese torneo. Permite editar la participación, desvincular al jugador o
@@ -134,8 +121,5 @@ flowchart TD
     corregirlos. Muestra un aviso de que los cálculos automáticos de Elo y los
     emparejamientos aún no están disponibles; la introducción de Elo nacional
     solo está disponible para FADA.
-11. **Settings:** reúne los ajustes generales y da acceso a la gestión de
-    federaciones.
-12. **SearchFederation:** permite consultar las federaciones, crear o editar
-    una y eliminarla si no está en uso.
-13. **EditFederation:** permite crear una federación o corregir su nombre.
+11. **Settings:** reúne los ajustes generales. Las federaciones forman parte
+    del catálogo semilla de la app y no se modifican desde la interfaz.

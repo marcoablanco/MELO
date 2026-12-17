@@ -135,11 +135,6 @@ namespace Notelo.App.Features.Settings.Strings {
             }
         }
 
-        internal static string ManageFederations {
-            get {
-                return ResourceManager.GetString("ManageFederations", resourceCulture);
-            }
-        }
 
         internal static string SaveChanges {
             get {

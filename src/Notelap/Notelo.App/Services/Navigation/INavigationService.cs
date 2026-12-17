@@ -17,7 +17,5 @@ public interface INavigationService
 	Task GoToSearchPlayerForParticipationAsync(uint tournamentId, uint participationId);
 	Task GoToEditPlayerAsync(uint? playerId, bool isForTournament, uint? tournamentId);
 	Task GoToPlayerDetailAsync(uint playerId);
-	Task GoToSearchFederationAsync();
-	Task GoToEditFederationAsync(FederationModel? federation);
 	Task GoBackAsync();
 }

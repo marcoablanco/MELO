@@ -12,9 +12,10 @@ pantallas, no el estado de su implementación.
 
 ## Estado actual
 
-1. La aplicación ya permite gestionar torneos, jugadores, federaciones y
-   participaciones guardadas localmente. El Dashboard da acceso a torneos,
-   búsqueda y creación de jugadores, favoritos y ajustes.
+1. La aplicación ya permite gestionar torneos y jugadores, y consultar el
+   catálogo semilla de federaciones y participaciones guardadas localmente. El
+   Dashboard da acceso a torneos, búsqueda y creación de jugadores, favoritos y
+   ajustes.
 2. El detalle del torneo muestra sus datos y participantes, permite editar o
    eliminar el torneo y añadir participantes guardados, favoritos o anónimos.
    Los favoritos se revisan y editan antes de incorporarlos; no se añaden
@@ -31,8 +32,8 @@ pantallas, no el estado de su implementación.
    las rondas y la resolución asistida de duplicados siguen pendientes.
 6. La app sirve para llevar un registro manual por torneo: permite guardar y
    consultar el Elo FIDE y, para FADA, el Elo nacional de cada participación,
-   además de abrir los torneos asociados a un jugador. No ofrece todavía un
-   historial o resumen de progresión de Elo entre torneos. No se pueden
+   además de consultar en la ficha del jugador un historial cronológico de
+   esos valores manuales por torneo y abrir los torneos asociados. No se pueden
    introducir rondas ni partidas y no se calculan variaciones automáticamente;
    la pantalla avisa de esta limitación. Se conservan los servicios anteriores
    de descarga y cálculo, pero no se conectan al flujo nuevo ni se consultan
@@ -84,21 +85,17 @@ o para ambos.
 
 ### 2. Federaciones
 
-**Interfaz**
-
-- [x] Permitir consultar y añadir federaciones, corregir sus nombres e intentar
-  eliminarlas con avisos claros.
-
-**Lógica**
-
-- [x] Avisar de nombres duplicados y no permitir eliminar una federación en uso.
-- [x] Reflejar las correcciones de nombre en jugadores, participaciones e
-  identificadores asociados.
-
 **Base de datos**
 
-- [x] Completar el acceso al catálogo, que incluye inicialmente FIDE, FADA y
-  FEGAXA, y permite añadir otras federaciones.
+- [x] Mantener FIDE, FADA y FEGAXA como datos semilla intrínsecos de la app.
+- [x] Consultar el catálogo semilla desde jugadores y torneos; el usuario no
+  puede crear, renombrar ni eliminar federaciones.
+- [ ] Incorporar nuevas federaciones mediante cambios del catálogo semilla de
+  la app y su migración de base de datos.
+
+El catálogo es parte de la aplicación, no una preferencia ni contenido
+administrable por el usuario. Las federaciones se irán añadiendo mediante
+actualizaciones de la app.
 
 ### 3. Jugadores
 
@@ -240,9 +237,11 @@ inferir a partir de los servicios antiguos.
 
 - [ ] Mostrar los cálculos de cualquier jugador, también durante el torneo y
   mientras existan resultados pendientes, sumando lo ya calculado.
-- [ ] Ofrecer un historial o resumen de la progresión del Elo del jugador entre
-  torneos. Actualmente se pueden abrir sus torneos asociados y consultar el Elo
-  guardado en cada participación, pero no hay una vista cronológica o agregada.
+- [x] Mostrar en la ficha del jugador el historial cronológico de los Elo FIDE
+  y FADA guardados manualmente en sus participaciones. No se calculan ni se
+  agregan variaciones entre torneos.
+- [ ] Ofrecer un resumen calculado de la progresión del Elo del jugador entre
+  torneos, una vez que se implementen las reglas de cálculo.
 - [ ] Distinguir las estimaciones de los resultados oficiales.
 
 **Lógica**
