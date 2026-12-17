@@ -2,6 +2,7 @@
 
 	<PropertyGroup>
 		<TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>
+		<TargetFrameworks Condition="'$(AndroidOnlyBuild)' == 'true'">net11.0-android</TargetFrameworks>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>Notelo.App</RootNamespace>
 		<UseMaui>true</UseMaui>
