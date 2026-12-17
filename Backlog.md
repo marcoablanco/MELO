@@ -29,10 +29,14 @@ pantallas, no el estado de su implementación.
 5. Las pantallas de participación permiten introducir, consultar, modificar,
    desvincular y volver a vincular participantes anónimos. Los emparejamientos,
    las rondas y la resolución asistida de duplicados siguen pendientes.
-6. La introducción de partidas y los cálculos automáticos FIDE/FADA no están
-   disponibles. La pantalla avisa de esta limitación. Se conservan los servicios
-   anteriores de descarga y cálculo, pero no se conectan al flujo nuevo ni se
-   consultan fuentes web automáticamente.
+6. La app sirve para llevar un registro manual por torneo: permite guardar y
+   consultar el Elo FIDE y, para FADA, el Elo nacional de cada participación,
+   además de abrir los torneos asociados a un jugador. No ofrece todavía un
+   historial o resumen de progresión de Elo entre torneos. No se pueden
+   introducir rondas ni partidas y no se calculan variaciones automáticamente;
+   la pantalla avisa de esta limitación. Se conservan los servicios anteriores
+   de descarga y cálculo, pero no se conectan al flujo nuevo ni se consultan
+   fuentes web automáticamente.
 7. Las compilaciones Android Debug y Release pasan, pero la política de
    privacidad, la revisión de analíticas, las copias de seguridad y la
    preparación de la ficha/declaración de Google Play siguen pendientes. No se
@@ -179,6 +183,9 @@ El club se guarda como texto. Los Elo pueden permanecer opcionales en el
 esquema para conservarlos al desactivar un sistema; su obligatoriedad se
 valida según el torneo.
 
+El Elo introducido aquí es un registro manual asociado a la participación en
+ese torneo; no es un cálculo ni un historial agregado de progresión del jugador.
+
 ### 5. Rondas y partidas
 
 **Interfaz**
@@ -233,6 +240,9 @@ inferir a partir de los servicios antiguos.
 
 - [ ] Mostrar los cálculos de cualquier jugador, también durante el torneo y
   mientras existan resultados pendientes, sumando lo ya calculado.
+- [ ] Ofrecer un historial o resumen de la progresión del Elo del jugador entre
+  torneos. Actualmente se pueden abrir sus torneos asociados y consultar el Elo
+  guardado en cada participación, pero no hay una vista cronológica o agregada.
 - [ ] Distinguir las estimaciones de los resultados oficiales.
 
 **Lógica**
