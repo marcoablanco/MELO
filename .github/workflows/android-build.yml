@@ -1,0 +1,85 @@
+name: Android build
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: Distribution channel used in the artifact name and preview version
+        required: true
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android
+
+      - name: Prepare release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/notelo-release.keystore"
+          test -s "$RUNNER_TEMP/notelo-release.keystore"
+
+      - name: Build signed Release APK
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          case "$CHANNEL" in
+            preview) display_version="1.0.${GITHUB_RUN_NUMBER}-preview" ;;
+            stable) display_version="1.0.${GITHUB_RUN_NUMBER}" ;;
+            *) echo "Unsupported Android distribution channel: $CHANNEL" >&2; exit 1 ;;
+          esac
+          dotnet publish src/Notelap/Notelo.App/Notelo.App.csproj \
+            --framework net11.0-android \
+            --configuration Release \
+            --property:AndroidPackageFormats=apk \
+            --property:AndroidKeyStore=true \
+            --property:AndroidSigningKeyStore="$RUNNER_TEMP/notelo-release.keystore" \
+            --property:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+            --property:AndroidSigningKeyPass="$ANDROID_KEY_PASSWORD" \
+            --property:AndroidSigningStorePass="$ANDROID_KEYSTORE_PASSWORD" \
+            --property:ApplicationVersion="$GITHUB_RUN_NUMBER" \
+            --property:ApplicationDisplayVersion="$display_version" \
+            --output artifacts/android
+
+      - name: Upload signed Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notelo-android-${{ inputs.channel }}
+          path: artifacts/android/*.apk
+          if-no-files-found: error
+          retention-days: 90

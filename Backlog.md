@@ -38,11 +38,14 @@ pantallas, no el estado de su implementación.
    la pantalla avisa de esta limitación. Se conservan los servicios anteriores
    de descarga y cálculo, pero no se conectan al flujo nuevo ni se consultan
    fuentes web automáticamente.
-7. Las compilaciones Android Debug y Release pasan, pero la política de
-   privacidad, la revisión de analíticas, las copias de seguridad y la
-   preparación de la ficha/declaración de Google Play siguen pendientes. No se
-   ha verificado una publicación firmada ni una compilación de iOS, por lo que
-   la app aún no está lista para publicar.
+7. Las compilaciones Android Debug y Release pasan. Se añadieron workflows de
+   GitHub Actions para ejecutar tests y generar artefactos Android Release
+   firmados por canal, pero no se podrán generar hasta configurar los secretos
+   de la clave persistente. La política de privacidad, la revisión de
+   analíticas, las copias de seguridad y la preparación de la
+   ficha/declaración de Google Play siguen pendientes. Tampoco se ha verificado
+   una compilación firmada ni una compilación de iOS, por lo que la app aún no
+   está lista para publicar.
 
 ## Features
 
@@ -310,6 +313,26 @@ el torneo. Se podrá valorar una caché de totales si fuera necesaria.
 Los datos de jugadores identificables, incluidos menores, pueden ser
 personales. Los datos introducidos o importados pueden contener errores y
 deben poder revisarse y modificarse.
+
+### 9. Compilación y distribución de pruebas
+
+- [x] Ejecutar tests y compilar en pushes a `main` y `develop` mediante
+  workflows reutilizables separados.
+- [x] Preparar artefactos Android Release firmados, identificables como
+  `stable` o `preview`, manteniendo el mismo application ID y firma para
+  permitir actualizaciones entre canales.
+- [x] Mantener Firebase y las tiendas fuera del flujo de CI; una futura
+  distribución deberá reutilizar los artefactos ya generados.
+- [ ] Configurar y verificar la clave persistente de firma y los secretos
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
+  y `ANDROID_KEY_PASSWORD` en GitHub Actions.
+- [ ] Ejecutar los workflows en GitHub y confirmar que las APK Release se
+  instalan y actualizan entre `stable` y `preview`.
+
+La compilación falla intencionadamente si no están configurados los secretos
+de firma; no se debe generar una firma temporal que impida instalar
+actualizaciones entre canales. La guía está en
+`.github/workflows/README.md`.
 
 ## Decisiones pendientes
 

@@ -1,0 +1,23 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/android-tests.yml
+
+  build:
+    needs: tests
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    uses: ./.github/workflows/android-build.yml
+    with:
+      channel: ${{ github.ref_name == 'main' && 'stable' || 'preview' }}
+    secrets: inherit
