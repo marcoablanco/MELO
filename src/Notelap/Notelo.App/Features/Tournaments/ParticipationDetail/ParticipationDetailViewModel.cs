@@ -43,6 +43,7 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 		MakeAnonymousCommand = CreateCommand(MakeAnonymousAsync);
 		OpenRoundCommand = CreateCommand<uint>(OpenRoundAsync);
 		AddRoundCommand = CreateCommand(AddRoundAsync);
+		AddSoloCommand = CreateCommand(AddSoloAsync);
 		RetryCommand = CreateCommand(LoadAsync);
 	}
 
@@ -66,6 +67,7 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> MakeAnonymousCommand { get; }
 	public ReactiveCommand<uint, RxVoid> OpenRoundCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddRoundCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> AddSoloCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> RetryCommand { get; }
 
 	public void SetData(uint id, uint participation)
@@ -177,6 +179,24 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 		try
 		{
 			await navigationService.GoToPersonalGamesAsync(tournamentId, roundId, participationId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
+		}
+	}
+
+	private async Task AddSoloAsync()
+	{
+		if (!IsLoaded)
+		{
+			await alertService.ShowToastAsync(Text.ParticipationLoadError);
+			return;
+		}
+		try
+		{
+			await navigationService.GoToAddPersonalSoloAsync(tournamentId, participationId);
 		}
 		catch (Exception exception)
 		{

@@ -106,10 +106,10 @@ public class NavigationService : INavigationService
 		return Shell.Current.GoToAsync(Routes.SearchPlayer);
 	}
 
-	public Task GoToCreatePlayerForGameAsync(uint tournamentId, Action<uint> onSelected)
+	public Task GoToCreatePlayerForGameAsync(uint tournamentId, Action<uint> onSelected, bool fromSearch)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<EditPlayerPage, EditPlayerViewModel>>();
-		route.GetPage().ViewModel.SetDataForGame(tournamentId, onSelected, false);
+		route.GetPage().ViewModel.SetDataForGame(tournamentId, onSelected, fromSearch);
 		return Shell.Current.GoToAsync(Routes.EditPlayer);
 	}
 

@@ -249,7 +249,7 @@ public partial class GamesViewModel : BaseViewModel
 		try
 		{
 			selectingFirst = first;
-			await navigationService.GoToCreatePlayerForGameAsync(tournamentId, SelectParticipation);
+			await navigationService.GoToCreatePlayerForGameAsync(tournamentId, SelectParticipation, false);
 		}
 		catch (Exception exception)
 		{

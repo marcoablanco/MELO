@@ -8,6 +8,7 @@ using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Federations;
 using Notelo.Logic.Services.Players;
+using Notelo.Logic.Services.Tournaments;
 using ReactiveUI.SourceGenerators;
 
 public partial class SearchPlayerViewModel : BaseViewModel
@@ -17,9 +18,11 @@ public partial class SearchPlayerViewModel : BaseViewModel
 	private readonly IFederationsService federationsService;
 	private readonly INavigationService navigationService;
 	private readonly IPlayersService playersService;
+	private readonly ITournamentParticipationsService participationsService;
 	private List<FederationModel> federations;
 	private List<PlayerModel> players;
 	private bool forPersonalGame;
+	private Action<uint>? onSelected;
 
 	public SearchPlayerViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
@@ -28,6 +31,7 @@ public partial class SearchPlayerViewModel : BaseViewModel
 		federationsService = serviceProvider.GetRequiredService<IFederationsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		playersService = serviceProvider.GetRequiredService<IPlayersService>();
+		participationsService = serviceProvider.GetRequiredService<ITournamentParticipationsService>();
 		federations = new List<FederationModel>();
 		players = new List<PlayerModel>();
 		FederationNames = new List<string>();
@@ -89,6 +93,13 @@ public partial class SearchPlayerViewModel : BaseViewModel
 		ParticipationId = participationId;
 		forPersonalGame = isForPersonalGame;
 		CanCreatePlayer = !participationId.HasValue;
+		onSelected = null;
+	}
+
+	public void SetDataForGame(uint tournamentId, Action<uint> selection)
+	{
+		SetData(true, tournamentId);
+		onSelected = selection;
 	}
 
 	public override async Task OnAppearingAsync()
@@ -176,7 +187,20 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 		try
 		{
-			if (forPersonalGame)
+			if (onSelected is not null)
+			{
+				var playerId = players[SelectedPlayerIndex].Id;
+				var participants = await participationsService.GetAllAsync(TournamentId!.Value);
+				var participant = participants.SingleOrDefault(item => item.PlayerId == playerId);
+				if (participant is not null)
+				{
+					onSelected(participant.Id);
+					await navigationService.GoBackAsync();
+				}
+				else
+					await navigationService.GoToCreateParticipationForGameAsync(TournamentId.Value, playerId, onSelected, true);
+			}
+			else if (forPersonalGame)
 				await navigationService.GoToCreateOpponentFromPlayerAsync(TournamentId!.Value,
 					players[SelectedPlayerIndex].Id);
 			else if (ForTournament)
@@ -198,7 +222,9 @@ public partial class SearchPlayerViewModel : BaseViewModel
 			return;
 		try
 		{
-			if (forPersonalGame)
+			if (onSelected is not null)
+				await navigationService.GoToCreatePlayerForGameAsync(TournamentId!.Value, onSelected, true);
+			else if (forPersonalGame)
 			{
 				var federationId = SelectedFederationIndex > 0 && SelectedFederationIndex <= federations.Count
 					? (uint?)federations[SelectedFederationIndex - 1].Id : null;

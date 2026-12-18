@@ -24,6 +24,7 @@
 					</BindableLayout.ItemTemplate>
 				</VerticalStackLayout>
 				<ButtonControl x:Name="BtnAddRound" Text="{Static strings:Text.PersonalAddGame}" />
+				<ButtonControl x:Name="BtnAddSolo" StyleType="Secondary" Text="{Static strings:Text.ShowSolo}" />
 				<ButtonControl x:Name="BtnEdit" StyleType="Secondary" Text="{Static strings:Text.EditParticipation}" />
 				<ButtonControl x:Name="BtnLinkPlayer" StyleType="Secondary" Text="{Static strings:Text.LinkPlayer}" />
 				<ButtonControl x:Name="BtnMakeAnonymous" StyleType="Secondary"

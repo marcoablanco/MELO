@@ -16,7 +16,7 @@ public interface INavigationService
 	Task GoToAddPersonalGameAsync(uint tournamentId, uint participationId);
 	Task GoToAddPersonalSoloAsync(uint tournamentId, uint participationId);
 	Task GoToSearchPlayerForGameAsync(uint tournamentId, Action<uint> onSelected);
-	Task GoToCreatePlayerForGameAsync(uint tournamentId, Action<uint> onSelected);
+	Task GoToCreatePlayerForGameAsync(uint tournamentId, Action<uint> onSelected, bool fromSearch);
 	Task GoToCreateParticipationForGameAsync(uint tournamentId, uint playerId, Action<uint> onSelected, bool returnThroughSearch);
 	Task GoToParticipationDetailAsync(uint tournamentId, uint participationId);
 	Task GoToEditParticipationAsync(uint tournamentId, uint? participationId, uint? playerId);

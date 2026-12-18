@@ -11,6 +11,7 @@ using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Federations;
 using Notelo.Logic.Services.Players;
+using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using Xunit;
 
@@ -203,6 +204,7 @@ public class SearchPlayerViewModelTests
 						   .AddSingleton(Navigation)
 						   .AddSingleton(Alerts)
 						   .AddSingleton(Analytics)
+						   .AddSingleton(Substitute.For<ITournamentParticipationsService>())
 						   .BuildServiceProvider();
 			ViewModel = new SearchPlayerViewModel(services);
 		}

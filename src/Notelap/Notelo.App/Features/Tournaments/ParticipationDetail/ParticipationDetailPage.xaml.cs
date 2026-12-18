@@ -19,6 +19,7 @@ public partial class ParticipationDetailPage
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Name, page => page.LblName.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Details, page => page.LblDetails.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddRoundCommand, page => page.BtnAddRound.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddSoloCommand, page => page.BtnAddSolo.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.RetryCommand, page => page.BtnRetry.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.EditCommand, page => page.BtnEdit.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.LinkPlayerCommand,
