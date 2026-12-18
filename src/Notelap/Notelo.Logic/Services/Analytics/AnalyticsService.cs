@@ -81,7 +81,8 @@ public partial class AnalyticsService : ReactiveObject, IAnalyticsService
 
 	public void SendError(Exception exception, Dictionary<string, string>? properties)
 	{
-		insightsService.TrackError(exception, properties);
+		if (UserConsent)
+			insightsService.TrackError(exception, properties);
 		WriteLineLog($"Exception: {GetExceptionString(exception)}", properties);
 	}
 

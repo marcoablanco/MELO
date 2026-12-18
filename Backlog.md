@@ -325,6 +325,9 @@ deben poder revisarse y modificarse.
   distribución deberá reutilizar los artefactos ya generados.
 - [ ] Verificar en GitHub la publicación de una prerelease desde `develop` y
   una release estable desde `main`, cada una con su APK firmado.
+- [ ] Configurar el secreto `APPLICATION_INSIGHTS_CONNECTION_STRING` en GitHub
+  Actions y verificar el arranque de la APK publicada. La prerelease anterior
+  falla al iniciar porque no incluye la configuración de analíticas.
 - [ ] Verificar la clave persistente de firma y los secretos
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
   y `ANDROID_KEY_PASSWORD` en GitHub Actions. La compilación firmada terminó

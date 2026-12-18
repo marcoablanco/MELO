@@ -13,7 +13,7 @@ using Xunit;
 public class InsightsServiceTests
 {
 	[Fact]
-	public async Task ErrorsCanBeExportedWithoutConsent()
+	public async Task ConfiguredSdkExportsErrorsToTheConfiguredEndpoint()
 	{
 		using var socket = new TcpListener(IPAddress.Loopback, 0);
 		socket.Start();
