@@ -45,6 +45,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		AddAnonymousCommand = CreateCommand(AddAnonymousAsync);
 		OpenParticipationCommand = CreateCommand<uint>(OpenParticipationAsync);
 		AddFavoriteCommand = CreateCommand(AddFavoriteAsync);
+		OpenRoundsCommand = CreateCommand(OpenRoundsAsync);
 	}
 
 	[Reactive]
@@ -68,6 +69,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> AddAnonymousCommand { get; }
 	public ReactiveCommand<uint, RxVoid> OpenParticipationCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddFavoriteCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> OpenRoundsCommand { get; }
 
 	public void SetData(uint id)
 	{
@@ -140,6 +142,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.TournamentLoadError);
 			return;
 		}
+
 		try
 		{
 			await navigationService.GoToEditTournamentAsync(tournament);
@@ -148,6 +151,19 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.TournamentLoadError);
+		}
+	}
+
+	private async Task OpenRoundsAsync()
+	{
+		try
+		{
+			await navigationService.GoToRoundsAsync(tournamentId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.RoundsLoadError);
 		}
 	}
 

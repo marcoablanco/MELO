@@ -22,6 +22,7 @@ public partial class TournamentDetailPage
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.FavoritePlayerNames,
 			page => page.PckFavoritePlayers.ItemsSource));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.EditCommand, page => page.BtnEdit.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenRoundsCommand, page => page.BtnRounds.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.DeleteCommand, page => page.BtnDelete.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchPlayerCommand, page => page.BtnSearchPlayer.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddAnonymousCommand, page => page.BtnAddAnonymous.Command));

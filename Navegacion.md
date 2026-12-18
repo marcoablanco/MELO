@@ -29,6 +29,12 @@ flowchart TD
         subgraph TorneoCarpeta["TournamentDetail"]
             Torneo["TournamentDetail"]
         end
+        subgraph RondasCarpeta["Rounds"]
+            Rondas["Rounds"]
+        end
+        subgraph PartidasCarpeta["Games"]
+            Partidas["Games"]
+        end
         subgraph ParticipacionGrupo["Participación"]
             subgraph EditarParticipacionCarpeta["EditParticipation"]
                 EditarParticipacion["EditParticipation"]
@@ -52,43 +58,54 @@ flowchart TD
     subgraph SettingsFeature["Settings"]
         Settings["Settings"]
     end
-    Shell -->|Muestra al iniciar| Inicio
-    Inicio -->|Inicialización completada| Dashboard
-    Dashboard -->|Crear torneo| EditarTorneo
-    Dashboard -->|Abrir torneo| Torneo
-    Dashboard -->|Buscar torneo| BuscarTorneo
-    BuscarTorneo -->|Abrir torneo| Torneo
-    EditarTorneo -->|Importar fichero (pendiente)| EditarTorneo
-    EditarTorneo -->|Guardar torneo| Torneo
-    Torneo -->|Editar torneo| EditarTorneo
-    Torneo -->|Exportar torneo (pendiente)| Torneo
-    Dashboard -->|Buscar jugador| Jugadores
-    Dashboard -->|Crear jugador| EditarJugador
-    Dashboard -->|Abrir jugador favorito| Jugador
-    Dashboard -->|Ajustes| Settings
-    Jugadores -->|Abrir jugador desde Dashboard| Jugador
-    Jugadores -->|Crear jugador| EditarJugador
-    EditarJugador -->|Guardar jugador desde Dashboard| Jugador
-    EditarJugador -->|Guardar jugador para el torneo| EditarParticipacion
-    Jugador -->|Editar jugador| EditarJugador
-    Jugador -->|Abrir torneo asociado| Torneo
-    Torneo -->|Buscar o crear jugador| Jugadores
-    Torneo -->|Revisar favorito y sus datos| EditarParticipacion
-    Jugadores -->|Seleccionar jugador para el torneo| EditarParticipacion
-    Torneo -->|Abrir jugador del torneo| Participacion
-    Participacion -->|Editar participación| EditarParticipacion
-    Participacion -->|Vincular jugador guardado| Jugadores
-    Jugadores -->|Elegir jugador para vincular| EditarParticipacion
-    EditarParticipacion -->|Guardar participación| Participacion
+    Shell -->|"Muestra al iniciar"| Inicio
+    Inicio -->|"Inicialización completada"| Dashboard
+    Dashboard -->|"Crear torneo"| EditarTorneo
+    Dashboard -->|"Abrir torneo"| Torneo
+    Dashboard -->|"Buscar torneo"| BuscarTorneo
+    BuscarTorneo -->|"Abrir torneo"| Torneo
+    EditarTorneo -->|"Importar fichero (pendiente)"| EditarTorneo
+    EditarTorneo -->|"Guardar nuevo torneo o volver tras editar"| Torneo
+    Torneo -->|"Editar torneo"| EditarTorneo
+    Torneo -->|"Gestionar rondas"| Rondas
+    Rondas -->|"Volver"| Torneo
+    Rondas -->|"Partidas de la ronda seleccionada"| Partidas
+    Partidas -->|"Volver"| Rondas
+    Partidas -->|"Buscar o crear rival"| Jugadores
+    Partidas -->|"Añadir rival anónimo"| EditarParticipacion
+    Torneo -->|"Exportar torneo (pendiente)"| Torneo
+    Dashboard -->|"Buscar jugador"| Jugadores
+    Dashboard -->|"Crear jugador"| EditarJugador
+    Dashboard -->|"Abrir jugador favorito"| Jugador
+    Dashboard -->|"Ajustes"| Settings
+    Jugadores -->|"Abrir jugador desde Dashboard"| Jugador
+    Jugadores -->|"Crear jugador"| EditarJugador
+    EditarJugador -->|"Guardar jugador desde Dashboard"| Jugador
+    EditarJugador -->|"Guardar jugador para el torneo"| EditarParticipacion
+    Jugador -->|"Editar jugador"| EditarJugador
+    Jugador -->|"Abrir torneo asociado"| Torneo
+    Torneo -->|"Buscar o crear jugador"| Jugadores
+    Torneo -->|"Revisar favorito y sus datos"| EditarParticipacion
+    Torneo -->|"Añadir participante anónimo"| EditarParticipacion
+    Jugadores -->|"Seleccionar jugador para el torneo"| EditarParticipacion
+    Torneo -->|"Abrir jugador del torneo"| Participacion
+    Participacion -->|"Editar participación"| EditarParticipacion
+    Participacion -->|"Vincular jugador guardado"| Jugadores
+    Jugadores -->|"Elegir jugador para vincular"| EditarParticipacion
+    EditarParticipacion -->|"Guardar nueva participación"| Participacion
+    EditarParticipacion -->|"Volver tras editar o vincular"| Participacion
+    EditarJugador -->|"Volver tras editar"| Jugador
 
     classDef pantalla fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
-    class Inicio,Dashboard,BuscarTorneo,EditarTorneo,Torneo,Jugadores,EditarJugador,Jugador,EditarParticipacion,Participacion,Settings pantalla
+    class Inicio,Dashboard,BuscarTorneo,EditarTorneo,Torneo,Rondas,Partidas,Jugadores,EditarJugador,Jugador,EditarParticipacion,Participacion,Settings pantalla
 ```
 
 ## Pantallas
 
 `AppShell` aloja tanto el splash como el Dashboard. Al iniciar muestra
 `ExtendedSplash`, que inicializa la aplicación y navega al Dashboard.
+Tras crear un torneo, jugador o participación, el formulario se retira de la
+pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
 
 1. **ExtendedSplash:** inicializa la aplicación y abre el Dashboard.
 2. **Dashboard:** permite crear y buscar torneos y jugadores, abrir los torneos
@@ -100,7 +117,7 @@ flowchart TD
 5. **TournamentDetail:** muestra los datos de un torneo y sus participantes,
    incluidos Elo y variaciones cuando existen; permite editarlo, buscar o crear
    jugadores, añadir participantes anónimos y revisar favoritos antes de
-   incorporarlos. La exportación del torneo está pendiente.
+   incorporarlos. Da acceso a las rondas. La exportación del torneo está pendiente.
 6. **SearchPlayer:** pantalla compartida, accesible desde el Dashboard
    o desde un torneo. Permite buscar jugadores guardados o crear uno nuevo.
    Desde una participación anónima, permite elegir un jugador guardado para
@@ -113,13 +130,24 @@ flowchart TD
 9. **ParticipationDetail:** muestra mediante etiquetas los datos del jugador o
    participante anónimo, su Elo, su factor K y las variaciones disponibles para
    ese torneo. Permite editar la participación, desvincular al jugador o
-   vincular a un jugador guardado si es anónima. Las partidas todavía no están
-   disponibles.
+   vincular a un jugador guardado si es anónima. Las partidas se gestionan
+   desde las rondas del torneo.
 10. **EditParticipation:** permite introducir o modificar los datos de la
     participación mediante campos editables. Al añadir un jugador guardado,
     propone los datos disponibles de su participación anterior y permite
     corregirlos. Muestra un aviso de que los cálculos automáticos de Elo y los
-    emparejamientos aún no están disponibles; la introducción de Elo nacional
+    emparejamientos automáticos aún no están disponibles; la introducción de Elo nacional
     solo está disponible para FADA.
 11. **Settings:** reúne los ajustes generales. Las federaciones forman parte
     del catálogo semilla de la app y no se modifican desde la interfaz.
+12. **Rounds:** muestra las rondas de un torneo y permite crear, renumerar y
+    eliminar una ronda previa confirmación. Al eliminarla se eliminan sus
+    partidas, resultados y cálculos asociados. Permite abrir las partidas de
+    la ronda seleccionada.
+13. **Games:** permite crear, consultar, modificar y eliminar partidas entre
+    participantes del torneo, con resultado pendiente, ausencias y excepciones
+    de cómputo FIDE y FADA. Cada partida guarda un único resultado compartido.
+    Permite abrir los formularios existentes para incorporar jugadores o
+    participantes anónimos. También permite registrar y modificar resultados
+    sin rival, con tipo, puntos propuestos editables, motivo y ausencia.
+    Las propuestas deben contrastarse con las reglas del torneo.

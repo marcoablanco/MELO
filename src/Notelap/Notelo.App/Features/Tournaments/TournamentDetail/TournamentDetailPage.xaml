@@ -12,6 +12,7 @@
 			<LabelControl x:Name="LblDetails" />
 			<LabelControl StyleType="Secondary"
 						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
+			<ButtonControl x:Name="BtnRounds" Text="{Static strings:Text.RoundsTitle}" />
 			<LabelControl StyleType="Bold"
 						  Text="{Static strings:Text.Participants}" />
 			<LabelControl x:Name="LblNoParticipants"

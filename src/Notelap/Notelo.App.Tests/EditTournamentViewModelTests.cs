@@ -8,10 +8,10 @@ using Notelo.App.Features.Tournaments.EditTournament;
 using Notelo.App.Features.Tournaments.Strings;
 using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
+using Notelo.Logic.AppConfiguration;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Database.Exceptions;
-using Notelo.Logic.Services.Ratings;
 using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using Xunit;
@@ -249,10 +249,10 @@ public class EditTournamentViewModelTests
 			var analyticsService = Substitute.For<IAnalyticsService>();
 			Tournaments.SaveAsync(Arg.Any<TournamentModel>()).Returns(7u);
 			var services = new ServiceCollection()
+				.InitAppLogic("ratings-test.db", string.Empty)
 				.AddSingleton<ILogger<BaseViewModel>>(NullLogger<BaseViewModel>.Instance)
 				.AddSingleton(analyticsService)
 				.AddSingleton(Tournaments)
-				.AddSingleton<IRatingsService>(serviceProvider => new RatingsService(serviceProvider))
 				.AddSingleton(Navigation)
 				.AddSingleton(Alerts)
 				.BuildServiceProvider();

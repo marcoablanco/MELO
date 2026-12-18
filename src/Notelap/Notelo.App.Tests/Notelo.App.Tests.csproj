@@ -24,6 +24,9 @@
 		<Compile Include="..\Notelo.App\Features\Tournaments\EditParticipation\EditParticipationViewModel.cs" Link="Features\EditParticipationViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\TournamentDetail\TournamentDetailViewModel.cs" Link="Features\TournamentDetailViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\TournamentDetail\ParticipantUIModel.cs" Link="Features\ParticipantUIModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\Rounds\RoundsViewModel.cs" Link="Features\Rounds\RoundsViewModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\Rounds\RoundUIModel.cs" Link="Features\Rounds\RoundUIModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\Games\GamesViewModel.cs" Link="Features\Games\GamesViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Players\SearchPlayer\SearchPlayerViewModel.cs" Link="Features\SearchPlayerViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Players\EditPlayer\EditPlayerViewModel.cs" Link="Features\EditPlayerViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Players\PlayerDetail\PlayerDetailViewModel.cs" Link="Features\PlayerDetailViewModel.cs" />

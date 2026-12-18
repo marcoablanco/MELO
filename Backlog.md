@@ -10,6 +10,53 @@ principales deben funcionar sin conexión.
 El [esquema de navegación](Navegacion.md) describe la idea general de las
 pantallas, no el estado de su implementación.
 
+## Revisión funcional del código
+
+La aplicación **no está terminada**: muestra estimaciones FIDE y FADA de las
+partidas calculables, pero faltan casos reglamentarios, persistencia de las
+variaciones calculadas y otras funcionalidades y verificaciones.
+
+Esta revisión contrasta el objetivo, este backlog y la navegación con el código
+de `src\Notelap`, sin ejecutar la aplicación ni comprobar una publicación real.
+Las casillas marcadas indican implementación existente, no una certificación de
+todos sus recorridos. Las verificaciones en dispositivos y plataformas siguen
+pendientes.
+
+### Prioridades identificadas
+
+- [ ] Completar los casos de cómputo de rondas y partidas. Las excepciones
+  FIDE y FADA se aplican a ambos jugadores de una partida en las estimaciones;
+  las propuestas de puntos sin rival deben contrastarse con el reglamento.
+- [ ] Definir y validar las reglas necesarias y conectar los cálculos FIDE y
+  FADA de la sección 6 a las partidas y resultados. Mostrar las variaciones
+  estimadas sin presentarlas como oficiales.
+- [ ] Permitir preparar los datos exigidos para activar un sistema de Elo en
+  un torneo que ya tiene participantes. Actualmente se rechaza la activación
+  si faltan valores, pero los campos del sistema desactivado no están visibles
+  en el formulario de participación. Véanse
+  `Notelo.Logic\Services\Tournaments\TournamentsService.cs` y
+  `Notelo.App\Features\Tournaments\EditParticipation\EditParticipationViewModel.cs`.
+- [ ] Revisar el flujo de identificadores duplicados: hoy se puede confirmar y
+  guardar un identificador usado por otro jugador, pero no se muestran los
+  candidatos en ese diálogo ni hay una resolución asistida. Definir el
+  comportamiento deseado antes de cambiarlo.
+- [ ] Actualizar los resultados de la búsqueda de jugadores al regresar tras
+  crear o editar uno. Actualmente solo se vuelve a buscar al aparecer si la
+  lista estaba vacía, por lo que puede quedar desactualizada.
+- [ ] Revisar la usabilidad de la búsqueda y selección de jugadores y del
+  detalle del torneo, incluidos nombres duplicados y listas vacías. La búsqueda
+  ofrece actualmente nombres en un selector y el detalle del torneo reúne sus
+  datos y acciones en una sola pantalla.
+- [ ] Verificar de extremo a extremo crear, editar, cancelar y volver atrás en
+  torneos, jugadores y participaciones, incluidas las búsquedas y vinculación
+  de jugadores. Las pruebas de ViewModel no sustituyen la comprobación de la
+  pila de navegación real.
+- [ ] Comprobar el flujo de recuperación cuando falla la inicialización: el
+  splash muestra un error, pero no ofrece reintentar en la misma instancia.
+- [ ] Completar y verificar privacidad, copias, publicación y compatibilidad
+  Android/iOS de las secciones 7 a 9. El código y una compilación anterior no
+  confirman instalaciones, actualizaciones ni publicación actuales.
+
 ## Estado actual
 
 1. La aplicación ya permite gestionar torneos y jugadores, y consultar el
@@ -28,24 +75,25 @@ pantallas, no el estado de su implementación.
    de valoración en un torneo existente. Se conservan los Elo al desactivar un
    sistema y no se inventan cálculos automáticos.
 5. Las pantallas de participación permiten introducir, consultar, modificar,
-   desvincular y volver a vincular participantes anónimos. Los emparejamientos,
-   las rondas y la resolución asistida de duplicados siguen pendientes.
+   desvincular y volver a vincular participantes anónimos. Los emparejamientos
+   automáticos y la resolución asistida de duplicados siguen pendientes.
 6. La app sirve para llevar un registro manual por torneo: permite guardar y
    consultar el Elo FIDE y, para FADA, el Elo nacional de cada participación,
    además de consultar en la ficha del jugador un historial cronológico de
-   esos valores manuales por torneo y abrir los torneos asociados. No se pueden
-   introducir rondas ni partidas y no se calculan variaciones automáticamente;
+   esos valores manuales por torneo y abrir los torneos asociados. Se pueden
+   gestionar rondas y partidas, pero no calcular variaciones automáticamente;
    la pantalla avisa de esta limitación. Se conservan los servicios anteriores
    de descarga y cálculo, pero no se conectan al flujo nuevo ni se consultan
    fuentes web automáticamente.
-7. Las compilaciones Android Debug y Release pasan. Se añadieron workflows de
-   GitHub Actions para ejecutar tests y generar artefactos Android Release
-   firmados por canal. Los tests y la generación del artefacto preview han
-   pasado en GitHub. Se ha configurado la publicación de releases estables y
-   prereleases, pendiente de verificar en GitHub. La política de privacidad, la
-   revisión de analíticas, las copias de seguridad y la preparación de la
-   ficha/declaración de Google Play siguen pendientes. Tampoco se ha verificado
-   una compilación de iOS, por lo que la app aún no está lista para publicar.
+7. Se han realizado anteriormente compilaciones Android Debug y Release. Se
+   añadieron workflows de GitHub Actions para ejecutar tests y generar
+   artefactos Android Release firmados por canal. Los tests y la generación
+   del artefacto preview han pasado en GitHub. Se ha configurado la publicación
+   de releases estables y prereleases, pendiente de verificar en GitHub. La
+   política de privacidad, la revisión de analíticas, las copias de seguridad
+   y la preparación de la ficha/declaración de Google Play siguen pendientes.
+   Tampoco se ha verificado una compilación de iOS, por lo que la app aún no
+   está lista para publicar.
 
 ## Features
 
@@ -107,16 +155,18 @@ actualizaciones de la app.
 - [x] Permitir consultar, crear, editar, buscar y eliminar jugadores, y
   habilitar sus accesos en el Dashboard.
 - [ ] Permitir gestionar sus identificadores y avisar de los duplicados para
-  que el usuario revise los registros. Se impiden duplicados y se notifica el
-  conflicto, pero aún no hay flujo para revisar y resolver registros.
+  que el usuario revise los registros. Se advierte antes de guardar un
+  identificador compartido y el usuario puede confirmarlo, pero aún no hay
+  flujo para revisar y resolver los registros coincidentes.
 - [x] Permitir marcar y desmarcar jugadores como favoritos y destacarlos
   en el Dashboard.
 
 **Lógica**
 
 - [x] Reutilizar los datos de jugadores guardados al introducir o buscar su
-  identificador. Mantener separados los registros sin identificador o
-  potencialmente contradictorios, sin fusionarlos automáticamente.
+  identificador mediante la búsqueda y selección explícita del jugador.
+  Mantener separados los registros sin identificador o potencialmente
+  contradictorios, sin fusionarlos automáticamente.
 - [x] Permitir fichas sin identificadores. Impedir eliminar un identificador
   necesario para un torneo en el que participa el jugador.
 - [x] Al eliminar un jugador del catálogo, conservar sus participaciones como
@@ -188,74 +238,107 @@ ese torneo; no es un cálculo ni un historial agregado de progresión del jugado
 
 ### 5. Rondas y partidas
 
+Se pueden consultar, crear, renumerar y eliminar rondas desde el detalle del
+torneo. Su eliminación requiere confirmación y borra sus datos dependientes.
+Las partidas y resultados sin rival se pueden crear, editar y borrar; los
+puntos de los byes se proponen y pueden modificarse. Se pueden abrir los formularios
+existentes para incorporar jugadores al torneo desde la pantalla de partidas.
+Las excepciones de cómputo se guardan en la partida y se conservan al editarla;
+su aplicación efectiva a ambos jugadores está pendiente del punto 6.
+
 **Interfaz**
 
-- [ ] Permitir introducir y editar rondas y emparejamientos, incluso con el
+- [x] Permitir introducir y editar rondas y emparejamientos, incluso con el
   resultado pendiente. Permitir elegir un jugador guardado o un rival anónimo.
-- [ ] Registrar rondas sin partida, incluidos descansos, byes y rondas sin
+- [x] Mostrar las rondas de un torneo y permitir abrirlas desde su detalle.
+  Definir también la edición y eliminación de rondas y partidas y cómo se
+  conservan o invalidan sus resultados y cálculos. Las ediciones de partidas
+  invalidan los cálculos de ambos jugadores; al eliminar se borran los datos
+  dependientes, no los participantes.
+- [x] Registrar rondas sin partida, incluidos descansos, byes y rondas sin
   puntos. Distinguir byes asignados por emparejamiento y solicitados, motivo,
   puntos y si hubo partida disputada.
-- [ ] Proponer puntos según el tipo de bye y permitir modificarlos.
-- [ ] Registrar incomparecencias con o sin rival, indicando quién no se
+- [x] Proponer puntos según el tipo de bye y permitir modificarlos: 1 para
+  asignado, 0,5 para solicitado y 0 para descanso, ronda sin puntos o
+  incomparecencia. Son propuestas, no reglas oficiales del torneo.
+- [x] Registrar incomparecencias con o sin rival, indicando quién no se
   presentó y contemplando que falten ambos jugadores.
-- [ ] Permitir incluir o excluir manualmente una partida del cómputo FIDE y
+- [x] Permitir incluir o excluir manualmente una partida del cómputo FIDE y
   FADA por separado, o volver al modo automático.
 
 **Lógica**
 
-- [ ] Al elegir un rival guardado que aún no participa, incorporarlo al
+- [x] Al elegir un rival guardado que aún no participa, incorporarlo al
   torneo. Impedir que dos jugadores se enfrenten más de una vez en el mismo
   torneo y que una participación tenga más de un resultado por ronda.
-- [ ] Derivar los resultados de ambos jugadores de un único resultado
+- [x] Derivar los resultados de ambos jugadores de un único resultado
   compartido. Validar participantes, resultados e incomparecencias coherentes.
-- [ ] Aplicar las excepciones de cómputo por igual a ambos jugadores y
-  conservarlas al editar hasta que se cambien o se vuelva al modo automático.
+- [x] Conservar las excepciones de cómputo compartidas al editar la partida,
+  hasta que se cambien o se vuelva al modo automático.
+- [ ] Aplicar las excepciones de cómputo por igual a ambos jugadores al
+  implementar los cálculos del punto 6.
 
 **Base de datos**
 
-- [ ] Completar el acceso a rondas, partidas y resultados de ronda. Guardar
+- [x] Completar el acceso a rondas, partidas y resultados de ronda. Guardar
   cada partida una sola vez, vinculada a dos participaciones distintas de la
   misma ronda y torneo.
-- [ ] Guardar el resultado compartido desde la perspectiva del primer
+- [x] Guardar el resultado compartido desde la perspectiva del primer
   participante y la posición de cada participante.
-- [ ] Guardar en la partida las excepciones independientes para FIDE y FADA;
+- [x] Guardar en la partida las excepciones independientes para FIDE y FADA;
   `null` representa el modo automático.
 
 Una ronda pertenece a un torneo; cada resultado de ronda pertenece a una
 participación y a una ronda, y puede tener una partida asociada. Un bye no
 necesita rival ni partida; una partida compartida tiene dos resultados de
-ronda. Las puntuaciones predeterminadas y sus efectos en Elo están pendientes
-de concretar.
+ronda. Los efectos de estos resultados en Elo están pendientes de concretar.
 
 ### 6. Cálculos de Elo
 
 **Bloqueo actual**
 
-No se implementarán ni conectarán cálculos automáticos FIDE/FADA hasta
-concretar y validar las fórmulas vigentes, los resultados especiales, las
-puntuaciones y las excepciones. El backlog no define esas reglas y no se deben
-inferir a partir de los servicios antiguos.
+Los servicios de FIDE, FADA y FEGAXA se registran por separado. Las vistas de
+participación calculan de nuevo estimaciones a partir de las partidas actuales,
+sin guardar esas estimaciones en la base de datos. FIDE usa la tabla oficial y
+la K indicada (20 por defecto); FADA usa la fórmula logística aproximada.
+FEGAXA todavía no calcula.
+
+La [normativa FADA de junio de 2025](https://fadajedrez.com/wp/wp-content/uploads/2025/06/Normativa-Elo-FADA-2025.pdf),
+artículo 8, admite la fórmula logística como aproximación, limita a 400 puntos
+la diferencia y establece los tramos de K implementados. También exige usar el
+mayor de los Elo FADA y FIDE cuando existen ambos; el servicio ya lo tiene en
+cuenta. Quedan por resolver el uso opcional de Elo FIDE cuando falta el FADA,
+el Elo inicial y los demás casos especiales antes de conectar los cálculos.
+
+Para FIDE deben tenerse en cuenta las condiciones del torneo y los cambios
+reglamentarios por fecha, incluida la
+[resolución de 2026 sobre ritmos reducidos](https://handbook.fide.com/files/handbook/FC_6030_2026.pdf);
+el ritmo por sí solo no basta para decidir todos los casos.
 
 **Interfaz**
 
-- [ ] Mostrar los cálculos de cualquier jugador, también durante el torneo y
+- [x] Mostrar los cálculos de cualquier jugador, también durante el torneo y
   mientras existan resultados pendientes, sumando lo ya calculado.
 - [x] Mostrar en la ficha del jugador el historial cronológico de los Elo FIDE
   y FADA guardados manualmente en sus participaciones. No se calculan ni se
   agregan variaciones entre torneos.
 - [ ] Ofrecer un resumen calculado de la progresión del Elo del jugador entre
   torneos, una vez que se implementen las reglas de cálculo.
-- [ ] Distinguir las estimaciones de los resultados oficiales.
+- [x] Distinguir las estimaciones de los resultados oficiales.
 
 **Lógica**
 
 - [ ] Concretar y validar las reglas y datos necesarios para FIDE y FADA,
   incluidos resultados especiales, incomparecencias y casos sin Elo.
 - [ ] Calcular automáticamente cuando haya datos suficientes y el resultado
-  sea aplicable. Determinar por sistema si computa y aplicar las excepciones.
+  sea aplicable. Determinar por sistema si computa y aplicar por igual a ambos
+  jugadores las excepciones compartidas guardadas en la partida.
 - [ ] Al corregir Elo, resultados, K u otros datos que afecten al cálculo,
   conservar las partidas y resultados, invalidar los cálculos afectados,
-  incluidos los de los rivales, y recalcular cuando sea posible.
+  incluidos los de los rivales, y recalcular cuando sea posible. Las
+  estimaciones visibles se recalculan al consultar las participaciones; queda
+  pendiente guardar las variaciones por partida y garantizar la coherencia de
+  la lectura ante modificaciones concurrentes.
 - [ ] Mantener independientes los datos y cálculos FIDE y nacionales. FADA es
   la única federación nacional prevista inicialmente para cálculos; FEGAXA y
   otras requieren definir e implementar sus propias reglas.
@@ -309,6 +392,8 @@ el torneo. Se podrá valorar una caché de totales si fuera necesaria.
 
 - [ ] Completar la declaración de seguridad de datos de Google Play según las
   funcionalidades y dependencias finales.
+- [ ] Compilar y probar iOS, incluida la persistencia local, la navegación y
+  los requisitos de distribución y privacidad aplicables a esa plataforma.
 
 Los datos de jugadores identificables, incluidos menores, pueden ser
 personales. Los datos introducidos o importados pueden contener errores y
@@ -325,9 +410,9 @@ deben poder revisarse y modificarse.
   distribución deberá reutilizar los artefactos ya generados.
 - [ ] Verificar en GitHub la publicación de una prerelease desde `develop` y
   una release estable desde `main`, cada una con su APK firmado.
-- [ ] Configurar el secreto `APPLICATION_INSIGHTS_CONNECTION_STRING` en GitHub
-  Actions y verificar el arranque de la APK publicada. La prerelease anterior
-  falla al iniciar porque no incluye la configuración de analíticas.
+- [ ] Verificar que `APPLICATION_INSIGHTS_CONNECTION_STRING` esté disponible
+  en GitHub Actions y que arranque la APK publicada. Una prerelease anterior
+  falló al iniciar por falta de configuración; no se ha verificado la nueva.
 - [ ] Verificar la clave persistente de firma y los secretos
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
   y `ANDROID_KEY_PASSWORD` en GitHub Actions. La compilación firmada terminó

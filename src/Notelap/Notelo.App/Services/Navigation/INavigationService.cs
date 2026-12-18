@@ -10,6 +10,8 @@ public interface INavigationService
 	Task GoToCreateTournamentAsync();
 	Task GoToEditTournamentAsync(TournamentModel tournament);
 	Task GoToTournamentDetailAsync(uint tournamentId);
+	Task GoToRoundsAsync(uint tournamentId);
+	Task GoToGamesAsync(uint tournamentId, uint roundId);
 	Task GoToParticipationDetailAsync(uint tournamentId, uint participationId);
 	Task GoToEditParticipationAsync(uint tournamentId, uint? participationId, uint? playerId);
 	Task GoToSearchPlayerAsync();

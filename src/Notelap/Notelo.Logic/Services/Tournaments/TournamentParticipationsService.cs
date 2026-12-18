@@ -6,32 +6,41 @@ using Notelo.Logic.Services.Database.Exceptions;
 using Notelo.Logic.Services.Database.Models;
 using Notelo.Logic.Services.Database.Repositories;
 using Notelo.Logic.Services.Players;
+using Notelo.Logic.Services.Ratings;
 
 internal class TournamentParticipationsService : ITournamentParticipationsService
 {
 	private readonly ITournamentParticipationsRepository repository;
 	private readonly ITournamentsService tournamentsService;
 	private readonly IPlayersService playersService;
+	private readonly TournamentRatingsService tournamentRatingsService;
 
 	public TournamentParticipationsService(IServiceProvider serviceProvider)
 	{
 		repository = serviceProvider.GetRequiredService<ITournamentParticipationsRepository>();
 		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
 		playersService = serviceProvider.GetRequiredService<IPlayersService>();
+		tournamentRatingsService = serviceProvider.GetRequiredService<TournamentRatingsService>();
 	}
 
 	public async Task<List<ParticipationModel>> GetAllAsync(uint tournamentId)
 	{
-		await tournamentsService.GetAsync(tournamentId);
-		return await repository.GetAllAsync(tournamentId);
+		var tournament = await tournamentsService.GetAsync(tournamentId);
+		var participants = await repository.GetAllAsync(tournamentId);
+		await tournamentRatingsService.CalculateAsync(tournament, participants);
+		return participants;
 	}
 
 	public async Task<ParticipationModel> GetAsync(uint tournamentId, uint? participationId, uint? playerId)
 	{
-		await tournamentsService.GetAsync(tournamentId);
+		var tournament = await tournamentsService.GetAsync(tournamentId);
 		if (participationId.HasValue)
-			return await repository.GetAsync(tournamentId, participationId.Value)
-				   ?? throw new KeyNotFoundException($"Participation {participationId.Value} was not found.");
+		{
+			var participants = await repository.GetAllAsync(tournamentId);
+			await tournamentRatingsService.CalculateAsync(tournament, participants);
+			return participants.SingleOrDefault(item => item.Id == participationId.Value)
+				?? throw new KeyNotFoundException($"Participation {participationId.Value} was not found.");
+		}
 		if (playerId.HasValue)
 			await playersService.GetAsync(playerId.Value);
 		return await repository.CreateAsync(tournamentId, playerId);

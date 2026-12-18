@@ -1,17 +1,17 @@
-namespace Notelo.Logic.Services.Ratings;
+namespace Notelo.Logic.Services.Ratings.Fada;
 
 using Notelo.Logic.Models;
 
-public class RatingsService : IRatingsService
+internal class FadaRatingsService : IFadaRatingsService
 {
-	public RatingsService(IServiceProvider serviceProvider)
+	public FadaRatingsService(IServiceProvider serviceProvider)
 	{
 	}
 
 	public int? GetNationalKFactor(TimeSpan gameDuration, TimeSpan gameIncrement)
 	{
-		ArgumentOutOfRangeException.ThrowIfLessThan(gameDuration, TimeSpan.Zero);
-		ArgumentOutOfRangeException.ThrowIfLessThan(gameIncrement, TimeSpan.Zero);
+		gameDuration.EnsureThat(value => value >= TimeSpan.Zero, "The game duration cannot be negative.");
+		gameIncrement.EnsureThat(value => value >= TimeSpan.Zero, "The game increment cannot be negative.");
 
 		var totalTicks = (decimal)gameDuration.Ticks + (decimal)gameIncrement.Ticks * 60;
 		if (totalTicks >= TimeSpan.FromMinutes(60).Ticks)
@@ -62,6 +62,15 @@ public class RatingsService : IRatingsService
 		if (playerRating == 0 || opponentRating == 0)
 			return null;
 
+		playerRating.Value.EnsureThatIsPositive();
+		opponentRating.Value.EnsureThatIsPositive();
+		game.PlayerTournament.FideRating.EnsureThat(value => value is not < 0, "The FIDE rating must be non-negative.");
+		game.OpponentFideRating.EnsureThat(value => value is not < 0, "The FIDE rating must be non-negative.");
+		if (game.PlayerTournament.FideRating > playerRating)
+			playerRating = game.PlayerTournament.FideRating;
+		if (game.OpponentFideRating > opponentRating)
+			opponentRating = game.OpponentFideRating;
+
 		return CalculateRatingVariation(playerRating.Value, opponentRating.Value, game.Result, kFactor.Value);
 	}
 
@@ -69,7 +78,7 @@ public class RatingsService : IRatingsService
 	{
 		rating.EnsureThatIsPositive();
 		opponentRating.EnsureThatIsPositive();
-		kFactor.EnsureThatIsPositive();
+		kFactor.EnsureThat(value => value >= 0, "The FADA K factor must be non-negative.");
 		result.EnsureNotNull();
 
 		var difference = Math.Clamp((long)rating - opponentRating, -400, 400);

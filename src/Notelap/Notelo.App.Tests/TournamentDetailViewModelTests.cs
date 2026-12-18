@@ -17,6 +17,17 @@ using Xunit;
 public class TournamentDetailViewModelTests
 {
 	[Fact]
+	public async Task RoundsOpenForTheCurrentTournament()
+	{
+		var fixture = new Fixture();
+		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+		using var subscription = fixture.ViewModel.OpenRoundsCommand.Execute()
+			.Subscribe(_ => { }, completion.SetException, completion.SetResult);
+		await completion.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		await fixture.Navigation.Received(1).GoToRoundsAsync(7);
+	}
+
+	[Fact]
 	public async Task ParticipantRowsOpenTheCorrespondingParticipationEvenWithMatchingNames()
 	{
 		var fixture = new Fixture();

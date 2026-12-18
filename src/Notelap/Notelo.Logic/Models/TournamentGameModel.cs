@@ -19,6 +19,6 @@ public class TournamentGameModel
 	public GameResultModel? Result { get; }
 	public int? OpponentFideRating { get; }
 	public int? OpponentNationalRating { get; }
-	public decimal? FideRatingChange { get; }
+	public decimal? FideRatingChange { get; set; }
 	public decimal? NationalRatingChange { get; set; }
 }

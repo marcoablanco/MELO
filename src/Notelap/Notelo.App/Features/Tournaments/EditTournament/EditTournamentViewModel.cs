@@ -7,7 +7,7 @@ using Notelo.App.Services.Alerts;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Database.Exceptions;
-using Notelo.Logic.Services.Ratings;
+using Notelo.Logic.Services.Ratings.Fada;
 using Notelo.Logic.Services.Tournaments;
 using ReactiveUI.SourceGenerators;
 
@@ -16,7 +16,7 @@ public partial class EditTournamentViewModel : BaseViewModel
 	private readonly IAnalyticsService analyticsService;
 	private readonly INavigationService navigationService;
 	private readonly ITournamentsService tournamentsService;
-	private readonly IRatingsService ratingsService;
+	private readonly IFadaRatingsService fadaRatingsService;
 	private readonly IAlertService alertService;
 	private uint tournamentId;
 	private bool isNationalKFactorCustomized;
@@ -26,7 +26,7 @@ public partial class EditTournamentViewModel : BaseViewModel
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
-		ratingsService = serviceProvider.GetRequiredService<IRatingsService>();
+		fadaRatingsService = serviceProvider.GetRequiredService<IFadaRatingsService>();
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 
 
@@ -164,7 +164,7 @@ public partial class EditTournamentViewModel : BaseViewModel
 			return;
 
 		NationalKFactor = GameDuration.HasValue && GameIncrement.HasValue
-			? ratingsService.GetNationalKFactor(GameDuration.Value, GameIncrement.Value)
+			? fadaRatingsService.GetNationalKFactor(GameDuration.Value, GameIncrement.Value)
 			: null;
 	}
 

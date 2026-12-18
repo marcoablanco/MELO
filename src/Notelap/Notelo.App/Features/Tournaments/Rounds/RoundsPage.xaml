@@ -1,0 +1,29 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Tournaments.Rounds"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Tournaments.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Tournaments.Rounds.RoundsPage"
+				 x:TypeArguments="feature:RoundsViewModel"
+				 Title="{x:Static strings:Text.RoundsTitle}">
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<LabelControl StyleType="Title" Text="{Static strings:Text.RoundsTitle}" />
+			<LabelControl StyleType="Secondary" Text="{Static strings:Text.RoundsUnavailableGames}" />
+			<LabelControl x:Name="LblEmpty" Text="{Static strings:Text.NoRounds}" />
+			<ButtonControl x:Name="BtnRetry" StyleType="Secondary" Text="{Static strings:Text.RetryRounds}" />
+			<VerticalStackLayout x:Name="LstRounds" Spacing="8">
+				<BindableLayout.ItemTemplate>
+					<DataTemplate>
+						<feature:RoundControl />
+					</DataTemplate>
+				</BindableLayout.ItemTemplate>
+			</VerticalStackLayout>
+			<LabelControl x:Name="LblEditorTitle" StyleType="Bold" />
+			<EntryControl x:Name="TxtNumber" StyleType="Numeric" Hint="{Static strings:Text.RoundNumber}" />
+			<ButtonControl x:Name="BtnSave" Text="{Static strings:Text.SaveRound}" />
+			<ButtonControl x:Name="BtnGames" Text="{Static strings:Text.OpenGames}" />
+			<ButtonControl x:Name="BtnNew" StyleType="Secondary" Text="{Static strings:Text.NewRound}" />
+			<ButtonControl x:Name="BtnDelete" StyleType="Secondary" Text="{Static strings:Text.DeleteRound}" />
+		</VerticalStackLayout>
+	</ScrollView>
+</BaseContentPage>

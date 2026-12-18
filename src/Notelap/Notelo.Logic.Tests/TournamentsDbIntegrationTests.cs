@@ -10,6 +10,9 @@ using Notelo.Logic.Services.Database.Exceptions;
 using Notelo.Logic.Services.Database.Models;
 using Notelo.Logic.Services.Database.Repositories;
 using Notelo.Logic.Services.Players;
+using Notelo.Logic.Services.Ratings;
+using Notelo.Logic.Services.Ratings.Fada;
+using Notelo.Logic.Services.Ratings.Fide;
 using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using DbCommand = System.Data.Common.DbCommand;
@@ -18,6 +21,58 @@ using Xunit;
 
 public class TournamentsDbIntegrationTests
 {
+	[Fact]
+	public async Task TournamentChangesInvalidateAffectedRatingSystems()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		uint tournamentId;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			var tournament = new TournamentDb { Name = "Open", StartDate = new DateOnly(2026, 1, 1), IsFide = true, NationalFederationId = FederationDb.FadaId, NationalKFactor = 20 };
+			context.Tournaments.Add(tournament);
+			await context.SaveChangesAsync();
+			tournamentId = tournament.Id;
+			var round = new RoundDb { TournamentId = tournamentId, Number = 1 };
+			var participation = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Player" };
+			context.Rounds.Add(round);
+			context.Participations.Add(participation);
+			await context.SaveChangesAsync();
+			context.RoundResults.Add(new RoundResultDb { TournamentId = tournamentId, RoundId = round.Id, ParticipationId = participation.Id, FideRatingChange = 1, FadaRatingChange = 2 });
+			await context.SaveChangesAsync();
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = BuildServices(factory);
+		var repository = new TournamentsRepository(services);
+		var tournamentModel = (await repository.GetAsync(tournamentId))!;
+
+		tournamentModel.Name = "Updated";
+		await repository.SaveAsync(tournamentModel);
+		await using (var context = new ContextDb(options))
+		{
+			var result = await context.RoundResults.SingleAsync();
+			Assert.Equal(1m, result.FideRatingChange);
+			Assert.Equal(2m, result.FadaRatingChange);
+		}
+
+		tournamentModel.NationalKFactor = 30;
+		await repository.SaveAsync(tournamentModel);
+		await using (var context = new ContextDb(options))
+		{
+			var result = await context.RoundResults.SingleAsync();
+			Assert.Equal(1m, result.FideRatingChange);
+			Assert.Null(result.FadaRatingChange);
+		}
+
+		tournamentModel.StartDate = new DateOnly(2026, 2, 1);
+		await repository.SaveAsync(tournamentModel);
+		await using (var context = new ContextDb(options))
+			Assert.Null((await context.RoundResults.SingleAsync()).FideRatingChange);
+	}
+
 	[Fact]
 	public async Task TournamentResumesSelectOnlyDisplayedFieldsInTournamentOrder()
 	{
@@ -406,7 +461,8 @@ public class TournamentsDbIntegrationTests
 		Assert.Equal(1200, updatedParticipation.FideRating);
 		Assert.Equal(1100, updatedParticipation.FadaRating);
 		Assert.Null(updatedParticipation.FideRatingChange);
-		Assert.Equal(-3, updatedParticipation.FadaRatingChange);
+		Assert.Null(updatedParticipation.FadaRatingChange);
+		Assert.Equal(-3, await GetFadaRatingAsync(options, tournament.Id));
 
 		tournament.IsFide = true;
 		await tournamentsService.SaveAsync(tournament);
@@ -415,6 +471,57 @@ public class TournamentsDbIntegrationTests
 		updatedParticipation = await participationsService.GetAsync(tournament.Id, participationId, null);
 		Assert.Null(updatedParticipation.FadaRatingChange);
 		Assert.Null(await GetFadaRatingAsync(options, tournament.Id));
+	}
+
+	[Fact]
+	public async Task ParticipationViewsRecalculateEstimatesAfterGameAndRatingChanges()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			context.Tournaments.Add(new TournamentDb
+			{
+				Id = 1, Name = "Open", StartDate = new DateOnly(2026, 1, 1), IsFide = true,
+				NationalFederationId = FederationDb.FadaId, NationalKFactor = 30,
+				GameDuration = TimeSpan.FromMinutes(90), GameIncrement = TimeSpan.Zero
+			});
+			context.Rounds.Add(new RoundDb { Id = 1, TournamentId = 1, Number = 1 });
+			context.Participations.AddRange(
+				new ParticipationDb { Id = 1, TournamentId = 1, AnonymousName = "Ana", FideRating = 1500, FadaRating = 1400 },
+				new ParticipationDb { Id = 2, TournamentId = 1, AnonymousName = "Luis", FideRating = 1500, FadaRating = 1400 });
+			await context.SaveChangesAsync();
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		await using var services = BuildServices(factory);
+		var repository = services.GetRequiredService<IGamesRepository>();
+		var participationsService = services.GetRequiredService<ITournamentParticipationsService>();
+		var game = new GameModel
+		{
+			TournamentId = 1, RoundId = 1, FirstParticipationId = 1, SecondParticipationId = 2,
+			Outcome = MatchOutcomeEnum.FirstWin, WasPlayed = true
+		};
+		game.Id = await repository.SaveAsync(game);
+		var participants = await participationsService.GetAllAsync(1);
+		Assert.Equal(10m, participants.Single(item => item.Id == 1).FideRatingChange);
+		Assert.Equal(-15m, participants.Single(item => item.Id == 2).FadaRatingChange);
+
+		var player = await participationsService.GetAsync(1, 2, null);
+		player.FideRating = 1600;
+		await participationsService.SaveAsync(player);
+		var first = await participationsService.GetAsync(1, 1, null);
+		Assert.Equal(12.8m, first.FideRatingChange);
+		Assert.True(first.FadaRatingChange > 15m);
+
+		game.CountsForFide = false;
+		game.CountsForFada = false;
+		await repository.SaveAsync(game);
+		first = await participationsService.GetAsync(1, 1, null);
+		Assert.Null(first.FideRatingChange);
+		Assert.Null(first.FadaRatingChange);
 	}
 
 	private ServiceProvider BuildServices(IDbContextFactory<ContextDb> factory)
@@ -427,6 +534,11 @@ public class TournamentsDbIntegrationTests
 			.AddSingleton<IPlayersRepository>(serviceProvider => new PlayersRepository(serviceProvider))
 			.AddSingleton<IPlayersService>(serviceProvider => new PlayersService(serviceProvider))
 			.AddSingleton<ITournamentsService>(serviceProvider => new TournamentsService(serviceProvider))
+			.AddSingleton<IRoundsRepository, RoundsRepository>()
+			.AddSingleton<IGamesRepository, GamesRepository>()
+			.AddSingleton<IFideRatingsService, FideRatingsService>()
+			.AddSingleton<IFadaRatingsService, FadaRatingsService>()
+			.AddSingleton<TournamentRatingsService>()
 			.AddSingleton<ITournamentParticipationsService>(serviceProvider =>
 				new TournamentParticipationsService(serviceProvider))
 			.BuildServiceProvider();

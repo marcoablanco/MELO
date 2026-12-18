@@ -1,5 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+	<data name="SoloTitle" xml:space="preserve"><value>Results without an opponent</value></data>
+	<data name="SoloDescription" xml:space="preserve"><value>Suggested points are editable and may differ from the tournament rules. Changing the type replaces the suggestion.</value></data>
+	<data name="SoloParticipant" xml:space="preserve"><value>Player</value></data>
+	<data name="SoloType" xml:space="preserve"><value>Type</value></data>
+	<data name="SoloAssigned" xml:space="preserve"><value>Assigned bye</value></data>
+	<data name="SoloRequested" xml:space="preserve"><value>Requested bye</value></data>
+	<data name="SoloRest" xml:space="preserve"><value>Rest</value></data>
+	<data name="SoloNoPoints" xml:space="preserve"><value>Round without points</value></data>
+	<data name="SoloForfeit" xml:space="preserve"><value>Absence without opponent</value></data>
+	<data name="SoloPoints" xml:space="preserve"><value>Points</value></data>
+	<data name="SoloReason" xml:space="preserve"><value>Reason (optional)</value></data>
+	<data name="SoloAbsent" xml:space="preserve"><value>Player absent</value></data>
+	<data name="SoloFormat" xml:space="preserve"><value>{0}: {1}, {2} points</value></data>
+	<data name="SaveSolo" xml:space="preserve"><value>Save result</value></data>
+	<data name="NewSolo" xml:space="preserve"><value>New result without opponent</value></data>
+	<data name="DeleteSolo" xml:space="preserve"><value>Delete result</value></data>
+	<data name="DeleteSoloConfirmation" xml:space="preserve"><value>Delete this result and its calculations?</value></data>
+	<data name="SoloInvalid" xml:space="preserve"><value>Check the player, type and non-negative points. A round without points must be zero; an absence requires a game marked not played.</value></data>
+	<data name="SoloDuplicate" xml:space="preserve"><value>This player already has a result in this round.</value></data>
+	<data name="SoloSaveError" xml:space="preserve"><value>The result could not be saved.</value></data>
+	<data name="SoloDeleteError" xml:space="preserve"><value>The result could not be deleted.</value></data>
+	<data name="OpenGames" xml:space="preserve"><value>Games in this round</value></data>
+	<data name="GamesTitle" xml:space="preserve"><value>Games</value></data>
+	<data name="GamesDescription" xml:space="preserve"><value>Select tournament participants or add players below. Rating changes are not calculated yet.</value></data>
+	<data name="NoGames" xml:space="preserve"><value>No games in this round.</value></data>
+	<data name="GameParticipantFormat" xml:space="preserve"><value>{0} — {1}, FIDE: {2}</value></data>
+	<data name="GameDuplicateNameFormat" xml:space="preserve"><value>{0} (entry {1})</value></data>
+	<data name="GamePairFormat" xml:space="preserve"><value>{0} — {1}: {2}</value></data>
+	<data name="GameFirst" xml:space="preserve"><value>First player</value></data>
+	<data name="GameSecond" xml:space="preserve"><value>Second player</value></data>
+	<data name="GameOutcome" xml:space="preserve"><value>Result</value></data>
+	<data name="GamePending" xml:space="preserve"><value>Pending</value></data>
+	<data name="GameFirstWin" xml:space="preserve"><value>First player wins</value></data>
+	<data name="GameDraw" xml:space="preserve"><value>Draw</value></data>
+	<data name="GameSecondWin" xml:space="preserve"><value>Second player wins</value></data>
+	<data name="GameBothLose" xml:space="preserve"><value>Both lose</value></data>
+	<data name="GameWasPlayed" xml:space="preserve"><value>Was the game played?</value></data>
+	<data name="GameUnknown" xml:space="preserve"><value>Not specified</value></data>
+	<data name="GamePlayed" xml:space="preserve"><value>Played</value></data>
+	<data name="GameNotPlayed" xml:space="preserve"><value>Not played</value></data>
+	<data name="GameFirstAbsent" xml:space="preserve"><value>First player absent</value></data>
+	<data name="GameSecondAbsent" xml:space="preserve"><value>Second player absent</value></data>
+	<data name="GameFideOverride" xml:space="preserve"><value>FIDE rating override</value></data>
+	<data name="GameFadaOverride" xml:space="preserve"><value>FADA rating override</value></data>
+	<data name="GameAutomatic" xml:space="preserve"><value>Automatic</value></data>
+	<data name="GameInclude" xml:space="preserve"><value>Include</value></data>
+	<data name="GameExclude" xml:space="preserve"><value>Exclude</value></data>
+	<data name="SaveGame" xml:space="preserve"><value>Save game</value></data>
+	<data name="NewGame" xml:space="preserve"><value>New game</value></data>
+	<data name="DeleteGame" xml:space="preserve"><value>Delete game</value></data>
+	<data name="DeleteGameConfirmation" xml:space="preserve"><value>Delete this game and both players' results and calculations?</value></data>
+	<data name="GamesLoadError" xml:space="preserve"><value>Games could not be loaded.</value></data>
+	<data name="GameInvalid" xml:space="preserve"><value>Choose two different players and check that the result, played status and absences are consistent.</value></data>
+	<data name="GameDuplicate" xml:space="preserve"><value>A player already has a result in this round or these players have already faced each other.</value></data>
+	<data name="GameSaveError" xml:space="preserve"><value>The game could not be saved.</value></data>
+	<data name="GameDeleteError" xml:space="preserve"><value>The game could not be deleted.</value></data>
+	<data name="RoundsTitle" xml:space="preserve"><value>Rounds</value></data>
+	<data name="RetryRounds" xml:space="preserve"><value>Retry loading rounds</value></data>
+	<data name="RoundsUnavailableGames" xml:space="preserve"><value>Select a round to edit its number or manage its games.</value></data>
+	<data name="NoRounds" xml:space="preserve"><value>There are no rounds yet.</value></data>
+	<data name="NewRound" xml:space="preserve"><value>New round</value></data>
+	<data name="EditRound" xml:space="preserve"><value>Edit round number</value></data>
+	<data name="RoundNumber" xml:space="preserve"><value>Round number</value></data>
+	<data name="RoundFormat" xml:space="preserve"><value>Round {0}</value></data>
+	<data name="SaveRound" xml:space="preserve"><value>Save round</value></data>
+	<data name="DeleteRound" xml:space="preserve"><value>Delete round</value></data>
+	<data name="DeleteRoundConfirmation" xml:space="preserve"><value>Delete this round and all its games, results and calculations?</value></data>
+	<data name="RoundsLoadError" xml:space="preserve"><value>Rounds could not be loaded.</value></data>
+	<data name="InvalidRoundNumber" xml:space="preserve"><value>Enter a positive whole number for the round.</value></data>
+	<data name="DuplicateRoundNumber" xml:space="preserve"><value>This round number already exists.</value></data>
+	<data name="RoundSaveError" xml:space="preserve"><value>The round could not be saved.</value></data>
+	<data name="RoundDeleteError" xml:space="preserve"><value>The round could not be deleted.</value></data>
 	<resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
 	<resheader name="version"><value>2.0</value></resheader>
 	<resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
@@ -61,7 +133,7 @@
 	<data name="Participants" xml:space="preserve"><value>Participants</value></data>
 	<data name="NoParticipants" xml:space="preserve"><value>No participants have been added.</value></data>
 	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Add anonymous participant</value></data>
-	<data name="ParticipantFormat" xml:space="preserve"><value>{0} | FIDE: {1} | FADA: {2} | FIDE change: {3} | FADA change: {4}</value></data>
+	<data name="ParticipantFormat" xml:space="preserve"><value>{0} | FIDE: {1} | FADA: {2} | Estimated FIDE change (calculable games): {3} | Estimated FADA change (calculable games): {4}</value></data>
 	<data name="NoCalculatedChange" xml:space="preserve"><value>Not calculated</value></data>
 	<data name="SelectParticipantFirst" xml:space="preserve"><value>Select a participant first.</value></data>
 	<data name="ParticipationLoadError" xml:space="preserve"><value>Participation data could not be loaded.</value></data>
@@ -71,7 +143,7 @@
 	<data name="FadaRatingHint" xml:space="preserve"><value>FADA rating (enter 0 if unrated)</value></data>
 	<data name="FideKHint" xml:space="preserve"><value>FIDE K factor (optional)</value></data>
 	<data name="FadaKHint" xml:space="preserve"><value>FADA K factor (optional)</value></data>
-	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Automatic Elo calculations and pairings are not available yet. Ratings and K factors can be reviewed manually.</value></data>
+	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Automatic Elo calculations and automatic pairings are not available yet. Ratings and K factors can be reviewed manually.</value></data>
 	<data name="NationalRatingUnavailable" xml:space="preserve"><value>National rating entry is not available for this federation yet.</value></data>
 	<data name="ParticipationSaveError" xml:space="preserve"><value>Participation could not be saved. Check required identifiers and ratings.</value></data>
 	<data name="ParticipationSavedNavigationError" xml:space="preserve"><value>The participation was saved, but the next screen could not be opened.</value></data>
@@ -79,7 +151,7 @@
 	<data name="MakeAnonymous" xml:space="preserve"><value>Unlink player</value></data>
 	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>Unlink this player? The participation and its results will be kept as anonymous.</value></data>
 	<data name="AnonymousParticipant" xml:space="preserve"><value>Anonymous participant</value></data>
-	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FIDE rating: {2}&#10;FIDE K: {3}&#10;FIDE change: {4}&#10;FADA rating: {5}&#10;FADA K: {6}&#10;FADA change: {7}</value></data>
+	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FIDE rating: {2}&#10;FIDE K: {3}&#10;Estimated FIDE change (calculable games): {4}&#10;FADA rating: {5}&#10;FADA K: {6}&#10;Estimated FADA change (calculable games): {7}</value></data>
 	<data name="NoRating" xml:space="preserve"><value>Not entered</value></data>
 	<data name="InvalidParticipation" xml:space="preserve"><value>Enter a participant name and the required non-negative ratings. Use 0 when unrated.</value></data>
 	<data name="CreateParticipationTitle" xml:space="preserve"><value>Add participant</value></data>

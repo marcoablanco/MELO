@@ -16,6 +16,39 @@ using Xunit;
 public class NewDatabaseIntegrationTests
 {
 	[Fact]
+	public async Task RevertingRecentMigrationsPreservesExistingDataAndCanBeReapplied()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		await using var context = new ContextDb(options);
+		await context.Database.MigrateAsync();
+		context.Players.Add(new PlayerDb { Id = 1, Name = "Ana", IsFavorite = true });
+		context.Tournaments.Add(new TournamentDb { Id = 1, Name = "Open", StartDate = new DateOnly(2026, 1, 1) });
+		context.Participations.Add(new ParticipationDb { Id = 1, TournamentId = 1, PlayerId = 1 });
+		context.Rounds.Add(new RoundDb { Id = 1, TournamentId = 1, Number = 1 });
+		context.RoundResults.Add(new RoundResultDb
+		{
+			Id = 1, TournamentId = 1, RoundId = 1, ParticipationId = 1,
+			ByeType = "bye", ByePoints = 0.5m, ByeReason = "Reason", ByeWasPlayed = false
+		});
+		await context.SaveChangesAsync();
+
+		await context.GetService<IMigrator>().MigrateAsync("20261215190153_TournamentNationalFederation");
+		Assert.Equal("Ana", await context.Database.SqlQueryRaw<string>("SELECT Name AS Value FROM Players WHERE Id = 1").SingleAsync());
+		Assert.Equal("Open", await context.Database.SqlQueryRaw<string>("SELECT Name AS Value FROM Tournaments WHERE Id = 1").SingleAsync());
+		Assert.Equal(1, await context.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM RoundResults WHERE Id = 1").SingleAsync());
+
+		await context.Database.MigrateAsync();
+		context.ChangeTracker.Clear();
+		Assert.False((await context.Players.SingleAsync()).IsFavorite);
+		var result = await context.RoundResults.SingleAsync();
+		Assert.Equal(0.5m, result.ByePoints);
+		Assert.Null(result.ByeReason);
+		Assert.Null(result.ByeWasPlayed);
+	}
+
+	[Fact]
 	public async Task NationalFederationMigrationPreservesFadaFactor()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");

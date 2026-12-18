@@ -8,6 +8,8 @@ using Notelo.App.Features.Settings;
 using Notelo.App.Features.Tournaments.EditParticipation;
 using Notelo.App.Features.Tournaments.EditTournament;
 using Notelo.App.Features.Tournaments.ParticipationDetail;
+using Notelo.App.Features.Tournaments.Rounds;
+using Notelo.App.Features.Tournaments.Games;
 using Notelo.App.Features.Tournaments.SearchTournament;
 using Notelo.App.Features.Tournaments.TournamentDetail;
 using Notelo.Logic.Models;
@@ -60,6 +62,20 @@ public class NavigationService : INavigationService
 		var route = serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>();
 		route.GetPage().ViewModel.SetData(tournamentId);
 		return Shell.Current.GoToAsync(Routes.TournamentDetail);
+	}
+
+	public Task GoToRoundsAsync(uint tournamentId)
+	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<RoundsPage, RoundsViewModel>>();
+		route.GetPage().ViewModel.SetData(tournamentId);
+		return Shell.Current.GoToAsync(Routes.Rounds);
+	}
+
+	public Task GoToGamesAsync(uint tournamentId, uint roundId)
+	{
+		var route = serviceProvider.GetRequiredService<RouteBuilder<GamesPage, GamesViewModel>>();
+		route.GetPage().ViewModel.SetData(tournamentId, roundId);
+		return Shell.Current.GoToAsync(Routes.Games);
 	}
 
 	public Task GoToParticipationDetailAsync(uint tournamentId, uint participationId)
@@ -127,6 +143,10 @@ public class NavigationService : INavigationService
 			serviceProvider.GetRequiredService<RouteBuilder<EditTournamentPage, EditTournamentViewModel>>());
 		Routing.RegisterRoute(Routes.TournamentDetail,
 			serviceProvider.GetRequiredService<RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>>());
+		Routing.RegisterRoute(Routes.Rounds,
+			serviceProvider.GetRequiredService<RouteBuilder<RoundsPage, RoundsViewModel>>());
+		Routing.RegisterRoute(Routes.Games,
+			serviceProvider.GetRequiredService<RouteBuilder<GamesPage, GamesViewModel>>());
 		Routing.RegisterRoute(Routes.ParticipationDetail,
 			serviceProvider.GetRequiredService<RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>>());
 		Routing.RegisterRoute(Routes.EditParticipation,
