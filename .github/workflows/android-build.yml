@@ -52,17 +52,20 @@ jobs:
           test -s "$RUNNER_TEMP/notelo-release.keystore"
 
       - name: Build signed Release APK
+        id: build
         env:
           CHANNEL: ${{ inputs.channel }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          version="1.0.0.${GITHUB_RUN_NUMBER}"
           case "$CHANNEL" in
-            preview) display_version="1.0.${GITHUB_RUN_NUMBER}-preview" ;;
-            stable) display_version="1.0.${GITHUB_RUN_NUMBER}" ;;
+            preview) display_version="${version}-preview" ;;
+            stable) display_version="$version" ;;
             *) echo "Unsupported Android distribution channel: $CHANNEL" >&2; exit 1 ;;
           esac
+          echo "display_version=$display_version" >> "$GITHUB_OUTPUT"
           dotnet publish src/Notelap/Notelo.App/Notelo.App.csproj \
             --framework net11.0-android \
             --configuration Release \
@@ -104,9 +107,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           CHANNEL: ${{ inputs.channel }}
+          DISPLAY_VERSION: ${{ steps.build.outputs.display_version }}
         run: |
-          tag="android-${CHANNEL}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
-          args=(--target "$GITHUB_SHA" --title "Android ${CHANNEL} 1.0.${GITHUB_RUN_NUMBER}" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
+          tag="v${DISPLAY_VERSION}"
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            tag="${tag}-retry.${GITHUB_RUN_ATTEMPT}"
+          fi
+          args=(--target "$GITHUB_SHA" --title "Android ${DISPLAY_VERSION}" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
           if [ "$CHANNEL" = "preview" ]; then
             args+=(--prerelease --latest=false)
           else

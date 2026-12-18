@@ -8,9 +8,11 @@ firmada:
 - `develop` publica una prerelease y el artefacto `notelo-android-preview`.
 
 Cada ejecución crea una release con el APK firmado como archivo adjunto y una
-etiqueta `android-<canal>-<número de ejecución>-<intento>`. Las prereleases no
-se marcan como la última release estable. Los artefactos de Actions se
-conservan durante 90 días; las releases permanecen hasta que se eliminen.
+etiqueta `v1.0.0.<número de ejecución>`; las prereleases añaden `-preview`.
+Los reintentos añaden `-retry.<intento>` para evitar etiquetas duplicadas.
+Las prereleases no se marcan como la última release estable. Los artefactos de
+Actions se conservan durante 90 días; las releases permanecen hasta que se
+eliminen.
 
 Ambas APK usan el mismo identificador de aplicación Android
 (`com.notelo.app`) y el mismo almacén de claves de Release, para que quienes
