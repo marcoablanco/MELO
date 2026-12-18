@@ -3,11 +3,15 @@
 	<data name="AnonymousOpponent" xml:space="preserve"><value>Rival anónimo</value></data>
 	<data name="PersonalNoRounds" xml:space="preserve"><value>Este jugador aún no tiene rondas registradas.</value></data>
 	<data name="PersonalAddGame" xml:space="preserve"><value>Añadir partida</value></data>
-	<data name="PersonalGameFormat" xml:space="preserve"><value>contra {0}: {1}</value></data>
-	<data name="PersonalRoundFormat" xml:space="preserve"><value>Ronda {0}: {1}</value></data>
+	<data name="PersonalGameFormat" xml:space="preserve"><value>Contra {0}</value></data>
+	<data name="PersonalRoundFormat" xml:space="preserve"><value>Ronda {0}</value></data>
+	<data name="PersonalGameResultFormat" xml:space="preserve"><value>Ronda {0} · Resultado: {1}</value></data>
+	<data name="PersonalGameFideChangeFormat" xml:space="preserve"><value>Variación FIDE estimada: {0}</value></data>
+	<data name="PersonalGameFadaChangeFormat" xml:space="preserve"><value>Variación FADA estimada: {0}</value></data>
 	<data name="PersonalEstimateFormat" xml:space="preserve"><value>Variación estimada: FIDE {0}, FADA {1}. Los totales pueden ser parciales y no son oficiales.</value></data>
-	<data name="PersonalFideNotCalculated" xml:space="preserve"><value> — sin estimación FIDE (no computa o faltan datos)</value></data>
-	<data name="PersonalFadaNotCalculated" xml:space="preserve"><value> — sin estimación FADA (no computa o faltan datos)</value></data>
+	<data name="PersonalFadaEstimateFormat" xml:space="preserve"><value>Variación estimada: FADA {0}. Los totales pueden ser parciales y no son oficiales.</value></data>
+	<data name="PersonalFideNotCalculated" xml:space="preserve"><value>Sin estimación FIDE (no computa o faltan datos)</value></data>
+	<data name="PersonalFadaNotCalculated" xml:space="preserve"><value>Sin estimación FADA (no computa o faltan datos)</value></data>
 	<data name="SoloTitle" xml:space="preserve"><value>Resultados sin rival</value></data>
 	<data name="SoloDescription" xml:space="preserve"><value>Los puntos propuestos son editables y pueden diferir de las reglas del torneo. Al cambiar el tipo se sustituye la propuesta.</value></data>
 	<data name="SoloParticipant" xml:space="preserve"><value>Jugador</value></data>
@@ -34,6 +38,7 @@
 	<data name="GamesDescription" xml:space="preserve"><value>Selecciona participantes del torneo o añade jugadores más abajo. Las variaciones de Elo son estimaciones de las partidas calculables.</value></data>
 	<data name="NoGames" xml:space="preserve"><value>No hay partidas en esta ronda.</value></data>
 	<data name="GameParticipantFormat" xml:space="preserve"><value>{0} — {1}, FIDE: {2}</value></data>
+	<data name="GameParticipantWithoutFideFormat" xml:space="preserve"><value>{0} — {1}</value></data>
 	<data name="GameDuplicateNameFormat" xml:space="preserve"><value>{0} (ficha {1})</value></data>
 	<data name="GamePairFormat" xml:space="preserve"><value>{0} — {1}: {2}</value></data>
 	<data name="GameFirst" xml:space="preserve"><value>Blancas</value></data>
@@ -156,6 +161,7 @@
 	<data name="NoParticipants" xml:space="preserve"><value>Aún no se han añadido participantes.</value></data>
 	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Añadir participante anónimo</value></data>
 	<data name="ParticipantFormat" xml:space="preserve"><value>FIDE: {0} · Estimación: {1}&#10;FADA: {2} · Estimación: {3}</value></data>
+	<data name="ParticipantFadaFormat" xml:space="preserve"><value>FADA: {0} · Estimación: {1}</value></data>
 	<data name="NoCalculatedChange" xml:space="preserve"><value>Sin calcular</value></data>
 	<data name="SelectParticipantFirst" xml:space="preserve"><value>Selecciona primero un participante.</value></data>
 	<data name="ParticipationLoadError" xml:space="preserve"><value>No se pudieron cargar los datos de participación.</value></data>
@@ -174,6 +180,7 @@
 	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>¿Desvincular este jugador? La participación y sus resultados se conservarán como anónimos.</value></data>
 	<data name="AnonymousParticipant" xml:space="preserve"><value>Participante anónimo</value></data>
 	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Nombre: {0}&#10;Club: {1}&#10;Elo FIDE: {2}&#10;K FIDE: {3}&#10;Estimación FIDE (partidas calculables): {4}&#10;Elo FADA: {5}&#10;K FADA: {6}&#10;Estimación FADA (partidas calculables): {7}</value></data>
+	<data name="ParticipationFadaDetailsFormat" xml:space="preserve"><value>Nombre: {0}&#10;Club: {1}&#10;Elo FADA: {2}&#10;K FADA: {3}&#10;Estimación FADA (partidas calculables): {4}</value></data>
 	<data name="NoRating" xml:space="preserve"><value>No introducido</value></data>
 	<data name="InvalidParticipation" xml:space="preserve"><value>Introduce el nombre y valores de Elo no negativos. Deja vacío el Elo desconocido y usa 0 si no tiene Elo.</value></data>
 	<data name="CreateParticipationTitle" xml:space="preserve"><value>Añadir participante</value></data>

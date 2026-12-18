@@ -158,6 +158,39 @@ public class GamesViewModelTests
 		Assert.Equal(0, fixture.ViewModel.FirstIndex);
 	}
 
+	[Theory]
+	[InlineData(null)]
+	[InlineData(11u)]
+	public async Task NonFideGamesOmitFideFromPlayerLabelsAndEstimates(uint? participationId)
+	{
+		var fixture = new Fixture();
+		fixture.TournamentsService.GetAsync(7).Returns(new TournamentModel
+		{
+			Id = 7, NationalFederationId = FederationModel.FadaId
+		});
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First", Club = "Club", FideRating = 1700, FadaRatingChange = 4m },
+			new() { Id = 12, PlayerName = "Second" }
+		});
+		fixture.GamesService.GetAllAsync(7, 9).Returns(new List<GameModel>
+		{
+			new() { Id = 42, FirstParticipationId = 11, SecondParticipationId = 12 }
+		});
+		fixture.ViewModel.SetData(7, 9, participationId);
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		var game = Assert.Single(fixture.ViewModel.Games);
+		Assert.Contains("Club", game.Description);
+		Assert.DoesNotContain("FIDE", game.Description);
+		if (participationId.HasValue)
+		{
+			Assert.Contains("FADA 4", fixture.ViewModel.PersonalEstimate);
+			Assert.DoesNotContain("FIDE", fixture.ViewModel.PersonalEstimate);
+		}
+	}
+
 	[Fact]
 	public async Task NewGameDefaultsToPlayedAndClearsAbsencesWhenPlayedAgain()
 	{

@@ -53,6 +53,7 @@ public class TournamentDetailViewModelTests
 	public async Task ParticipantEstimatesShowAtMostTwoDecimalsAndKeepUnavailableValues()
 	{
 		var fixture = new Fixture();
+		fixture.Tournaments.GetAsync(7).Returns(new TournamentModel { Id = 7, Name = "Open", IsFide = true });
 		fixture.Participations.GetAllAsync(7).Returns(new List<ParticipationModel>
 		{
 			new() { Id = 11, PlayerName = "Alex", FideRating = 1966,
@@ -66,6 +67,29 @@ public class TournamentDetailViewModelTests
 		Assert.Equal(string.Format(CultureInfo.CurrentUICulture, Text.ParticipantFormat,
 			"1966", 0.45454545m.ToString("0.##", CultureInfo.CurrentUICulture),
 			Text.NoRating, (-0.456m).ToString("0.##", CultureInfo.CurrentUICulture)), participant.Description);
+	}
+
+	[Fact]
+	public async Task NonFideTournamentOmitsFideRatingsAndPlaceholdersFromParticipantRows()
+	{
+		var fixture = new Fixture();
+		fixture.Tournaments.GetAsync(7).Returns(new TournamentModel
+		{
+			Id = 7, Name = "Open", NationalFederationId = FederationModel.FadaId
+		});
+		fixture.Participations.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "Alex", FideRating = 1966, FadaRating = 1820 },
+			new() { Id = 12, PlayerName = "Sam", FadaRating = 0 }
+		});
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.Collection(fixture.ViewModel.Participants,
+			participant => Assert.StartsWith("FADA: 1820", participant.Description),
+			participant => Assert.StartsWith("FADA: 0", participant.Description));
+		Assert.All(fixture.ViewModel.Participants, participant =>
+			Assert.DoesNotContain("FIDE", participant.Description));
 	}
 
 	[Fact]

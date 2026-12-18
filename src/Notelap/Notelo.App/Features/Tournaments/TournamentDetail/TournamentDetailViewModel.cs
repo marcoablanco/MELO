@@ -90,6 +90,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		{
 			tournament = await tournamentsService.GetAsync(tournamentId);
 			Name = tournament.Name;
+			var isFide = tournament.IsFide;
 			var federations = await tournamentsService.GetNationalFederationsAsync();
 			var federationName = tournament.NationalFederationId.HasValue
 				? federations.SingleOrDefault(item => item.Id == tournament.NationalFederationId.Value)?.Name ?? Text.Unavailable
@@ -98,7 +99,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 				tournament.StartDate.ToString("d", CultureInfo.CurrentUICulture),
 				tournament.EndDate?.ToString("d", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
 				tournament.Location ?? Text.Unavailable,
-				tournament.IsFide ? Text.Yes : Text.No,
+				isFide ? Text.Yes : Text.No,
 				federationName,
 				tournament.GameDuration?.TotalMinutes.ToString("0.#", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
 				tournament.GameIncrement?.TotalSeconds.ToString("0.#", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
@@ -106,7 +107,8 @@ public partial class TournamentDetailViewModel : BaseViewModel
 			participants = await participationsService.GetAllAsync(tournamentId);
 			Participants = participants.Select(participant =>
 				new ParticipantUIModel(participant.Id,
-					string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName, FormatParticipant(participant),
+					string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName,
+					FormatParticipant(participant, isFide),
 					OpenParticipationCommand)).ToList();
 			favoritePlayers = (await playersService.SearchAsync(null))
 				.Where(player => player.IsFavorite &&
@@ -127,13 +129,18 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		}
 	}
 
-	private string FormatParticipant(ParticipationModel participation)
+	private string FormatParticipant(ParticipationModel participation, bool isFide)
 	{
-		return string.Format(CultureInfo.CurrentUICulture, Text.ParticipantFormat,
-			participation.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
-			participation.FideRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange,
-			participation.FadaRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
-			participation.FadaRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange);
+		var culture = CultureInfo.CurrentUICulture;
+		var fadaRating = participation.FadaRating?.ToString(culture) ?? Text.NoRating;
+		var fadaChange = participation.FadaRatingChange?.ToString("0.##", culture) ?? Text.NoCalculatedChange;
+		if (!isFide)
+			return string.Format(culture, Text.ParticipantFadaFormat, fadaRating, fadaChange);
+
+		return string.Format(culture, Text.ParticipantFormat,
+			participation.FideRating?.ToString(culture) ?? Text.NoRating,
+			participation.FideRatingChange?.ToString("0.##", culture) ?? Text.NoCalculatedChange,
+			fadaRating, fadaChange);
 	}
 
 	private async Task EditAsync()
