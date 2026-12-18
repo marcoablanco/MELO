@@ -105,7 +105,8 @@ public partial class TournamentDetailViewModel : BaseViewModel
 				tournament.NationalKFactor?.ToString(CultureInfo.CurrentUICulture) ?? Text.Unavailable);
 			participants = await participationsService.GetAllAsync(tournamentId);
 			Participants = participants.Select(participant =>
-				new ParticipantUIModel(participant.Id, participant.PlayerName, FormatParticipant(participant),
+				new ParticipantUIModel(participant.Id,
+					string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName, FormatParticipant(participant),
 					OpenParticipationCommand)).ToList();
 			favoritePlayers = (await playersService.SearchAsync(null))
 				.Where(player => player.IsFavorite &&

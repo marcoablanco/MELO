@@ -166,7 +166,11 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
     Desde una participación muestra el formulario personal correspondiente:
     al añadir una partida se introduce la ronda y se preselecciona el jugador
     en blancas; se pueden intercambiar los lados y buscar o crear jugadores
-    desde ambos. La partida se considera disputada por defecto y las ausencias
+    desde ambos. También se puede elegir un rival anónimo sin nombre e introducir
+    su Elo FIDE/FADA según las federaciones del torneo; los valores acompañan
+    al lado al intercambiar colores y se recuperan al editar. Cada rival
+    anónimo nuevo tiene su propia participación. La partida se considera
+    disputada por defecto y las ausencias
     solo se muestran si no se disputó. El resultado sin rival se abre por
     separado. Al editar se conserva la ronda y, aunque no se muestran las
     excepciones FIDE/FADA en el formulario personal, se conservan al guardar.

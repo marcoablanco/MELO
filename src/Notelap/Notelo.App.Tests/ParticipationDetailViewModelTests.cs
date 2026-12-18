@@ -16,6 +16,25 @@ using Xunit;
 public class ParticipationDetailViewModelTests
 {
 	[Fact]
+	public async Task UnnamedOpponentIsDisplayedWithoutChangingItsName()
+	{
+		var fixture = new Fixture();
+		var opponent = new ParticipationModel { Id = 12 };
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "Player" }, opponent
+		});
+		fixture.RoundsService.GetAllAsync(7).Returns(new List<RoundModel> { new() { Id = 21, Number = 1 } });
+		fixture.GamesService.GetAllAsync(7, 21).Returns(new List<GameModel>
+		{
+			new() { Id = 31, FirstParticipationId = 11, SecondParticipationId = 12 }
+		});
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Contains(Text.AnonymousOpponent, Assert.Single(fixture.ViewModel.Rounds).Description);
+		Assert.Equal(string.Empty, opponent.PlayerName);
+	}
+
+	[Fact]
 	public async Task ListsOnlyThePlayersGamesAndSoloResults()
 	{
 		var fixture = new Fixture();
@@ -183,10 +202,10 @@ public class ParticipationDetailViewModelTests
 			var analyticsService = Substitute.For<IAnalyticsService>();
 			analyticsService.When(service => service.SendError(Arg.Any<Exception>()))
 				.Do(call => Error = call.Arg<Exception>());
-			var participationsService = Substitute.For<ITournamentParticipationsService>();
+			ParticipationsService = Substitute.For<ITournamentParticipationsService>();
 			TournamentsService = Substitute.For<ITournamentsService>();
 			TournamentsService.GetAsync(7).Returns(new TournamentModel { Id = 7, IsFide = true });
-			participationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+			ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
 			{
 				new() { Id = 11, PlayerName = "Player" },
 				new() { Id = 12, PlayerName = "Opponent" }
@@ -196,7 +215,7 @@ public class ParticipationDetailViewModelTests
 				.AddSingleton(analyticsService)
 				.AddSingleton(Alerts)
 				.AddSingleton(Navigation)
-				.AddSingleton(participationsService)
+				.AddSingleton(ParticipationsService)
 				.AddSingleton(TournamentsService)
 				.AddSingleton(RoundsService)
 				.AddSingleton(GamesService)
@@ -208,6 +227,7 @@ public class ParticipationDetailViewModelTests
 
 		public IRoundsService RoundsService { get; }
 		public IGamesService GamesService { get; }
+		public ITournamentParticipationsService ParticipationsService { get; }
 		public ITournamentsService TournamentsService { get; }
 		public IRoundResultsWithoutOpponentService SoloService { get; }
 		public INavigationService Navigation { get; }

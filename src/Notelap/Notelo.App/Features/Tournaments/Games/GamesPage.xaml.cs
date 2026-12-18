@@ -1,6 +1,7 @@
 namespace Notelo.App.Features.Tournaments.Games;
 
 using System.Globalization;
+using Notelo.App.Controls.Validations;
 using Notelo.App.Features.Tournaments.Strings;
 using Notelo.Logic.Services.Analytics;
 
@@ -31,9 +32,22 @@ public partial class GamesPage
 			page => page.PckPersonalFirst.ItemsSource));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PersonalParticipantNames,
 			page => page.PckPersonalSecond.ItemsSource));
-		disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckPersonalFirst.SelectedIndex));
-		disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckPersonalSecond.SelectedIndex));
-		disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckPersonalOutcome.SelectedIndex));
+		if (ViewModel.IsNewPersonalGame || ViewModel.IsPersonalResultEditor)
+		{
+			disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckPersonalFirst.SelectedIndex));
+			disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckPersonalSecond.SelectedIndex));
+			disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckPersonalOutcome.SelectedIndex));
+		}
+		else
+		{
+			disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckFirst.SelectedIndex));
+			disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckSecond.SelectedIndex));
+			disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckOutcome.SelectedIndex));
+		}
+		disposables.Add(this.Bind(ViewModel, vm => vm.FirstAnonymousFide, page => page.TxtFirstAnonymousFide.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.FirstAnonymousFada, page => page.TxtFirstAnonymousFada.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SecondAnonymousFide, page => page.TxtSecondAnonymousFide.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SecondAnonymousFada, page => page.TxtSecondAnonymousFada.Text));
 		disposables.Add(this.Bind(ViewModel, vm => vm.PersonalPlayedIndex, page => page.PckPersonalPlayed.SelectedIndex));
 		disposables.Add(this.Bind(ViewModel, vm => vm.RoundNumberText, page => page.TxtPersonalRound.Text));
 		disposables.Add(this.Bind(ViewModel, vm => vm.FirstAbsent, page => page.SwtPersonalFirstAbsent.IsToggled));
@@ -52,9 +66,6 @@ public partial class GamesPage
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PersonalEstimate, page => page.LblPersonalEstimate.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckSecond.ItemsSource));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckSoloParticipant.ItemsSource));
-		disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckFirst.SelectedIndex));
-		disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckSecond.SelectedIndex));
-		disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckOutcome.SelectedIndex));
 		disposables.Add(this.Bind(ViewModel, vm => vm.RoundNumberText, page => page.TxtRoundNumber.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.IsNewPersonalGame, page => page.TxtRoundNumber.IsVisible));
 		disposables.Add(this.Bind(ViewModel, vm => vm.PlayedIndex, page => page.PckPlayed.SelectedIndex));
@@ -126,9 +137,42 @@ public partial class GamesPage
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.ParticipantNames)
 			.Subscribe(_ => UpdatePersonalPlayerLabels(), analyticsService.SendError));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.FirstIndex)
-			.Subscribe(_ => UpdatePersonalPlayerLabels(), analyticsService.SendError));
+			.Subscribe(_ => { UpdatePersonalPlayerLabels(); UpdateAnonymousRatings(); }, analyticsService.SendError));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.SecondIndex)
-			.Subscribe(_ => UpdatePersonalPlayerLabels(), analyticsService.SendError));
+			.Subscribe(_ => { UpdatePersonalPlayerLabels(); UpdateAnonymousRatings(); }, analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PersonalParticipantNames)
+			.Subscribe(_ => UpdateAnonymousRatings(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.ShowFideRating)
+			.Subscribe(_ => UpdateAnonymousRatings(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.ShowFadaRating)
+			.Subscribe(_ => UpdateAnonymousRatings(), analyticsService.SendError));
+	}
+
+	private void UpdateAnonymousRatings()
+	{
+		var anonymousIndex = ViewModel.PersonalParticipantNames.Count - 1;
+		StkFirstAnonymousRatings.IsVisible = anonymousIndex >= 0 && ViewModel.FirstIndex == anonymousIndex;
+		StkSecondAnonymousRatings.IsVisible = anonymousIndex >= 0 && ViewModel.SecondIndex == anonymousIndex;
+		TxtFirstAnonymousFide.IsVisible = ViewModel.ShowFideRating;
+		TxtSecondAnonymousFide.IsVisible = ViewModel.ShowFideRating;
+		TxtFirstAnonymousFada.IsVisible = ViewModel.ShowFadaRating;
+		TxtSecondAnonymousFada.IsVisible = ViewModel.ShowFadaRating;
+		var controls = new List<IValidatableControl>();
+		if (StkFirstAnonymousRatings.IsVisible)
+		{
+			if (ViewModel.ShowFideRating)
+				controls.Add(TxtFirstAnonymousFide);
+			if (ViewModel.ShowFadaRating)
+				controls.Add(TxtFirstAnonymousFada);
+		}
+		if (StkSecondAnonymousRatings.IsVisible)
+		{
+			if (ViewModel.ShowFideRating)
+				controls.Add(TxtSecondAnonymousFide);
+			if (ViewModel.ShowFadaRating)
+				controls.Add(TxtSecondAnonymousFada);
+		}
+		SetValidationControls(controls.ToArray());
 	}
 
 	private void UpdateLoadingState()

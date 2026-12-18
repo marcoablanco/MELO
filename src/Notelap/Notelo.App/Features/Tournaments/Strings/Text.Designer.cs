@@ -72,6 +72,7 @@ namespace Notelo.App.Features.Tournaments.Strings {
         internal static string GamesTitle { get { return ResourceManager.GetString("GamesTitle", resourceCulture); } }
         internal static string GamesDescription { get { return ResourceManager.GetString("GamesDescription", resourceCulture); } }
         internal static string NoGames { get { return ResourceManager.GetString("NoGames", resourceCulture); } }
+        internal static string AnonymousOpponent { get { return ResourceManager.GetString("AnonymousOpponent", resourceCulture); } }
         internal static string GameParticipantFormat { get { return ResourceManager.GetString("GameParticipantFormat", resourceCulture); } }
         internal static string GameDuplicateNameFormat { get { return ResourceManager.GetString("GameDuplicateNameFormat", resourceCulture); } }
         internal static string GamePairFormat { get { return ResourceManager.GetString("GamePairFormat", resourceCulture); } }

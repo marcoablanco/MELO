@@ -202,6 +202,8 @@ como texto.
   incluyendo club, Elo y factores K.
 - [x] Permitir añadir participantes anónimos sin identificador y vincularlos
   posteriormente a jugadores guardados desde el detalle de la participación.
+  El formulario general exige nombre; el formulario personal admite también
+  un rival sin nombre y con Elo opcional.
 - [ ] Avisar si el jugador vinculado ya participa y permitir revisar y resolver
   la duplicidad sin fusionar participaciones automáticamente. La duplicidad se
   impide y se informa, pero aún no puede revisarse ni resolverse desde la app.
@@ -269,6 +271,12 @@ número de ronda no se modifica desde él.
   cualquiera de los dos lados de una partida personal. Al seleccionar o
   crear un jugador se incorpora o reutiliza su participación en el torneo y
   se devuelve la selección al formulario.
+- [x] Permitir introducir directamente en la partida un rival anónimo solo
+  con su Elo, sin exigir nombre, ficha de jugador ni otros datos. Distinguirlo
+  de un resultado sin rival y permitir consultar y corregir el Elo introducido.
+  Cada partida nueva crea su propia participación sin nombre; al editarla se
+  impide modificarla si tiene otros resultados. El guardado es transaccional.
+  La comprobación visual en dispositivo sigue pendiente.
 - [ ] Verificar en dispositivo el recorrido personal completo, incluidos
   crear, buscar, cancelar y volver desde cada lado, y la edición de resultados
   sin rival y partidas ya guardadas.

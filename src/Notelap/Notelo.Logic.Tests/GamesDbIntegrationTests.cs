@@ -18,6 +18,222 @@ using Outcome = Notelo.Logic.Models.MatchOutcomeEnum;
 public class GamesDbIntegrationTests
 {
 	[Fact]
+	public async Task ReplacingNamedOpponentCreatesIndependentUnnamedParticipation()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		uint tournamentId;
+		uint roundId;
+		uint personalId;
+		uint namedId;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			var tournament = new TournamentDb { Name = "Open", StartDate = new DateOnly(2026, 1, 1) };
+			context.Tournaments.Add(tournament);
+			await context.SaveChangesAsync();
+			tournamentId = tournament.Id;
+			var round = new RoundDb { TournamentId = tournamentId, Number = 1 };
+			var personal = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Personal" };
+			var named = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Named", FideRating = 1400 };
+			context.Rounds.Add(round);
+			context.Participations.AddRange(personal, named);
+			await context.SaveChangesAsync();
+			roundId = round.Id;
+			personalId = personal.Id;
+			namedId = named.Id;
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton<IGamesRepository, GamesRepository>()
+			.AddSingleton(Substitute.For<IRoundsService>())
+			.BuildServiceProvider();
+		var service = new GamesService(services);
+		var game = new GameModel { TournamentId = tournamentId, RoundId = roundId, FirstParticipationId = personalId, SecondParticipationId = namedId };
+		game.Id = await service.SaveAsync(game);
+		game.SecondParticipationId = 0;
+		await using (var context = new ContextDb(options))
+			await context.Database.ExecuteSqlRawAsync("CREATE TRIGGER FailNewResult BEFORE INSERT ON RoundResults BEGIN SELECT RAISE(ABORT, 'test failure'); END");
+		await Assert.ThrowsAsync<DbUpdateException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 1750, null));
+		Assert.Equal(0u, game.SecondParticipationId);
+		await using (var context = new ContextDb(options))
+		{
+			Assert.Equal(2, await context.Participations.CountAsync());
+			Assert.Equal(namedId, (await context.RoundResults.SingleAsync(item => item.GameId == game.Id && item.GameSide == GameSideEnum.Second)).ParticipationId);
+			await context.Database.ExecuteSqlRawAsync("DROP TRIGGER FailNewResult");
+		}
+		await service.SaveWithAnonymousOpponentAsync(game, personalId, 1750, null);
+		Assert.NotEqual(namedId, game.SecondParticipationId);
+		await using (var context = new ContextDb(options))
+		{
+			Assert.Equal(1400, (await context.Participations.SingleAsync(item => item.Id == namedId)).FideRating);
+			Assert.Null((await context.Participations.SingleAsync(item => item.Id == game.SecondParticipationId)).AnonymousName);
+			Assert.Equal(3, await context.Participations.CountAsync());
+		}
+	}
+
+	[Fact]
+	public async Task PersonalGameWithUnnamedOpponentIsAtomicAndCanBeRetriedAndSwapped()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		uint tournamentId;
+		uint roundId;
+		uint personalId;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			var tournament = new TournamentDb { Name = "Open", StartDate = new DateOnly(2026, 1, 1) };
+			context.Tournaments.Add(tournament);
+			await context.SaveChangesAsync();
+			tournamentId = tournament.Id;
+			var round = new RoundDb { TournamentId = tournamentId, Number = 1 };
+			var personal = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Personal" };
+			context.Rounds.Add(round);
+			context.Participations.Add(personal);
+			await context.SaveChangesAsync();
+			roundId = round.Id;
+			personalId = personal.Id;
+			await context.Database.ExecuteSqlRawAsync(
+				"CREATE TRIGGER FailNewResult BEFORE INSERT ON RoundResults BEGIN SELECT RAISE(ABORT, 'test failure'); END");
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton<IGamesRepository, GamesRepository>()
+			.AddSingleton(Substitute.For<IRoundsService>())
+			.BuildServiceProvider();
+		var service = new GamesService(services);
+		var game = new GameModel
+		{
+			TournamentId = tournamentId, RoundId = roundId, FirstParticipationId = personalId,
+			Outcome = Outcome.FirstWin, WasPlayed = true
+		};
+		await Assert.ThrowsAsync<DbUpdateException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 1600, 1500));
+		Assert.Equal(0u, game.Id);
+		Assert.Equal(0u, game.SecondParticipationId);
+		await using (var context = new ContextDb(options))
+		{
+			Assert.Equal(1, await context.Participations.CountAsync());
+			Assert.Empty(await context.Games.ToListAsync());
+			await context.Database.ExecuteSqlRawAsync("DROP TRIGGER FailNewResult");
+		}
+
+		var id = await service.SaveWithAnonymousOpponentAsync(game, personalId, 1600, 1500);
+		var opponentId = game.SecondParticipationId;
+		Assert.Equal(id, game.Id);
+		Assert.NotEqual(0u, opponentId);
+		Assert.Equal(id, await service.SaveWithAnonymousOpponentAsync(game, personalId, 1600, 1500));
+		game.FirstParticipationId = opponentId;
+		game.SecondParticipationId = personalId;
+		game.Outcome = Outcome.SecondWin;
+		await service.SaveWithAnonymousOpponentAsync(game, personalId, 1700, null);
+		var loaded = Assert.Single(await service.GetAllAsync(tournamentId, roundId));
+		Assert.Equal(opponentId, loaded.FirstParticipationId);
+		Assert.Equal(personalId, loaded.SecondParticipationId);
+		Assert.Equal(Outcome.SecondWin, loaded.Outcome);
+		await using (var context = new ContextDb(options))
+		{
+			var opponent = await context.Participations.SingleAsync(item => item.Id == opponentId);
+			Assert.Null(opponent.PlayerId);
+			Assert.Null(opponent.AnonymousName);
+			Assert.Equal(1700, opponent.FideRating);
+			Assert.Null(opponent.FadaRating);
+			Assert.Equal(2, await context.Participations.CountAsync());
+			Assert.Single(await context.Games.ToListAsync());
+			await context.Database.ExecuteSqlRawAsync(
+				"CREATE TRIGGER FailNewResult BEFORE INSERT ON RoundResults BEGIN SELECT RAISE(ABORT, 'test failure'); END");
+		}
+		game.Outcome = Outcome.Draw;
+		await Assert.ThrowsAsync<DbUpdateException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 1800, 1900));
+		await using (var context = new ContextDb(options))
+		{
+			var opponent = await context.Participations.SingleAsync(item => item.Id == opponentId);
+			Assert.Equal(1700, opponent.FideRating);
+			Assert.Null(opponent.FadaRating);
+			Assert.Equal(2, await context.RoundResults.CountAsync());
+		}
+		Assert.Equal(Outcome.SecondWin, Assert.Single(await service.GetAllAsync(tournamentId, roundId)).Outcome);
+	}
+
+	[Fact]
+	public async Task PersonalGameRejectsUnrelatedOrSharedOpponentsAndOtherGames()
+	{
+		await using var connection = new SqliteConnection("Data Source=:memory:");
+		await connection.OpenAsync();
+		var options = new DbContextOptionsBuilder<ContextDb>().UseSqlite(connection).Options;
+		uint tournamentId;
+		uint roundId;
+		uint otherRoundId;
+		uint personalId;
+		uint namedId;
+		await using (var context = new ContextDb(options))
+		{
+			await context.Database.MigrateAsync();
+			var tournament = new TournamentDb { Name = "Open", StartDate = new DateOnly(2026, 1, 1) };
+			context.Tournaments.Add(tournament);
+			await context.SaveChangesAsync();
+			tournamentId = tournament.Id;
+			var round = new RoundDb { TournamentId = tournamentId, Number = 1 };
+			var otherRound = new RoundDb { TournamentId = tournamentId, Number = 2 };
+			var personal = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Personal" };
+			var named = new ParticipationDb { TournamentId = tournamentId, AnonymousName = "Named", FideRating = 1200 };
+			context.Rounds.AddRange(round, otherRound);
+			context.Participations.AddRange(personal, named);
+			await context.SaveChangesAsync();
+			roundId = round.Id;
+			otherRoundId = otherRound.Id;
+			personalId = personal.Id;
+			namedId = named.Id;
+		}
+		var factory = Substitute.For<IDbContextFactory<ContextDb>>();
+		factory.CreateDbContextAsync(Arg.Any<CancellationToken>()).Returns(_ => Task.FromResult(new ContextDb(options)));
+		using var services = new ServiceCollection()
+			.AddSingleton(factory)
+			.AddSingleton<IGamesRepository, GamesRepository>()
+			.AddSingleton(Substitute.For<IRoundsService>())
+			.BuildServiceProvider();
+		var service = new GamesService(services);
+		var game = new GameModel { TournamentId = tournamentId, RoundId = roundId, FirstParticipationId = personalId };
+		await Assert.ThrowsAsync<InvalidOperationException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, -1, null));
+		await service.SaveWithAnonymousOpponentAsync(game, personalId, 1600, 1500);
+		var opponentId = game.SecondParticipationId;
+		game.SecondParticipationId = namedId;
+		await Assert.ThrowsAsync<DbException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 2000, 2000));
+		game.SecondParticipationId = opponentId;
+		await Assert.ThrowsAsync<ArgumentException>(() => service.SaveWithAnonymousOpponentAsync(game, namedId, 2000, 2000));
+		game.FirstParticipationId = namedId;
+		game.SecondParticipationId = 0;
+		await Assert.ThrowsAsync<DbException>(() => service.SaveWithAnonymousOpponentAsync(game, namedId, 2000, 2000));
+		game.FirstParticipationId = personalId;
+		game.SecondParticipationId = opponentId;
+		game.RoundId = otherRoundId;
+		await Assert.ThrowsAsync<DbException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 2000, 2000));
+		game.RoundId = roundId;
+		await using (var context = new ContextDb(options))
+		{
+			context.RoundResults.Add(new RoundResultDb
+			{
+				TournamentId = tournamentId, RoundId = otherRoundId, ParticipationId = opponentId,
+				ByeType = "Rest", ByePoints = 0
+			});
+			await context.SaveChangesAsync();
+		}
+		await Assert.ThrowsAsync<DbException>(() => service.SaveWithAnonymousOpponentAsync(game, personalId, 2000, 2000));
+		await using (var context = new ContextDb(options))
+		{
+			Assert.Equal(1200, (await context.Participations.SingleAsync(item => item.Id == namedId)).FideRating);
+			Assert.Equal(1600, (await context.Participations.SingleAsync(item => item.Id == opponentId)).FideRating);
+			Assert.Single(await context.Games.ToListAsync());
+		}
+	}
+
+	[Fact]
 	public async Task ParticipationChangesInvalidateOnlyAffectedRatings()
 	{
 		await using var connection = new SqliteConnection("Data Source=:memory:");

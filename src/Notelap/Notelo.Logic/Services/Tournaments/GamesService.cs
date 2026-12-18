@@ -23,11 +23,45 @@ internal class GamesService : IGamesService
 
 	public async Task<uint> SaveAsync(GameModel game)
 	{
+		ValidateGame(game, false);
+		await roundsService.GetAsync(game.TournamentId, game.RoundId);
+		return await repository.SaveAsync(game);
+	}
+
+	public async Task<uint> SaveWithAnonymousOpponentAsync(GameModel game, uint personalParticipationId, int? fideRating, int? fadaRating)
+	{
+		game.EnsureNotNull();
+		personalParticipationId.EnsureThatIsPositive();
+		fideRating.EnsureThat(value => !value.HasValue || value.Value >= 0, "A rating must be non-negative.");
+		fadaRating.EnsureThat(value => !value.HasValue || value.Value >= 0, "A rating must be non-negative.");
+		var personalIsFirst = game.FirstParticipationId == personalParticipationId;
+		var personalIsSecond = game.SecondParticipationId == personalParticipationId;
+		if (personalIsFirst == personalIsSecond)
+			throw new ArgumentException("The game must contain the personal participation on exactly one side.");
+		var opponentId = personalIsFirst ? game.SecondParticipationId : game.FirstParticipationId;
+		if (game.Id == 0 && opponentId != 0)
+			throw new ArgumentException("A new game requires a new opponent.");
+		ValidateGame(game, opponentId == 0);
+		await roundsService.GetAsync(game.TournamentId, game.RoundId);
+		return await repository.SaveWithAnonymousOpponentAsync(game, personalParticipationId, fideRating, fadaRating);
+	}
+
+	public async Task DeleteAsync(uint tournamentId, uint roundId, uint gameId)
+	{
+		gameId.EnsureThatIsPositive();
+		await roundsService.GetAsync(tournamentId, roundId);
+		await repository.DeleteAsync(tournamentId, roundId, gameId);
+	}
+
+	private void ValidateGame(GameModel game, bool allowMissingOpponent)
+	{
 		game.EnsureNotNull();
 		game.TournamentId.EnsureThatIsPositive();
 		game.RoundId.EnsureThatIsPositive();
-		game.FirstParticipationId.EnsureThatIsPositive();
-		game.SecondParticipationId.EnsureThatIsPositive();
+		if (!allowMissingOpponent || game.FirstParticipationId != 0)
+			game.FirstParticipationId.EnsureThatIsPositive();
+		if (!allowMissingOpponent || game.SecondParticipationId != 0)
+			game.SecondParticipationId.EnsureThatIsPositive();
 		if (game.FirstParticipationId == game.SecondParticipationId)
 			throw new ArgumentException("A game requires two different participants.");
 		if (game.Outcome.HasValue && !Enum.IsDefined(game.Outcome.Value))
@@ -42,14 +76,5 @@ internal class GamesService : IGamesService
 			throw new ArgumentException("The absent first player cannot win or draw.");
 		if (game.SecondAbsent == true && game.FirstAbsent != true && game.Outcome.HasValue && game.Outcome != MatchOutcomeEnum.FirstWin)
 			throw new ArgumentException("The absent second player cannot win or draw.");
-		await roundsService.GetAsync(game.TournamentId, game.RoundId);
-		return await repository.SaveAsync(game);
-	}
-
-	public async Task DeleteAsync(uint tournamentId, uint roundId, uint gameId)
-	{
-		gameId.EnsureThatIsPositive();
-		await roundsService.GetAsync(tournamentId, roundId);
-		await repository.DeleteAsync(tournamentId, roundId, gameId);
 	}
 }

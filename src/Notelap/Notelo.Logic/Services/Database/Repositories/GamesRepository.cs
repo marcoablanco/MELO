@@ -58,26 +58,98 @@ internal class GamesRepository : IGamesRepository
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
 		await using var transaction = await context.Database.BeginTransactionAsync();
+		var gameId = await SaveGameAsync(context, game, game.FirstParticipationId, game.SecondParticipationId);
+		await transaction.CommitAsync();
+		return gameId;
+	}
+
+	public async Task<uint> SaveWithAnonymousOpponentAsync(GameModel game, uint personalParticipationId, int? fideRating, int? fadaRating)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
+		var personalIsFirst = game.FirstParticipationId == personalParticipationId;
+		var opponentId = personalIsFirst ? game.SecondParticipationId : game.FirstParticipationId;
+		ParticipationDb opponent;
+		if (opponentId == 0)
+		{
+			if (game.Id != 0)
+			{
+				var existingGame = await context.Games.AnyAsync(item => item.Id == game.Id && item.RoundId == game.RoundId);
+				var results = await context.RoundResults.AsNoTracking().Where(item => item.GameId == game.Id).ToListAsync();
+				if (!existingGame || results.Count != 2 || results.Count(item =>
+					item.TournamentId == game.TournamentId && item.RoundId == game.RoundId) != 2 ||
+					results.Count(item => item.ParticipationId == personalParticipationId) != 1)
+					throw new DbException(DbErrorEnum.NotFound, "The game does not match the personal participation.");
+			}
+			opponent = new ParticipationDb { TournamentId = game.TournamentId };
+			context.Participations.Add(opponent);
+		}
+		else
+		{
+			opponent = await context.Participations.SingleOrDefaultAsync(item =>
+				item.Id == opponentId && item.TournamentId == game.TournamentId)
+				?? throw new DbException(DbErrorEnum.NotFound, "The opponent participation was not found.");
+			if (opponent.PlayerId.HasValue || !string.IsNullOrWhiteSpace(opponent.AnonymousName))
+				throw new DbException(DbErrorEnum.InUse, "The opponent is not unnamed.");
+			var existingGame = await context.Games.AnyAsync(item => item.Id == game.Id && item.RoundId == game.RoundId);
+			var results = await context.RoundResults.AsNoTracking().Where(item => item.GameId == game.Id).ToListAsync();
+			if (!existingGame || results.Count != 2 ||
+				results.Count(item => item.TournamentId == game.TournamentId && item.RoundId == game.RoundId &&
+					(item.ParticipationId == personalParticipationId || item.ParticipationId == opponentId)) != 2 ||
+				!results.Any(item => item.ParticipationId == personalParticipationId) ||
+				!results.Any(item => item.ParticipationId == opponentId))
+				throw new DbException(DbErrorEnum.NotFound, "The game does not match these participations.");
+			if (await context.RoundResults.AnyAsync(item => item.ParticipationId == opponentId && item.GameId != game.Id))
+				throw new DbException(DbErrorEnum.InUse, "The opponent has other results.");
+		}
+
+		opponent.FideRating = fideRating;
+		opponent.FadaRating = fadaRating;
+		await context.SaveChangesAsync();
+		var firstId = personalIsFirst ? personalParticipationId : opponent.Id;
+		var secondId = personalIsFirst ? opponent.Id : personalParticipationId;
+		var gameId = await SaveGameAsync(context, game, firstId, secondId);
+		await transaction.CommitAsync();
+		game.Id = gameId;
+		game.FirstParticipationId = firstId;
+		game.SecondParticipationId = secondId;
+		return gameId;
+	}
+
+	public async Task DeleteAsync(uint tournamentId, uint roundId, uint gameId)
+	{
+		await using var context = await contextFactory.CreateDbContextAsync();
+		var roundExists = await context.Rounds.AnyAsync(round => round.Id == roundId && round.TournamentId == tournamentId);
+		if (!roundExists)
+			throw new DbException(DbErrorEnum.NotFound, "The round was not found.");
+		var game = await context.Games.SingleOrDefaultAsync(item => item.Id == gameId && item.RoundId == roundId)
+			?? throw new DbException(DbErrorEnum.NotFound, "The game was not found.");
+		context.Games.Remove(game);
+		await context.SaveChangesAsync();
+	}
+
+	private async Task<uint> SaveGameAsync(ContextDb context, GameModel game, uint firstId, uint secondId)
+	{
 		if (!await context.Rounds.AnyAsync(round => round.Id == game.RoundId && round.TournamentId == game.TournamentId))
 			throw new DbException(DbErrorEnum.NotFound, "The round was not found.");
 		var participants = await context.Participations.CountAsync(participation =>
 			participation.TournamentId == game.TournamentId &&
-			(participation.Id == game.FirstParticipationId || participation.Id == game.SecondParticipationId));
+			(participation.Id == firstId || participation.Id == secondId));
 		if (participants != 2)
 			throw new DbException(DbErrorEnum.NotFound, "Both participants must belong to the tournament.");
 		var occupied = await context.RoundResults.AnyAsync(result =>
 			result.RoundId == game.RoundId && result.GameId != game.Id &&
-			(result.ParticipationId == game.FirstParticipationId || result.ParticipationId == game.SecondParticipationId));
+			(result.ParticipationId == firstId || result.ParticipationId == secondId));
 		if (occupied)
 			throw new DbException(DbErrorEnum.Duplicate, "A participant already has a result in this round.");
 
 		var priorGames = await context.RoundResults.AsNoTracking()
 			.Where(result => result.TournamentId == game.TournamentId && result.GameId != null && result.GameId != game.Id &&
-				(result.ParticipationId == game.FirstParticipationId || result.ParticipationId == game.SecondParticipationId))
+				(result.ParticipationId == firstId || result.ParticipationId == secondId))
 			.ToListAsync();
 		if (priorGames.GroupBy(result => result.GameId).Any(group =>
-			group.Any(result => result.ParticipationId == game.FirstParticipationId) &&
-			group.Any(result => result.ParticipationId == game.SecondParticipationId)))
+			group.Any(result => result.ParticipationId == firstId) &&
+			group.Any(result => result.ParticipationId == secondId)))
 			throw new DbException(DbErrorEnum.Duplicate, "These participants have already played each other.");
 
 		GameDb entity;
@@ -105,27 +177,14 @@ internal class GamesRepository : IGamesRepository
 		context.RoundResults.Add(new RoundResultDb
 		{
 			TournamentId = game.TournamentId, RoundId = game.RoundId, GameId = entity.Id,
-			ParticipationId = game.FirstParticipationId, GameSide = GameSideEnum.First
+			ParticipationId = firstId, GameSide = GameSideEnum.First
 		});
 		context.RoundResults.Add(new RoundResultDb
 		{
 			TournamentId = game.TournamentId, RoundId = game.RoundId, GameId = entity.Id,
-			ParticipationId = game.SecondParticipationId, GameSide = GameSideEnum.Second
+			ParticipationId = secondId, GameSide = GameSideEnum.Second
 		});
 		await context.SaveChangesAsync();
-		await transaction.CommitAsync();
 		return entity.Id;
-	}
-
-	public async Task DeleteAsync(uint tournamentId, uint roundId, uint gameId)
-	{
-		await using var context = await contextFactory.CreateDbContextAsync();
-		var roundExists = await context.Rounds.AnyAsync(round => round.Id == roundId && round.TournamentId == tournamentId);
-		if (!roundExists)
-			throw new DbException(DbErrorEnum.NotFound, "The round was not found.");
-		var game = await context.Games.SingleOrDefaultAsync(item => item.Id == gameId && item.RoundId == roundId)
-			?? throw new DbException(DbErrorEnum.NotFound, "The game was not found.");
-		context.Games.Remove(game);
-		await context.SaveChangesAsync();
 	}
 }

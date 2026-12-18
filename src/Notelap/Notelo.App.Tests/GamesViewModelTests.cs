@@ -16,6 +16,130 @@ using Xunit;
 
 public class GamesViewModelTests
 {
+	[Theory]
+	[InlineData(false, false)]
+	[InlineData(true, false)]
+	[InlineData(false, true)]
+	[InlineData(true, true)]
+	public async Task AnonymousRatingFieldsFollowTournamentFederations(bool fide, bool fada)
+	{
+		var fixture = new Fixture();
+		fixture.TournamentsService.GetAsync(7).Returns(new TournamentModel
+		{
+			Id = 7, IsFide = fide, NationalFederationId = fada ? FederationModel.FadaId : null
+		});
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Equal(fide, fixture.ViewModel.ShowFideRating);
+		Assert.Equal(fada, fixture.ViewModel.ShowFadaRating);
+	}
+
+	[Fact]
+	public async Task AnonymousDraftRemainsOnItsSideWhenSearchAddsAPlayer()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.SecondIndex = 2;
+		fixture.ViewModel.SecondAnonymousFide = "1500";
+		await ExecuteAsync(fixture.ViewModel.SearchFirstCommand);
+		var callback = (Action<uint>)fixture.Navigation.ReceivedCalls()
+			.Single(call => call.GetMethodInfo().Name == nameof(INavigationService.GoToSearchPlayerForGameAsync))
+			.GetArguments()[1]!;
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First" },
+			new() { Id = 12, PlayerName = "Second" },
+			new() { Id = 14, PlayerName = "New" }
+		});
+		callback(14);
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Equal(2, fixture.ViewModel.FirstIndex);
+		Assert.Equal(3, fixture.ViewModel.SecondIndex);
+		Assert.Equal("1500", fixture.ViewModel.SecondAnonymousFide);
+	}
+
+	[Fact]
+	public async Task AnonymousOpponentDraftSurvivesReloadSwapAndNavigationFailure()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		fixture.RoundsService.SaveAsync(Arg.Any<RoundModel>()).Returns(21u);
+		fixture.Navigation.GoBackAsync().Returns(Task.FromException(new InvalidOperationException()), Task.CompletedTask);
+		fixture.GamesService.SaveWithAnonymousOpponentAsync(Arg.Any<GameModel>(), 11, 1650, 1550).Returns(call =>
+		{
+			var game = call.Arg<GameModel>();
+			if (game.FirstParticipationId == 0)
+				game.FirstParticipationId = 13;
+			if (game.SecondParticipationId == 0)
+				game.SecondParticipationId = 13;
+			return 42u;
+		});
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.SecondIndex = 2;
+		fixture.ViewModel.SecondAnonymousFide = "1650";
+		fixture.ViewModel.SecondAnonymousFada = "1550";
+		fixture.ViewModel.RoundNumberText = "3";
+		await ExecuteAsync(fixture.ViewModel.SwapColorsCommand);
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Equal(2, fixture.ViewModel.FirstIndex);
+		Assert.Equal("1650", fixture.ViewModel.FirstAnonymousFide);
+		Assert.Equal("1550", fixture.ViewModel.FirstAnonymousFada);
+		Assert.True(fixture.ViewModel.ShowFideRating);
+		Assert.True(fixture.ViewModel.ShowFadaRating);
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await fixture.GamesService.Received(1).SaveWithAnonymousOpponentAsync(
+			Arg.Is<GameModel>(game => game.Id == 42 && game.FirstParticipationId == 13 && game.SecondParticipationId == 11),
+			11, 1650, 1550);
+		await fixture.RoundsService.Received(1).SaveAsync(Arg.Any<RoundModel>());
+	}
+
+	[Fact]
+	public async Task EditingUnnamedOpponentRestoresRatingsWithoutMakingItSelectableForOtherGames()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForPersonalResult(7, 9, 11);
+		fixture.RoundsService.GetAsync(7, 9).Returns(new RoundModel { Id = 9, Number = 3 });
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First" },
+			new() { Id = 12, PlayerName = "Second" },
+			new() { Id = 13, FideRating = 1700, FadaRating = 1600 }
+		});
+		fixture.GamesService.GetAllAsync(7, 9).Returns(new List<GameModel>
+		{
+			new() { Id = 42, FirstParticipationId = 13, SecondParticipationId = 11 }
+		});
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.True(fixture.ViewModel.IsLoaded);
+		Assert.Equal(3, fixture.ViewModel.PersonalParticipantNames.Count);
+		Assert.Equal(2, fixture.ViewModel.FirstIndex);
+		Assert.Equal("1700", fixture.ViewModel.FirstAnonymousFide);
+		Assert.Equal("1600", fixture.ViewModel.FirstAnonymousFada);
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await fixture.GamesService.Received().SaveWithAnonymousOpponentAsync(
+			Arg.Is<GameModel>(game => game.Id == 42 && game.FirstParticipationId == 13), 11, 1700, 1600);
+	}
+
+	[Fact]
+	public async Task InvalidAnonymousRatingIsNotSavedAndNamedSelectionUsesOrdinarySave()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		fixture.RoundsService.SaveAsync(Arg.Any<RoundModel>()).Returns(21u);
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.RoundNumberText = "3";
+		fixture.ViewModel.SecondIndex = 2;
+		fixture.ViewModel.SecondAnonymousFide = "-1";
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await fixture.GamesService.DidNotReceive().SaveWithAnonymousOpponentAsync(Arg.Any<GameModel>(), 11, Arg.Any<int?>(), Arg.Any<int?>());
+		fixture.ViewModel.SecondIndex = 1;
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await fixture.GamesService.Received().SaveAsync(Arg.Is<GameModel>(game => game.SecondParticipationId == 12));
+		Assert.Equal("-1", fixture.ViewModel.SecondAnonymousFide);
+	}
+
 	[Fact]
 	public async Task PersonalPlayerNamesContainOnlyNamesInParticipantOrder()
 	{
@@ -29,7 +153,7 @@ public class GamesViewModelTests
 
 		await fixture.ViewModel.OnAppearingAsync();
 
-		Assert.Equal(new[] { "First", "Second" }, fixture.ViewModel.PersonalParticipantNames);
+		Assert.Equal(new[] { "First", "Second", Text.AnonymousOpponent }, fixture.ViewModel.PersonalParticipantNames);
 		Assert.Contains("Club", fixture.ViewModel.ParticipantNames[0]);
 		Assert.Equal(0, fixture.ViewModel.FirstIndex);
 	}
@@ -673,6 +797,8 @@ public class GamesViewModelTests
 			ParticipationsService = Substitute.For<ITournamentParticipationsService>();
 			RoundResultsWithoutOpponentService = Substitute.For<IRoundResultsWithoutOpponentService>();
 			RoundsService = Substitute.For<IRoundsService>();
+			TournamentsService = Substitute.For<ITournamentsService>();
+			TournamentsService.GetAsync(7).Returns(new TournamentModel { Id = 7, IsFide = true, NationalFederationId = FederationModel.FadaId });
 			RoundsService.GetAllAsync(7).Returns(new List<RoundModel>());
 			RoundResultsWithoutOpponentService.GetSuggestedPoints(Arg.Any<RoundResultWithoutOpponentTypeEnum>()).Returns(call =>
 				call.Arg<RoundResultWithoutOpponentTypeEnum>() switch
@@ -697,6 +823,7 @@ public class GamesViewModelTests
 				.AddSingleton(ParticipationsService)
 				.AddSingleton(RoundResultsWithoutOpponentService)
 				.AddSingleton(RoundsService)
+				.AddSingleton(TournamentsService)
 				.AddSingleton(Alerts)
 				.AddSingleton(Navigation)
 				.BuildServiceProvider();
@@ -708,6 +835,7 @@ public class GamesViewModelTests
 		public ITournamentParticipationsService ParticipationsService { get; }
 		public IRoundResultsWithoutOpponentService RoundResultsWithoutOpponentService { get; }
 		public IRoundsService RoundsService { get; }
+		public ITournamentsService TournamentsService { get; }
 		public IAlertService Alerts { get; }
 		public INavigationService Navigation { get; }
 		public GamesViewModel ViewModel { get; }

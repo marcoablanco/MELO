@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+	<data name="AnonymousOpponent" xml:space="preserve"><value>Anonymous opponent</value></data>
 	<data name="PersonalNoRounds" xml:space="preserve"><value>No rounds recorded for this player yet.</value></data>
 	<data name="PersonalAddGame" xml:space="preserve"><value>Add game</value></data>
 	<data name="PersonalGameFormat" xml:space="preserve"><value>vs {0}: {1}</value></data>

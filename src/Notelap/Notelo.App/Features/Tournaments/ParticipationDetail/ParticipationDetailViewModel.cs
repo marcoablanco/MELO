@@ -91,9 +91,9 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 			var participants = await participationsService.GetAllAsync(tournamentId);
 			var participation = participants.Single(item => item.Id == participationId);
 			var tournament = await tournamentsService.GetAsync(tournamentId);
-			Name = participation.PlayerName;
+			Name = string.IsNullOrWhiteSpace(participation.PlayerName) ? Text.AnonymousOpponent : participation.PlayerName;
 			Details = string.Format(CultureInfo.CurrentUICulture, Text.ParticipationDetailsFormat,
-				participation.PlayerName,
+				Name,
 				participation.Club ?? Text.Unavailable,
 				Format(participation.FideRating),
 				Format(participation.FideKFactor),
@@ -102,7 +102,8 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 				Format(participation.FadaKFactor),
 				Format(participation.FadaRatingChange));
 			IsLinked = participation.PlayerId.HasValue;
-			var names = participants.ToDictionary(item => item.Id, item => item.PlayerName);
+			var names = participants.ToDictionary(item => item.Id,
+				item => string.IsNullOrWhiteSpace(item.PlayerName) ? Text.AnonymousOpponent : item.PlayerName);
 			var loadedRounds = await roundsService.GetAllAsync(tournamentId);
 			var items = new List<RoundUIModel>();
 			foreach (var round in loadedRounds)

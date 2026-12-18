@@ -18,6 +18,7 @@ public partial class GamesViewModel : BaseViewModel
 	private readonly ITournamentParticipationsService participationsService;
 	private readonly IRoundResultsWithoutOpponentService roundResultsWithoutOpponentService;
 	private readonly IRoundsService roundsService;
+	private readonly ITournamentsService tournamentsService;
 	private readonly IAnalyticsService analyticsService;
 	private readonly IAlertService alertService;
 	private readonly INavigationService navigationService;
@@ -33,6 +34,8 @@ public partial class GamesViewModel : BaseViewModel
 	private int suggestedSoloTypeIndex;
 	private List<GameModel> games;
 	private List<ParticipationModel> participants;
+	private List<ParticipationModel> allParticipants;
+	private uint? anonymousOpponentId;
 	private List<RoundResultWithoutOpponentModel> soloResults;
 
 	public GamesViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
@@ -41,11 +44,13 @@ public partial class GamesViewModel : BaseViewModel
 		participationsService = serviceProvider.GetRequiredService<ITournamentParticipationsService>();
 		roundResultsWithoutOpponentService = serviceProvider.GetRequiredService<IRoundResultsWithoutOpponentService>();
 		roundsService = serviceProvider.GetRequiredService<IRoundsService>();
+		tournamentsService = serviceProvider.GetRequiredService<ITournamentsService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		games = new List<GameModel>();
 		participants = new List<ParticipationModel>();
+		allParticipants = new List<ParticipationModel>();
 		soloResults = new List<RoundResultWithoutOpponentModel>();
 		Games = new List<RoundUIModel>();
 		SoloResults = new List<RoundUIModel>();
@@ -59,6 +64,10 @@ public partial class GamesViewModel : BaseViewModel
 		SoloReason = string.Empty;
 		PersonalEstimate = string.Empty;
 		RoundNumberText = string.Empty;
+		FirstAnonymousFide = string.Empty;
+		FirstAnonymousFada = string.Empty;
+		SecondAnonymousFide = string.Empty;
+		SecondAnonymousFada = string.Empty;
 		IsAdvancedExpanded = false;
 		IsSoloExpanded = false;
 		PersonalPlayedIndex = 0;
@@ -126,6 +135,12 @@ public partial class GamesViewModel : BaseViewModel
 	[Reactive] public partial bool IsPersonalGameEditor { get; private set; }
 	[Reactive] public partial bool IsPersonalSoloEditor { get; private set; }
 	[Reactive] public partial bool IsPersonalResultEditor { get; private set; }
+	[Reactive] public partial string FirstAnonymousFide { get; set; }
+	[Reactive] public partial string FirstAnonymousFada { get; set; }
+	[Reactive] public partial string SecondAnonymousFide { get; set; }
+	[Reactive] public partial string SecondAnonymousFada { get; set; }
+	[Reactive] public partial bool ShowFideRating { get; private set; }
+	[Reactive] public partial bool ShowFadaRating { get; private set; }
 
 	public List<string> OutcomeNames { get; }
 	public List<string> PlayedNames { get; }
@@ -169,6 +184,7 @@ public partial class GamesViewModel : BaseViewModel
 		editPersonalResult = false;
 		selectedParticipationId = null;
 		personalInitialized = false;
+		anonymousOpponentId = null;
 	}
 
 	public void SetDataForNewPersonalGame(uint tournament, uint participation)
@@ -191,6 +207,11 @@ public partial class GamesViewModel : BaseViewModel
 		IsAdvancedExpanded = false;
 		IsSoloExpanded = false;
 		personalInitialized = false;
+		anonymousOpponentId = null;
+		FirstAnonymousFide = string.Empty;
+		FirstAnonymousFada = string.Empty;
+		SecondAnonymousFide = string.Empty;
+		SecondAnonymousFada = string.Empty;
 	}
 
 	public void SetDataForNewPersonalSolo(uint tournament, uint participation)
@@ -228,6 +249,8 @@ public partial class GamesViewModel : BaseViewModel
 		if (!IsLoaded)
 			return;
 		(FirstIndex, SecondIndex) = (SecondIndex, FirstIndex);
+		(FirstAnonymousFide, SecondAnonymousFide) = (SecondAnonymousFide, FirstAnonymousFide);
+		(FirstAnonymousFada, SecondAnonymousFada) = (SecondAnonymousFada, FirstAnonymousFada);
 		(FirstAbsent, SecondAbsent) = (SecondAbsent, FirstAbsent);
 		if (OutcomeIndex == (int)MatchOutcomeEnum.FirstWin)
 			OutcomeIndex = (int)MatchOutcomeEnum.SecondWin;
@@ -307,20 +330,34 @@ public partial class GamesViewModel : BaseViewModel
 	{
 		try
 		{
+			var personalEditor = IsNewPersonalGame || IsPersonalResultEditor;
+			var firstAnonymous = personalEditor && FirstIndex == participants.Count && PersonalParticipantNames.Count > participants.Count;
+			var secondAnonymous = personalEditor && SecondIndex == participants.Count && PersonalParticipantNames.Count > participants.Count;
 			var firstId = FirstIndex >= 0 && FirstIndex < participants.Count ? (uint?)participants[FirstIndex].Id : null;
 			var secondId = SecondIndex >= 0 && SecondIndex < participants.Count ? (uint?)participants[SecondIndex].Id : null;
 			var soloParticipantId = SoloParticipantIndex >= 0 && SoloParticipantIndex < participants.Count
 				? (uint?)participants[SoloParticipantIndex].Id : null;
 			var loadedParticipants = await participationsService.GetAllAsync(tournamentId);
+			var tournament = personalEditor ? await tournamentsService.GetAsync(tournamentId) : null;
 			var loadedGames = roundId == 0 ? new List<GameModel>() : await gamesService.GetAllAsync(tournamentId, roundId);
 			var loadedSoloResults = roundId == 0
 				? new List<RoundResultWithoutOpponentModel>()
 				: await roundResultsWithoutOpponentService.GetAllAsync(tournamentId, roundId);
-			participants = loadedParticipants;
+			allParticipants = loadedParticipants;
+			participants = personalEditor
+				? loadedParticipants.Where(item => item.Id == personalParticipationId || item.PlayerId.HasValue ||
+					!string.IsNullOrWhiteSpace(item.PlayerName)).ToList()
+				: loadedParticipants;
+			if (tournament is not null)
+			{
+				ShowFideRating = tournament.IsFide;
+				ShowFadaRating = tournament.NationalFederationId == FederationModel.FadaId;
+			}
 			games = loadedGames;
 			soloResults = loadedSoloResults;
 			var names = participants.Select(participant =>
-				string.Format(CultureInfo.CurrentUICulture, Text.GameParticipantFormat, participant.PlayerName,
+				string.Format(CultureInfo.CurrentUICulture, Text.GameParticipantFormat,
+					string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName,
 					participant.Club ?? Text.Unavailable, participant.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating)).ToList();
 			var duplicatedNames = names.GroupBy(name => name)
 				.Where(group => group.Count() > 1)
@@ -337,9 +374,13 @@ public partial class GamesViewModel : BaseViewModel
 				names[index] = string.Format(CultureInfo.CurrentUICulture, Text.GameDuplicateNameFormat, name, occurrence);
 			}
 			ParticipantNames = names;
-			PersonalParticipantNames = participants.Select(participant => participant.PlayerName).ToList();
-			FirstIndex = firstId.HasValue ? participants.FindIndex(item => item.Id == firstId.Value) : -1;
-			SecondIndex = secondId.HasValue ? participants.FindIndex(item => item.Id == secondId.Value) : -1;
+			var personalNames = participants.Select(participant => string.IsNullOrWhiteSpace(participant.PlayerName)
+				? Text.AnonymousOpponent : participant.PlayerName).ToList();
+			if (personalEditor)
+				personalNames.Add(Text.AnonymousOpponent);
+			PersonalParticipantNames = personalNames;
+			FirstIndex = firstAnonymous ? participants.Count : firstId.HasValue ? participants.FindIndex(item => item.Id == firstId.Value) : -1;
+			SecondIndex = secondAnonymous ? participants.Count : secondId.HasValue ? participants.FindIndex(item => item.Id == secondId.Value) : -1;
 			if (selectedParticipationId.HasValue)
 			{
 				var selectedIndex = participants.FindIndex(item => item.Id == selectedParticipationId.Value);
@@ -410,10 +451,11 @@ public partial class GamesViewModel : BaseViewModel
 
 	private string ParticipantName(uint id)
 	{
-		var index = participants.FindIndex(participant => participant.Id == id);
-		if (index < 0)
+		var participant = allParticipants.SingleOrDefault(item => item.Id == id);
+		if (participant is null)
 			throw new InvalidOperationException("A game references a missing participant.");
-		return ParticipantNames[index];
+		var index = participants.FindIndex(item => item.Id == id);
+		return index < 0 ? Text.AnonymousOpponent : ParticipantNames[index];
 	}
 
 	private void Select(uint id)
@@ -422,6 +464,30 @@ public partial class GamesViewModel : BaseViewModel
 		gameId = id;
 		FirstIndex = participants.FindIndex(item => item.Id == game.FirstParticipationId);
 		SecondIndex = participants.FindIndex(item => item.Id == game.SecondParticipationId);
+		if (IsPersonalResultEditor && personalParticipationId.HasValue)
+		{
+			var opponentId = game.FirstParticipationId == personalParticipationId.Value
+				? game.SecondParticipationId : game.FirstParticipationId;
+			var opponent = allParticipants.Single(item => item.Id == opponentId);
+			if (!opponent.PlayerId.HasValue && string.IsNullOrWhiteSpace(opponent.PlayerName))
+			{
+				anonymousOpponentId = opponent.Id;
+				var fide = opponent.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? string.Empty;
+				var fada = opponent.FadaRating?.ToString(CultureInfo.CurrentUICulture) ?? string.Empty;
+				if (game.FirstParticipationId == opponentId)
+				{
+					FirstIndex = participants.Count;
+					FirstAnonymousFide = fide;
+					FirstAnonymousFada = fada;
+				}
+				else
+				{
+					SecondIndex = participants.Count;
+					SecondAnonymousFide = fide;
+					SecondAnonymousFada = fada;
+				}
+			}
+		}
 		OutcomeIndex = (int?)game.Outcome ?? 0;
 		PlayedIndex = ToIndex(game.WasPlayed);
 		FideIndex = ToIndex(game.CountsForFide);
@@ -457,7 +523,11 @@ public partial class GamesViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.GamesLoadError);
 			return;
 		}
-		if (FirstIndex < 0 || FirstIndex >= participants.Count || SecondIndex < 0 || SecondIndex >= participants.Count ||
+		var personalEditor = IsNewPersonalGame || IsPersonalGameEditor;
+		var firstAnonymous = personalEditor && FirstIndex == participants.Count;
+		var secondAnonymous = personalEditor && SecondIndex == participants.Count;
+		if (FirstIndex < 0 || FirstIndex > participants.Count || SecondIndex < 0 || SecondIndex > participants.Count ||
+			(!personalEditor && (FirstIndex == participants.Count || SecondIndex == participants.Count)) ||
 			OutcomeIndex < 0 || OutcomeIndex >= OutcomeNames.Count || PlayedIndex < 0 || PlayedIndex > 2 ||
 			FideIndex < 0 || FideIndex > 2 || FadaIndex < 0 || FadaIndex > 2 || FirstIndex == SecondIndex)
 		{
@@ -465,8 +535,8 @@ public partial class GamesViewModel : BaseViewModel
 			return;
 		}
 		if (personalParticipationId.HasValue &&
-			participants[FirstIndex].Id != personalParticipationId.Value &&
-			participants[SecondIndex].Id != personalParticipationId.Value)
+			(firstAnonymous || participants[FirstIndex].Id != personalParticipationId.Value) &&
+			(secondAnonymous || participants[SecondIndex].Id != personalParticipationId.Value))
 		{
 			await alertService.ShowToastAsync(Text.GameInvalid);
 			return;
@@ -476,22 +546,42 @@ public partial class GamesViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.InvalidRoundNumber);
 			return;
 		}
+		int? fideRating = null;
+		int? fadaRating = null;
+		if ((firstAnonymous || secondAnonymous) &&
+			(!ValidateControls() ||
+			 !TryParseRating(firstAnonymous ? FirstAnonymousFide : SecondAnonymousFide, out fideRating) ||
+			 !TryParseRating(firstAnonymous ? FirstAnonymousFada : SecondAnonymousFada, out fadaRating)))
+		{
+			await alertService.ShowToastAsync(Text.GameInvalid);
+			return;
+		}
 		try
 		{
 			var targetRoundId = await GetTargetRoundIdAsync();
 			var game = new GameModel
 			{
 				Id = gameId ?? 0, TournamentId = tournamentId, RoundId = targetRoundId,
-				FirstParticipationId = participants[FirstIndex].Id,
-				SecondParticipationId = participants[SecondIndex].Id,
+				FirstParticipationId = firstAnonymous ? anonymousOpponentId ?? 0 : participants[FirstIndex].Id,
+				SecondParticipationId = secondAnonymous ? anonymousOpponentId ?? 0 : participants[SecondIndex].Id,
 				Outcome = OutcomeIndex == 0 ? null : (MatchOutcomeEnum)OutcomeIndex,
 				WasPlayed = FromIndex(PlayedIndex), FirstAbsent = FirstAbsent, SecondAbsent = SecondAbsent,
 				CountsForFide = FromIndex(FideIndex), CountsForFada = FromIndex(FadaIndex)
 			};
-			gameId = await gamesService.SaveAsync(game);
+			if (firstAnonymous || secondAnonymous)
+			{
+				gameId = await gamesService.SaveWithAnonymousOpponentAsync(game, personalParticipationId!.Value, fideRating, fadaRating);
+				anonymousOpponentId = firstAnonymous ? game.FirstParticipationId : game.SecondParticipationId;
+			}
+			else
+			{
+				gameId = await gamesService.SaveAsync(game);
+				anonymousOpponentId = null;
+			}
 			roundId = targetRoundId;
 			IsEditing = true;
 		}
+
 		catch (ArgumentException exception)
 		{
 			analyticsService.SendError(exception);
@@ -514,6 +604,17 @@ public partial class GamesViewModel : BaseViewModel
 			await ReturnToParticipationAsync();
 		else
 			await LoadAsync();
+	}
+
+	private bool TryParseRating(string? text, out int? rating)
+	{
+		rating = null;
+		if (string.IsNullOrWhiteSpace(text))
+			return true;
+		if (!int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentUICulture, out var value) || value < 0)
+			return false;
+		rating = value;
+		return true;
 	}
 
 	private async Task DeleteAsync()

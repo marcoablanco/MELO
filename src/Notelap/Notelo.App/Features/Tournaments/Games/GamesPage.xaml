@@ -35,6 +35,12 @@
 								   Description="{Static strings:Text.CreateGamePlayer}"
 								   VerticalOptions="Center" />
 				</Grid>
+				<VerticalStackLayout x:Name="StkFirstAnonymousRatings" Spacing="8">
+					<EntryControl x:Name="TxtFirstAnonymousFide" StyleType="Numeric" ValidationType="NonNegativeInteger"
+								  Hint="{Static strings:Text.FideRatingHint}" />
+					<EntryControl x:Name="TxtFirstAnonymousFada" StyleType="Numeric" ValidationType="NonNegativeInteger"
+								  Hint="{Static strings:Text.FadaRatingHint}" />
+				</VerticalStackLayout>
 				<ButtonControl x:Name="BtnPersonalSwap" StyleType="Icon"
 							   FontImage="{Static MaterialSymbols.SwapVert}"
 							   Description="{Static strings:Text.SwapGamePlayers}"
@@ -54,6 +60,12 @@
 								   Description="{Static strings:Text.CreateGamePlayer}"
 								   VerticalOptions="Center" />
 				</Grid>
+				<VerticalStackLayout x:Name="StkSecondAnonymousRatings" Spacing="8">
+					<EntryControl x:Name="TxtSecondAnonymousFide" StyleType="Numeric" ValidationType="NonNegativeInteger"
+								  Hint="{Static strings:Text.FideRatingHint}" />
+					<EntryControl x:Name="TxtSecondAnonymousFada" StyleType="Numeric" ValidationType="NonNegativeInteger"
+								  Hint="{Static strings:Text.FadaRatingHint}" />
+				</VerticalStackLayout>
 				<PickerControl x:Name="PckPersonalOutcome" Hint="{Static strings:Text.GameOutcome}" />
 				<PickerControl x:Name="PckPersonalPlayed" Hint="{Static strings:Text.GameWasPlayed}" />
 				<VerticalStackLayout x:Name="StkPersonalAbsences" Spacing="12">

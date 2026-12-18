@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+	<data name="AnonymousOpponent" xml:space="preserve"><value>Rival anónimo</value></data>
 	<data name="PersonalNoRounds" xml:space="preserve"><value>Este jugador aún no tiene rondas registradas.</value></data>
 	<data name="PersonalAddGame" xml:space="preserve"><value>Añadir partida</value></data>
 	<data name="PersonalGameFormat" xml:space="preserve"><value>contra {0}: {1}</value></data>
