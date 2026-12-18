@@ -40,12 +40,12 @@ pantallas, no el estado de su implementación.
    fuentes web automáticamente.
 7. Las compilaciones Android Debug y Release pasan. Se añadieron workflows de
    GitHub Actions para ejecutar tests y generar artefactos Android Release
-   firmados por canal, pero no se podrán generar hasta configurar los secretos
-   de la clave persistente. La política de privacidad, la revisión de
-   analíticas, las copias de seguridad y la preparación de la
+   firmados por canal. Los tests y la generación del artefacto preview han
+   pasado en GitHub. Se ha configurado la publicación de releases estables y
+   prereleases, pendiente de verificar en GitHub. La política de privacidad, la
+   revisión de analíticas, las copias de seguridad y la preparación de la
    ficha/declaración de Google Play siguen pendientes. Tampoco se ha verificado
-   una compilación firmada ni una compilación de iOS, por lo que la app aún no
-   está lista para publicar.
+   una compilación de iOS, por lo que la app aún no está lista para publicar.
 
 ## Features
 
@@ -323,9 +323,12 @@ deben poder revisarse y modificarse.
   permitir actualizaciones entre canales.
 - [x] Mantener Firebase y las tiendas fuera del flujo de CI; una futura
   distribución deberá reutilizar los artefactos ya generados.
-- [ ] Configurar y verificar la clave persistente de firma y los secretos
+- [ ] Verificar en GitHub la publicación de una prerelease desde `develop` y
+  una release estable desde `main`, cada una con su APK firmado.
+- [ ] Verificar la clave persistente de firma y los secretos
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`
-  y `ANDROID_KEY_PASSWORD` en GitHub Actions.
+  y `ANDROID_KEY_PASSWORD` en GitHub Actions. La compilación firmada terminó
+  correctamente, pero queda pendiente verificar la firma y las actualizaciones.
 - [ ] Ejecutar los workflows en GitHub y confirmar que las APK Release se
   instalan y actualizan entre `stable` y `preview`.
 

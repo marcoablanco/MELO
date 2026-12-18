@@ -18,7 +18,7 @@ on:
         required: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -77,10 +77,39 @@ jobs:
             --property:ApplicationDisplayVersion="$display_version" \
             --output artifacts/android
 
+      - name: Verify signed APK
+        run: |
+          shopt -s nullglob
+          apks=(artifacts/android/*-Signed.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one signed APK, found ${#apks[@]}" >&2
+            exit 1
+          fi
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [ -z "$apksigner" ]; then
+            echo "Android apksigner not found" >&2
+            exit 1
+          fi
+          "$apksigner" verify --verbose "${apks[0]}"
+
       - name: Upload signed Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: notelo-android-${{ inputs.channel }}
-          path: artifacts/android/*.apk
+          path: artifacts/android/*-Signed.apk
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          tag="android-${CHANNEL}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          args=(--target "$GITHUB_SHA" --title "Android ${CHANNEL} 1.0.${GITHUB_RUN_NUMBER}" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
+          if [ "$CHANNEL" = "preview" ]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+          gh release create "$tag" artifacts/android/*-Signed.apk "${args[@]}"

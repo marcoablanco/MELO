@@ -18,6 +18,8 @@ jobs:
     needs: tests
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/android-build.yml
+    permissions:
+      contents: write
     with:
       channel: ${{ github.ref_name == 'main' && 'stable' || 'preview' }}
     secrets: inherit

@@ -4,8 +4,13 @@
 reutilizable de pruebas y, si estas pasan, genera una APK Android Release
 firmada:
 
-- `main` publica el artefacto `notelo-android-stable`.
-- `develop` publica el artefacto `notelo-android-preview`.
+- `main` publica una release estable y el artefacto `notelo-android-stable`.
+- `develop` publica una prerelease y el artefacto `notelo-android-preview`.
+
+Cada ejecución crea una release con el APK firmado como archivo adjunto y una
+etiqueta `android-<canal>-<número de ejecución>-<intento>`. Las prereleases no
+se marcan como la última release estable. Los artefactos de Actions se
+conservan durante 90 días; las releases permanecen hasta que se eliminen.
 
 Ambas APK usan el mismo identificador de aplicación Android
 (`com.notelo.app`) y el mismo almacén de claves de Release, para que quienes
@@ -13,7 +18,8 @@ prueban la app puedan cambiar de canal mediante actualizaciones. El nombre de
 versión de Preview termina en `-preview`; el identificador de aplicación no
 cambia. El código de versión aumenta con el número de ejecución de CI.
 
-El workflow no genera APK Debug ni publica en Google Play o Firebase. Si más
+El workflow verifica la firma y solo sube el APK terminado en `-Signed.apk`.
+No publica en Google Play o Firebase. Si más
 adelante se configura Firebase, su workflow deberá descargar y distribuir uno
 de estos artefactos existentes, sin volver a compilar la APK.
 
