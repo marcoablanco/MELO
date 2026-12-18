@@ -74,6 +74,7 @@
 	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Automatic Elo calculations and pairings are not available yet. Ratings and K factors can be reviewed manually.</value></data>
 	<data name="NationalRatingUnavailable" xml:space="preserve"><value>National rating entry is not available for this federation yet.</value></data>
 	<data name="ParticipationSaveError" xml:space="preserve"><value>Participation could not be saved. Check required identifiers and ratings.</value></data>
+	<data name="ParticipationSavedNavigationError" xml:space="preserve"><value>The participation was saved, but the next screen could not be opened.</value></data>
 	<data name="ParticipationDuplicatePlayer" xml:space="preserve"><value>This player already participates in the tournament.</value></data>
 	<data name="MakeAnonymous" xml:space="preserve"><value>Unlink player</value></data>
 	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>Unlink this player? The participation and its results will be kept as anonymous.</value></data>

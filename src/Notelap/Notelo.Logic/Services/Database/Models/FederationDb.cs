@@ -4,9 +4,9 @@ using Notelo.Logic.Models;
 
 public class FederationDb
 {
-	public const uint FideId = 1;
+	public const uint FideId = FederationModel.FideId;
 	public const uint FadaId = FederationModel.FadaId;
-	public const uint FegaxaId = 3;
+	public const uint FegaxaId = FederationModel.FegaxaId;
 	public FederationDb()
 	{
 		Name = string.Empty;

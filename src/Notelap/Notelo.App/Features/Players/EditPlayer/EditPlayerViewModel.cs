@@ -7,7 +7,7 @@ using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
-using Notelo.Logic.Services.Federations;
+using Notelo.Logic.Services.Database.Exceptions;
 using Notelo.Logic.Services.Players;
 using ReactiveUI.SourceGenerators;
 
@@ -15,12 +15,10 @@ public partial class EditPlayerViewModel : BaseViewModel
 {
 	private readonly IAlertService alertService;
 	private readonly IAnalyticsService analyticsService;
-	private readonly IFederationsService federationsService;
 	private readonly INavigationService navigationService;
 	private readonly IPlayersService playersService;
-	private List<FederationModel> federations;
-	private List<PlayerIdentifierModel> identifiers;
 	private PlayerModel? originalPlayer;
+	private bool identifiersLoaded;
 	private uint? playerId;
 	private uint? tournamentId;
 
@@ -28,27 +26,19 @@ public partial class EditPlayerViewModel : BaseViewModel
 	{
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
-		federationsService = serviceProvider.GetRequiredService<IFederationsService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
 		playersService = serviceProvider.GetRequiredService<IPlayersService>();
-		federations = new List<FederationModel>();
-		identifiers = new List<PlayerIdentifierModel>();
-		FederationNames = new List<string>();
-		IdentifierNames = new List<string>();
+		FideIdentifier = string.Empty;
+		FadaIdentifier = string.Empty;
+		FegaxaIdentifier = string.Empty;
 		Name = string.Empty;
 		BirthYearText = string.Empty;
 		Gender = string.Empty;
 		Club = string.Empty;
 		FideKFactorText = "20";
-		IdentifierText = string.Empty;
-		SelectedFederationIndex = 0;
-		SelectedIdentifierIndex = -1;
-		IdentifiersDisplay = string.Empty;
 		IsCreating = true;
 		ForTournament = false;
 		SaveCommand = CreateCommand(SaveAsync);
-		AddIdentifierCommand = CreateCommand(AddIdentifierAsync);
-		RemoveIdentifierCommand = CreateCommand(RemoveIdentifierAsync);
 		CancelCommand = CreateCommand(navigationService.GoBackAsync);
 	}
 
@@ -68,22 +58,13 @@ public partial class EditPlayerViewModel : BaseViewModel
 	public partial string FideKFactorText { get; set; }
 
 	[Reactive]
-	public partial string IdentifierText { get; set; }
+	public partial string FideIdentifier { get; set; }
 
 	[Reactive]
-	public partial List<string> FederationNames { get; private set; }
+	public partial string FadaIdentifier { get; set; }
 
 	[Reactive]
-	public partial int SelectedFederationIndex { get; set; }
-
-	[Reactive]
-	public partial List<string> IdentifierNames { get; private set; }
-
-	[Reactive]
-	public partial int SelectedIdentifierIndex { get; set; }
-
-	[Reactive]
-	public partial string IdentifiersDisplay { get; private set; }
+	public partial string FegaxaIdentifier { get; set; }
 
 	[Reactive]
 	public partial bool IsCreating { get; private set; }
@@ -92,8 +73,6 @@ public partial class EditPlayerViewModel : BaseViewModel
 	public partial bool ForTournament { get; private set; }
 
 	public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> AddIdentifierCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> RemoveIdentifierCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> CancelCommand { get; }
 
 	public void SetData(uint? id, bool isForTournament, uint? tournamentId)
@@ -111,11 +90,9 @@ public partial class EditPlayerViewModel : BaseViewModel
 	public override async Task OnAppearingAsync()
 	{
 		await base.OnAppearingAsync();
+		identifiersLoaded = false;
 		try
 		{
-			federations = await federationsService.GetAllAsync();
-			FederationNames = new List<string> { Text.SelectFederation };
-			FederationNames.AddRange(federations.Select(federation => federation.Name));
 			if (playerId.HasValue)
 			{
 				originalPlayer = await playersService.GetAsync(playerId.Value);
@@ -124,18 +101,17 @@ public partial class EditPlayerViewModel : BaseViewModel
 				Gender = originalPlayer.Gender ?? string.Empty;
 				Club = originalPlayer.Club ?? string.Empty;
 				FideKFactorText = originalPlayer.FideKFactor.ToString(CultureInfo.CurrentUICulture);
-				identifiers = originalPlayer.Identifiers;
 			}
 			else
 			{
 				originalPlayer = null;
-				identifiers = new List<PlayerIdentifierModel>();
 			}
 
-			SelectedFederationIndex = 0;
-			IdentifierText = string.Empty;
-			SelectedIdentifierIndex = -1;
-			UpdateIdentifierDisplay();
+			var savedIdentifiers = originalPlayer?.Identifiers ?? new List<PlayerIdentifierModel>();
+			FideIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FideId);
+			FadaIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FadaId);
+			FegaxaIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FegaxaId);
+			identifiersLoaded = true;
 		}
 		catch (Exception exception)
 		{
@@ -149,9 +125,24 @@ public partial class EditPlayerViewModel : BaseViewModel
 		if (!ValidateControls())
 			return;
 
-		if (!await ConfirmDuplicateIdentifiersAsync())
+		if (!identifiersLoaded)
+		{
+			await alertService.ShowToastAsync(Text.LoadError);
+			return;
+		}
+
+		var identifiers = originalPlayer?.Identifiers
+			.Where(identifier => identifier.FederationId != FederationModel.FideId &&
+								 identifier.FederationId != FederationModel.FadaId &&
+								 identifier.FederationId != FederationModel.FegaxaId)
+			.ToList() ?? new List<PlayerIdentifierModel>();
+		AddIdentifier(identifiers, FederationModel.FideId, FideIdentifier);
+		AddIdentifier(identifiers, FederationModel.FadaId, FadaIdentifier);
+		AddIdentifier(identifiers, FederationModel.FegaxaId, FegaxaIdentifier);
+		if (!await ConfirmDuplicateIdentifiersAsync(identifiers))
 			return;
 
+		uint savedId;
 		try
 		{
 			var player = new PlayerModel
@@ -165,24 +156,37 @@ public partial class EditPlayerViewModel : BaseViewModel
 				IsFavorite = originalPlayer?.IsFavorite ?? false,
 				Identifiers = identifiers
 			};
-			var savedId = await playersService.SaveAsync(player);
+			savedId = await playersService.SaveAsync(player);
+			playerId = savedId;
+			player.Id = savedId;
+			originalPlayer = player;
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			if (exception is DbException { Error: DbErrorEnum.InUse })
+				await alertService.ShowToastAsync(Text.IdentifierInUse);
+			else
+				await alertService.ShowToastAsync(Text.SaveError);
+			return;
+		}
+
+		try
+		{
+			await navigationService.GoBackAsync();
 			if (ForTournament)
 				await navigationService.GoToEditParticipationAsync(tournamentId!.Value, null, savedId);
-			else
+			else if (IsCreating)
 				await navigationService.GoToPlayerDetailAsync(savedId);
 		}
 		catch (Exception exception)
 		{
 			analyticsService.SendError(exception);
-			if (exception is Notelo.Logic.Services.Database.Exceptions.DbException
-				{ Error: Notelo.Logic.Services.Database.Exceptions.DbErrorEnum.InUse })
-				await alertService.ShowToastAsync(Text.IdentifierInUse);
-			else
-				await alertService.ShowToastAsync(Text.SaveError);
+			await alertService.ShowToastAsync(Text.SavedNavigationError);
 		}
 	}
 
-	private async Task<bool> ConfirmDuplicateIdentifiersAsync()
+	private async Task<bool> ConfirmDuplicateIdentifiersAsync(List<PlayerIdentifierModel> identifiers)
 	{
 		try
 		{
@@ -194,6 +198,7 @@ public partial class EditPlayerViewModel : BaseViewModel
 					return await alertService.ShowConfirmationAsync(Text.DuplicateConfirmationTitle,
 						Text.DuplicateCandidates, Text.SavePlayer, Text.Cancel);
 				}
+
 			}
 			return true;
 		}
@@ -205,64 +210,15 @@ public partial class EditPlayerViewModel : BaseViewModel
 		}
 	}
 
-	private async Task AddIdentifierAsync()
+	private string GetIdentifier(List<PlayerIdentifierModel> identifiers, uint federationId)
 	{
-		if (SelectedFederationIndex <= 0 || SelectedFederationIndex > federations.Count)
-		{
-			await alertService.ShowToastAsync(Text.FederationRequired);
-			return;
-		}
-		if (IdentifierText.IsNullOrWhiteSpace())
-		{
-			await alertService.ShowToastAsync(Text.IdentifierRequired);
-			return;
-		}
-
-		var federation = federations[SelectedFederationIndex - 1];
-		var identifier = identifiers.SingleOrDefault(item => item.FederationId == federation.Id);
-		if (identifier is null)
-		{
-			identifiers.Add(new PlayerIdentifierModel
-			{
-				FederationId = federation.Id,
-				FederationName = federation.Name,
-				Identifier = IdentifierText.Trim()
-			});
-		}
-		else
-		{
-			identifier.Identifier = IdentifierText.Trim();
-		}
-		IdentifierText = string.Empty;
-		SelectedFederationIndex = 0;
-		SelectedIdentifierIndex = -1;
-		UpdateIdentifierDisplay();
+		return identifiers.SingleOrDefault(identifier => identifier.FederationId == federationId)?.Identifier ?? string.Empty;
 	}
 
-	private async Task RemoveIdentifierAsync()
+	private void AddIdentifier(List<PlayerIdentifierModel> identifiers, uint federationId, string value)
 	{
-		if (SelectedIdentifierIndex < 0 || SelectedIdentifierIndex >= identifiers.Count)
-		{
-			await alertService.ShowToastAsync(Text.SelectIdentifierFirst);
-			return;
-		}
-
-		identifiers.RemoveAt(SelectedIdentifierIndex);
-		SelectedIdentifierIndex = -1;
-		UpdateIdentifierDisplay();
-	}
-
-	private void UpdateIdentifierDisplay()
-	{
-		var items = identifiers.Select(identifier =>
-		{
-			var federationName = identifier.FederationName;
-			if (federationName.IsNullOrWhiteSpace())
-				federationName = federations.SingleOrDefault(item => item.Id == identifier.FederationId)?.Name;
-			return $"{federationName}: {identifier.Identifier}";
-		}).ToList();
-		IdentifierNames = items;
-		IdentifiersDisplay = items.Count == 0 ? Text.NoIdentifiers : string.Join(Environment.NewLine, items);
+		if (!value.IsNullOrWhiteSpace())
+			identifiers.Add(new PlayerIdentifierModel { FederationId = federationId, Identifier = value.Trim() });
 	}
 
 	private int? ParseOptionalInteger(string value)

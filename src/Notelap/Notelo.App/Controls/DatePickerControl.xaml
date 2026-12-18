@@ -5,7 +5,7 @@
 							   xmlns:strings="clr-namespace:Notelo.App.Controls.Strings"
 							   x:Class="Notelo.App.Controls.DatePickerControl"
 							   ContainerType="Outlined"
-							   ReserveSpaceForAssistiveLabels="False"
+							   ReserveSpaceForAssistiveLabels="True"
 							   ShowTrailingView="True"
 							   Stroke="{StaticResource SurfaceBorderColor}">
 	<inputLayout:SfTextInputLayout.ErrorLabelStyle>

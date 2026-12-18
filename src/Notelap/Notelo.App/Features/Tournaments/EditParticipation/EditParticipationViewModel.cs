@@ -143,6 +143,7 @@ public partial class EditParticipationViewModel : BaseViewModel
 			return;
 		}
 
+		uint savedId;
 		try
 		{
 			participation.PlayerName = PlayerName.Trim();
@@ -151,24 +152,41 @@ public partial class EditParticipationViewModel : BaseViewModel
 			participation.FadaRating = IsFadaRatingVisible ? ParseOptionalInteger(FadaRatingText) : participation.FadaRating;
 			participation.FideKFactor = ParseOptionalInteger(FideKFactorText);
 			participation.FadaKFactor = ParseOptionalInteger(FadaKFactorText);
-			var savedId = await participationsService.SaveAsync(participation);
-			await navigationService.GoToParticipationDetailAsync(tournamentId, savedId);
+			savedId = await participationsService.SaveAsync(participation);
+			participation.Id = savedId;
 		}
 		catch (ArgumentException exception)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.InvalidParticipation);
+			return;
 		}
 		catch (Notelo.Logic.Services.Database.Exceptions.DbException exception)
 			when (exception.Error == Notelo.Logic.Services.Database.Exceptions.DbErrorEnum.Duplicate)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationDuplicatePlayer);
+			return;
 		}
 		catch (Exception exception)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationSaveError);
+			return;
+		}
+
+		try
+		{
+			await navigationService.GoBackAsync();
+			if (participationId.HasValue && playerId.HasValue)
+				await navigationService.GoBackAsync();
+			if (IsCreating)
+				await navigationService.GoToParticipationDetailAsync(tournamentId, savedId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationSavedNavigationError);
 		}
 	}
 

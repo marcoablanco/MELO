@@ -23,6 +23,10 @@ namespace Notelo.App.Features.Tournaments.Strings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Text {
+
+        internal static string ParticipationSavedNavigationError {
+            get { return ResourceManager.GetString("ParticipationSavedNavigationError", resourceCulture); }
+        }
         
         private static global::System.Resources.ResourceManager resourceMan;
         

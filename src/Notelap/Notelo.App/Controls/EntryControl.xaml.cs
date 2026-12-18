@@ -22,7 +22,7 @@ public partial class EntryControl : IValidatableControl<string?>
 		Text = string.Empty;
 		Placeholder = string.Empty;
 
-		textChangedSubscription = this.WhenAnyValue(e => e.Text)
+		textChangedSubscription = TxtInput.WhenAnyValue(e => e.Text)
 									  .Subscribe(UpdateText);
 	}
 

@@ -74,6 +74,7 @@
 	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Los cálculos automáticos de Elo y los emparejamientos aún no están disponibles. Los Elo y factores K se pueden revisar manualmente.</value></data>
 	<data name="NationalRatingUnavailable" xml:space="preserve"><value>La introducción del Elo nacional aún no está disponible para esta federación.</value></data>
 	<data name="ParticipationSaveError" xml:space="preserve"><value>No se pudo guardar la participación. Revisa los identificadores y Elo obligatorios.</value></data>
+	<data name="ParticipationSavedNavigationError" xml:space="preserve"><value>La participación se ha guardado, pero no se ha podido abrir la siguiente pantalla.</value></data>
 	<data name="ParticipationDuplicatePlayer" xml:space="preserve"><value>Este jugador ya participa en el torneo.</value></data>
 	<data name="MakeAnonymous" xml:space="preserve"><value>Desvincular jugador</value></data>
 	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>¿Desvincular este jugador? La participación y sus resultados se conservarán como anónimos.</value></data>

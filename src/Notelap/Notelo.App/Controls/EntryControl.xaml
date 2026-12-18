@@ -3,7 +3,7 @@
 							   xmlns:inputLayout="clr-namespace:Syncfusion.Maui.Toolkit.TextInputLayout;assembly=Syncfusion.Maui.Toolkit"
 							   x:Class="Notelo.App.Controls.EntryControl"
 							   ContainerType="Outlined"
-							   ReserveSpaceForAssistiveLabels="False"
+							   ReserveSpaceForAssistiveLabels="True"
 							   Stroke="{StaticResource SurfaceBorderColor}">
 	<inputLayout:SfTextInputLayout.ErrorLabelStyle>
 		<inputLayout:LabelStyle TextColor="{StaticResource BadColor}" />
