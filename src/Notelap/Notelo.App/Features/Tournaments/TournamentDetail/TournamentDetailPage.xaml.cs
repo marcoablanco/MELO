@@ -18,19 +18,28 @@ public partial class TournamentDetailPage
 
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Name, page => page.LblName.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.Details, page => page.LblDetails.Text));
-		disposables.Add(this.Bind(ViewModel, vm => vm.SelectedParticipantIndex, page => page.PckParticipants.SelectedIndex));
-		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckParticipants.ItemsSource));
 		disposables.Add(this.Bind(ViewModel, vm => vm.SelectedFavoriteIndex, page => page.PckFavoritePlayers.SelectedIndex));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.FavoritePlayerNames,
 			page => page.PckFavoritePlayers.ItemsSource));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.EditCommand, page => page.BtnEdit.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenRoundsCommand, page => page.BtnRounds.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.DeleteCommand, page => page.BtnDelete.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchPlayerCommand, page => page.BtnSearchPlayer.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddAnonymousCommand, page => page.BtnAddAnonymous.Command));
-		disposables.Add(this.OneWayBind(ViewModel, vm => vm.OpenParticipationCommand, page => page.BtnOpenParticipation.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddFavoriteCommand, page => page.BtnAddFavorite.Command));
-		disposables.Add(ViewModel.WhenAnyValue(vm => vm.ParticipantNames)
-								 .Subscribe(names => LblNoParticipants.IsVisible = names.Count == 0,
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.Participants)
+								 .Subscribe(items =>
+								 {
+									 BindableLayout.SetItemsSource(LstParticipants, items);
+									 LblNoParticipants.IsVisible = items.Count == 0;
+								 },
+											analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.FavoritePlayerNames)
+								 .Subscribe(names =>
+								 {
+									 PckFavoritePlayers.IsVisible = names.Count > 0;
+									 BtnAddFavorite.IsVisible = names.Count > 0;
+								 },
 											analyticsService.SendError));
 	}
 }

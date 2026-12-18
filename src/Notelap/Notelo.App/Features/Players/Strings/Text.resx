@@ -24,6 +24,7 @@
 	<data name="SelectPlayerFirst" xml:space="preserve"><value>Select a player first.</value></data>
 	<data name="LoadError" xml:space="preserve"><value>Players could not be loaded.</value></data>
 	<data name="SaveError" xml:space="preserve"><value>Player could not be saved. Check the identifier and try again.</value></data>
+	<data name="SavedNavigationError" xml:space="preserve"><value>The player was saved, but the next screen could not be opened.</value></data>
 	<data name="DeleteError" xml:space="preserve"><value>Player could not be deleted.</value></data>
 	<data name="DeleteConfirm" xml:space="preserve"><value>Delete this player? Tournament entries and their results will be kept as anonymous.</value></data>
 	<data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
@@ -33,6 +34,9 @@
 	<data name="ClubHint" xml:space="preserve"><value>Club (optional)</value></data>
 	<data name="FideKHint" xml:space="preserve"><value>FIDE K factor</value></data>
 	<data name="IdentifierValueHint" xml:space="preserve"><value>Identifier value</value></data>
+	<data name="FideIdentifierHint" xml:space="preserve"><value>FIDE identifier (optional)</value></data>
+	<data name="FadaIdentifierHint" xml:space="preserve"><value>FADA identifier (optional)</value></data>
+	<data name="FegaxaIdentifierHint" xml:space="preserve"><value>FEGAXA identifier (optional)</value></data>
 	<data name="AddIdentifier" xml:space="preserve"><value>Add or update identifier</value></data>
 	<data name="RemoveIdentifier" xml:space="preserve"><value>Remove selected identifier</value></data>
 	<data name="Identifiers" xml:space="preserve"><value>Identifiers</value></data>

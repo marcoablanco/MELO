@@ -55,9 +55,7 @@ public partial class AnalyticsService : ReactiveObject, IAnalyticsService
 	public void TrackPage(string pageName)
 	{
 		if (UserConsent)
-			SendEvent(EventEnum.PageView, new Dictionary<string, string> { { "PageName", pageName } });
-		else
-			SendEvent(EventEnum.PageView);
+			insightsService.TrackPage(pageName);
 	}
 
 
@@ -81,7 +79,8 @@ public partial class AnalyticsService : ReactiveObject, IAnalyticsService
 
 	public void SendError(Exception exception, Dictionary<string, string>? properties)
 	{
-		insightsService.TrackError(exception, properties);
+		if (UserConsent)
+			insightsService.TrackError(exception, properties);
 		WriteLineLog($"Exception: {GetExceptionString(exception)}", properties);
 	}
 

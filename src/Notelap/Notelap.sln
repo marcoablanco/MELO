@@ -25,7 +25,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Copilot", "01.Copilot", 
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "02.GitHub", "02.GitHub", "{7C4AF145-1F65-4F9B-9F93-28420A3393D2}"
 	ProjectSection(SolutionItems) = preProject
-		..\..\.github\workflows\android-preview.yml = ..\..\.github\workflows\android-preview.yml
+		..\..\.github\workflows\README.md = ..\..\.github\workflows\README.md
+		..\..\.github\workflows\android-build.yml = ..\..\.github\workflows\android-build.yml
+		..\..\.github\workflows\android-tests.yml = ..\..\.github\workflows\android-tests.yml
+		..\..\.github\workflows\ci.yml = ..\..\.github\workflows\ci.yml
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "01.Tests", "01.Tests", "{B2A00003-0003-0003-0003-000000000003}"

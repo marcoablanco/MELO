@@ -8,10 +8,10 @@ using Notelo.App.Features.Tournaments.EditTournament;
 using Notelo.App.Features.Tournaments.Strings;
 using Notelo.App.Services.Alerts;
 using Notelo.App.Services.Navigation;
+using Notelo.Logic.AppConfiguration;
 using Notelo.Logic.Models;
 using Notelo.Logic.Services.Analytics;
 using Notelo.Logic.Services.Database.Exceptions;
-using Notelo.Logic.Services.Ratings;
 using Notelo.Logic.Services.Tournaments;
 using NSubstitute;
 using Xunit;
@@ -79,6 +79,27 @@ public class EditTournamentViewModelTests
 		fixture.ViewModel.SetGameDuration(15);
 		fixture.ViewModel.SetGameIncrement(10);
 		fixture.ViewModel.ChangeNationalFederation(FederationModel.FadaId);
+		Assert.Equal(15, fixture.ViewModel.NationalKFactor);
+	}
+
+	[Fact]
+	public void CreatingAfterEditingResetsCustomizedK()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetData(new TournamentModel
+		{
+			Id = 7,
+			NationalFederationId = FederationModel.FadaId,
+			NationalKFactor = 20,
+			GameDuration = TimeSpan.FromMinutes(90),
+			GameIncrement = TimeSpan.Zero
+		});
+		fixture.ViewModel.SetData(null);
+		fixture.ViewModel.NationalFederationId = FederationModel.FadaId;
+
+		fixture.ViewModel.SetGameDuration(15);
+		fixture.ViewModel.SetGameIncrement(10);
+
 		Assert.Equal(15, fixture.ViewModel.NationalKFactor);
 	}
 
@@ -249,10 +270,10 @@ public class EditTournamentViewModelTests
 			var analyticsService = Substitute.For<IAnalyticsService>();
 			Tournaments.SaveAsync(Arg.Any<TournamentModel>()).Returns(7u);
 			var services = new ServiceCollection()
+				.InitAppLogic("ratings-test.db", string.Empty)
 				.AddSingleton<ILogger<BaseViewModel>>(NullLogger<BaseViewModel>.Instance)
 				.AddSingleton(analyticsService)
 				.AddSingleton(Tournaments)
-				.AddSingleton<IRatingsService>(serviceProvider => new RatingsService(serviceProvider))
 				.AddSingleton(Navigation)
 				.AddSingleton(Alerts)
 				.BuildServiceProvider();

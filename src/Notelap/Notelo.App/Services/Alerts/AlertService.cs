@@ -26,4 +26,5 @@ public class AlertService : IAlertService
 	{
 		return mainThreadService.InvokeAsync(() => Shell.Current.DisplayAlertAsync(title, message, acceptText, cancelText));
 	}
+
 }

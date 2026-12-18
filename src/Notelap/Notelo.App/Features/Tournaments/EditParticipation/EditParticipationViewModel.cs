@@ -24,6 +24,9 @@ public partial class EditParticipationViewModel : BaseViewModel
 	private uint? playerId;
 	private TournamentModel? tournament;
 	private ParticipationModel? participation;
+	private bool returnToCaller;
+	private bool returnThroughSearch;
+	private Action<uint>? onSelected;
 
 	public EditParticipationViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
@@ -85,7 +88,8 @@ public partial class EditParticipationViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> SaveCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> CancelCommand { get; }
 
-	public void SetData(uint id, uint? participation, uint? player)
+	public void SetData(uint id, uint? participation, uint? player, bool returnAfterSave = false,
+		bool returnFromSearch = false, Action<uint>? onSaved = null)
 	{
 		if (id == 0)
 			throw new ArgumentOutOfRangeException(nameof(id));
@@ -96,6 +100,9 @@ public partial class EditParticipationViewModel : BaseViewModel
 		tournamentId = id;
 		participationId = participation;
 		playerId = player;
+		returnToCaller = returnAfterSave;
+		returnThroughSearch = returnFromSearch;
+		onSelected = onSaved;
 		IsCreating = !participation.HasValue;
 		Title = IsCreating ? Text.CreateParticipationTitle : Text.EditParticipationTitle;
 	}
@@ -121,8 +128,9 @@ public partial class EditParticipationViewModel : BaseViewModel
 			FideKFactorText = Format(participation.FideKFactor);
 			FadaKFactorText = Format(participation.FadaKFactor);
 			IsPlayerNameEditable = !participation.PlayerId.HasValue;
-			IsFideRatingVisible = tournament.IsFide;
-			IsFadaRatingVisible = tournament.NationalFederationId == FederationModel.FadaId;
+			IsFideRatingVisible = true;
+			IsFadaRatingVisible = !tournament.NationalFederationId.HasValue ||
+								  tournament.NationalFederationId == FederationModel.FadaId;
 			IsNationalRatingUnavailable = tournament.NationalFederationId.HasValue &&
 										  tournament.NationalFederationId != FederationModel.FadaId;
 		}
@@ -143,32 +151,53 @@ public partial class EditParticipationViewModel : BaseViewModel
 			return;
 		}
 
+		uint savedId;
 		try
 		{
 			participation.PlayerName = PlayerName.Trim();
 			participation.Club = Normalize(Club);
 			participation.FideRating = IsFideRatingVisible ? ParseOptionalInteger(FideRatingText) : participation.FideRating;
 			participation.FadaRating = IsFadaRatingVisible ? ParseOptionalInteger(FadaRatingText) : participation.FadaRating;
-			participation.FideKFactor = ParseOptionalInteger(FideKFactorText);
-			participation.FadaKFactor = ParseOptionalInteger(FadaKFactorText);
-			var savedId = await participationsService.SaveAsync(participation);
-			await navigationService.GoToParticipationDetailAsync(tournamentId, savedId);
+			participation.FideKFactor = IsFideRatingVisible ? ParseOptionalInteger(FideKFactorText) : participation.FideKFactor;
+			participation.FadaKFactor = IsFadaRatingVisible ? ParseOptionalInteger(FadaKFactorText) : participation.FadaKFactor;
+			savedId = await participationsService.SaveAsync(participation);
+			participation.Id = savedId;
 		}
 		catch (ArgumentException exception)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.InvalidParticipation);
+			return;
 		}
 		catch (Notelo.Logic.Services.Database.Exceptions.DbException exception)
 			when (exception.Error == Notelo.Logic.Services.Database.Exceptions.DbErrorEnum.Duplicate)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationDuplicatePlayer);
+			return;
 		}
 		catch (Exception exception)
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationSaveError);
+			return;
+		}
+
+		try
+		{
+			onSelected?.Invoke(savedId);
+			await navigationService.GoBackAsync();
+			if (returnThroughSearch)
+				await navigationService.GoBackAsync();
+			if (participationId.HasValue && playerId.HasValue)
+				await navigationService.GoBackAsync();
+			if (IsCreating && !returnToCaller)
+				await navigationService.GoToParticipationDetailAsync(tournamentId, savedId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationSavedNavigationError);
 		}
 	}
 

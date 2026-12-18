@@ -1,0 +1,127 @@
+<BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
+				 xmlns:feature="clr-namespace:Notelo.App.Features.Tournaments.Games"
+				 xmlns:rounds="clr-namespace:Notelo.App.Features.Tournaments.Rounds"
+				 xmlns:strings="clr-namespace:Notelo.App.Features.Tournaments.Strings"
+				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+				 x:Class="Notelo.App.Features.Tournaments.Games.GamesPage"
+				 x:TypeArguments="feature:GamesViewModel"
+				 Title="{x:Static strings:Text.GamesTitle}">
+	<ScrollView>
+		<VerticalStackLayout Padding="24" Spacing="12">
+			<Grid x:Name="GridRoundHeader" ColumnDefinitions="*,96" ColumnSpacing="12">
+				<LabelControl StyleType="Title"
+							  Text="{Static strings:Text.RoundLabel}"
+							  VerticalOptions="Center" />
+				<EntryControl x:Name="TxtPersonalRound" StyleType="Numeric"
+							  Grid.Column="1"
+							  Hint="{Static strings:Text.RoundLabel}"
+							  ReserveSpaceForAssistiveLabels="False"
+							  VerticalOptions="Center" />
+			</Grid>
+			<ButtonControl x:Name="BtnPersonalRetry" StyleType="Secondary" Text="{Static strings:Text.RetryRounds}" />
+			<VerticalStackLayout x:Name="StkPersonalGame" Spacing="12">
+				<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+					<PickerControl x:Name="PckPersonalFirst"
+								   Hint="{Static strings:Text.GameFirst}"
+								   ReserveSpaceForAssistiveLabels="False" />
+					<ButtonControl x:Name="BtnSearchFirst" StyleType="Icon"
+								   Grid.Column="1"
+								   FontImage="{Static MaterialSymbols.PersonSearch}"
+								   Description="{Static strings:Text.SearchGamePlayer}"
+								   VerticalOptions="Center" />
+					<ButtonControl x:Name="BtnCreateFirst" StyleType="Icon"
+								   Grid.Column="2"
+								   FontImage="{Static MaterialSymbols.PersonAdd}"
+								   Description="{Static strings:Text.CreateGamePlayer}"
+								   VerticalOptions="Center" />
+				</Grid>
+				<ButtonControl x:Name="BtnPersonalSwap" StyleType="Icon"
+							   FontImage="{Static MaterialSymbols.SwapVert}"
+							   Description="{Static strings:Text.SwapGamePlayers}"
+							   HorizontalOptions="Center" />
+				<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+					<PickerControl x:Name="PckPersonalSecond"
+								   Hint="{Static strings:Text.GameSecond}"
+								   ReserveSpaceForAssistiveLabels="False" />
+					<ButtonControl x:Name="BtnSearchSecond" StyleType="Icon"
+								   Grid.Column="1"
+								   FontImage="{Static MaterialSymbols.PersonSearch}"
+								   Description="{Static strings:Text.SearchGamePlayer}"
+								   VerticalOptions="Center" />
+					<ButtonControl x:Name="BtnCreateSecond" StyleType="Icon"
+								   Grid.Column="2"
+								   FontImage="{Static MaterialSymbols.PersonAdd}"
+								   Description="{Static strings:Text.CreateGamePlayer}"
+								   VerticalOptions="Center" />
+				</Grid>
+				<PickerControl x:Name="PckPersonalOutcome" Hint="{Static strings:Text.GameOutcome}" />
+				<PickerControl x:Name="PckPersonalPlayed" Hint="{Static strings:Text.GameWasPlayed}" />
+				<VerticalStackLayout x:Name="StkPersonalAbsences" Spacing="12">
+					<Grid ColumnDefinitions="*,Auto">
+						<LabelControl Text="{Static strings:Text.GameFirstAbsent}" />
+						<Switch x:Name="SwtPersonalFirstAbsent" Grid.Column="1" />
+					</Grid>
+					<Grid ColumnDefinitions="*,Auto">
+						<LabelControl Text="{Static strings:Text.GameSecondAbsent}" />
+						<Switch x:Name="SwtPersonalSecondAbsent" Grid.Column="1" />
+					</Grid>
+				</VerticalStackLayout>
+				<Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+					<ButtonControl x:Name="BtnPersonalCancel" StyleType="Secondary"
+								   Text="{Static strings:Text.Cancel}" />
+					<ButtonControl x:Name="BtnPersonalSave" Grid.Column="1"
+								   Text="{Static strings:Text.SaveGame}" />
+				</Grid>
+				<ButtonControl x:Name="BtnPersonalDelete" StyleType="Secondary"
+							   Text="{Static strings:Text.DeleteGame}" />
+			</VerticalStackLayout>
+			<VerticalStackLayout x:Name="StkExistingGames" Spacing="12">
+			<LabelControl x:Name="LblTitle" StyleType="Title" Text="{Static strings:Text.GamesTitle}" />
+			<LabelControl x:Name="LblPersonalEstimate" StyleType="Secondary" />
+			<LabelControl x:Name="LblGamesDescription" Text="{Static strings:Text.GamesDescription}" />
+			<LabelControl x:Name="LblEmpty" Text="{Static strings:Text.NoGames}" />
+			<ButtonControl x:Name="BtnRetry" StyleType="Secondary" Text="{Static strings:Text.RetryRounds}" />
+			<VerticalStackLayout x:Name="LstGames" Spacing="8">
+				<BindableLayout.ItemTemplate><DataTemplate><rounds:RoundControl /></DataTemplate></BindableLayout.ItemTemplate>
+			</VerticalStackLayout>
+			<LabelControl x:Name="LblPersonalWhite" />
+			<PickerControl x:Name="PckFirst" Hint="{Static strings:Text.GameFirst}" />
+			<LabelControl x:Name="LblPersonalBlack" />
+			<PickerControl x:Name="PckSecond" Hint="{Static strings:Text.GameSecond}" />
+			<ButtonControl x:Name="BtnSwapColors" StyleType="Secondary" />
+			<ButtonControl x:Name="BtnAddPlayer" StyleType="Secondary" Text="{Static strings:Text.SearchPlayer}" />
+			<ButtonControl x:Name="BtnAddAnonymous" StyleType="Secondary" Text="{Static strings:Text.AddAnonymousParticipant}" />
+			<PickerControl x:Name="PckOutcome" Hint="{Static strings:Text.GameOutcome}" />
+			<EntryControl x:Name="TxtRoundNumber" StyleType="Numeric" Hint="{Static strings:Text.RoundNumber}" />
+			<ButtonControl x:Name="BtnAdvanced" StyleType="Secondary" />
+			<VerticalStackLayout x:Name="StkAdvanced" Spacing="12">
+				<PickerControl x:Name="PckPlayed" Hint="{Static strings:Text.GameWasPlayed}" />
+				<Grid ColumnDefinitions="*,Auto"><LabelControl Text="{Static strings:Text.GameFirstAbsent}" /><Switch x:Name="SwtFirstAbsent" Grid.Column="1" /></Grid>
+				<Grid ColumnDefinitions="*,Auto"><LabelControl Text="{Static strings:Text.GameSecondAbsent}" /><Switch x:Name="SwtSecondAbsent" Grid.Column="1" /></Grid>
+				<PickerControl x:Name="PckFide" Hint="{Static strings:Text.GameFideOverride}" />
+				<PickerControl x:Name="PckFada" Hint="{Static strings:Text.GameFadaOverride}" />
+			</VerticalStackLayout>
+			<ButtonControl x:Name="BtnSave" Text="{Static strings:Text.SaveGame}" />
+			<ButtonControl x:Name="BtnNew" StyleType="Secondary" Text="{Static strings:Text.NewGame}" />
+			<ButtonControl x:Name="BtnDelete" StyleType="Secondary" Text="{Static strings:Text.DeleteGame}" />
+			</VerticalStackLayout>
+			<VerticalStackLayout x:Name="StkSolo" Spacing="12">
+				<LabelControl StyleType="Bold" Text="{Static strings:Text.SoloTitle}" />
+				<LabelControl Text="{Static strings:Text.SoloDescription}" />
+				<VerticalStackLayout x:Name="LstSolo" Spacing="8">
+					<BindableLayout.ItemTemplate><DataTemplate><rounds:RoundControl /></DataTemplate></BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+				<PickerControl x:Name="PckSoloParticipant" Hint="{Static strings:Text.SoloParticipant}" />
+				<PickerControl x:Name="PckSoloType" Hint="{Static strings:Text.SoloType}" />
+				<EntryControl x:Name="TxtSoloPoints" Hint="{Static strings:Text.SoloPoints}" />
+				<EntryControl x:Name="TxtSoloReason" Hint="{Static strings:Text.SoloReason}" />
+				<PickerControl x:Name="PckSoloPlayed" Hint="{Static strings:Text.GameWasPlayed}" />
+				<Grid ColumnDefinitions="*,Auto"><LabelControl Text="{Static strings:Text.SoloAbsent}" /><Switch x:Name="SwtSoloAbsent" Grid.Column="1" /></Grid>
+				<ButtonControl x:Name="BtnSaveSolo" Text="{Static strings:Text.SaveSolo}" />
+				<ButtonControl x:Name="BtnNewSolo" StyleType="Secondary" Text="{Static strings:Text.NewSolo}" />
+				<ButtonControl x:Name="BtnDeleteSolo" StyleType="Secondary" Text="{Static strings:Text.DeleteSolo}" />
+				<ButtonControl x:Name="BtnCancelSolo" StyleType="Secondary" Text="{Static strings:Text.Cancel}" />
+			</VerticalStackLayout>
+		</VerticalStackLayout>
+	</ScrollView>
+</BaseContentPage>

@@ -7,6 +7,8 @@ public class Routes
 	public const string SearchTournament = "SearchTournamentPage";
 	public const string EditTournament = "EditTournamentPage";
 	public const string TournamentDetail = "TournamentDetailPage";
+	public const string Rounds = "RoundsPage";
+	public const string Games = "GamesPage";
 	public const string ParticipationDetail = "ParticipationDetailPage";
 	public const string EditParticipation = "EditParticipationPage";
 	public const string SearchPlayer = "SearchPlayerPage";

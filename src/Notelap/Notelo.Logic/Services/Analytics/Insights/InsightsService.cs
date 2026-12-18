@@ -22,6 +22,11 @@ public class InsightsService : IInsightsService, IDisposable
 		telemetryClient.TrackEvent(name, properties);
 	}
 
+	public void TrackPage(string pageName, Dictionary<string, string>? properties = null)
+	{
+		telemetryClient.TrackTrace($"Page: {pageName}", properties);
+	}
+
 	public void TrackError(Exception exception, Dictionary<string, string>? properties = null)
 	{
 		telemetryClient.TrackException(exception, properties);

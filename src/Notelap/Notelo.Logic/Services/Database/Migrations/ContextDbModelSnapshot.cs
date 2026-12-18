@@ -221,6 +221,15 @@ partial class ContextDbModelSnapshot : ModelSnapshot
                 b.Property<decimal?>("ByePoints")
                     .HasColumnType("TEXT");
 
+                b.Property<string>("ByeReason")
+                    .HasColumnType("TEXT");
+
+                b.Property<bool?>("ByeWasPlayed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool?>("ByeAbsent")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("ByeType")
                     .HasColumnType("TEXT");
 

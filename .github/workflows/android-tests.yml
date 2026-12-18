@@ -1,0 +1,25 @@
+name: Android tests
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Run Logic tests
+        run: dotnet test src/Notelap/Notelo.Logic.Tests/Notelo.Logic.Tests.csproj --configuration Release
+
+      - name: Run App tests
+        run: dotnet test src/Notelap/Notelo.App.Tests/Notelo.App.Tests.csproj --configuration Release

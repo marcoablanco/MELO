@@ -34,9 +34,8 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		Name = string.Empty;
 		Details = string.Empty;
-		ParticipantNames = new List<string>();
+		Participants = new List<ParticipantUIModel>();
 		FavoritePlayerNames = new List<string>();
-		SelectedParticipantIndex = -1;
 		SelectedFavoriteIndex = -1;
 		participants = new List<ParticipationModel>();
 		favoritePlayers = new List<PlayerModel>();
@@ -44,8 +43,9 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		DeleteCommand = CreateCommand(DeleteAsync);
 		SearchPlayerCommand = CreateCommand(SearchPlayerAsync);
 		AddAnonymousCommand = CreateCommand(AddAnonymousAsync);
-		OpenParticipationCommand = CreateCommand(OpenParticipationAsync);
+		OpenParticipationCommand = CreateCommand<uint>(OpenParticipationAsync);
 		AddFavoriteCommand = CreateCommand(AddFavoriteAsync);
+		OpenRoundsCommand = CreateCommand(OpenRoundsAsync);
 	}
 
 	[Reactive]
@@ -55,10 +55,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	public partial string Details { get; private set; }
 
 	[Reactive]
-	public partial List<string> ParticipantNames { get; private set; }
-
-	[Reactive]
-	public partial int SelectedParticipantIndex { get; set; }
+	public partial List<ParticipantUIModel> Participants { get; private set; }
 
 	[Reactive]
 	public partial List<string> FavoritePlayerNames { get; private set; }
@@ -70,8 +67,9 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> DeleteCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> SearchPlayerCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddAnonymousCommand { get; }
-	public ReactiveCommand<RxVoid, RxVoid> OpenParticipationCommand { get; }
+	public ReactiveCommand<uint, RxVoid> OpenParticipationCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddFavoriteCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> OpenRoundsCommand { get; }
 
 	public void SetData(uint id)
 	{
@@ -106,8 +104,9 @@ public partial class TournamentDetailViewModel : BaseViewModel
 				tournament.GameIncrement?.TotalSeconds.ToString("0.#", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
 				tournament.NationalKFactor?.ToString(CultureInfo.CurrentUICulture) ?? Text.Unavailable);
 			participants = await participationsService.GetAllAsync(tournamentId);
-			ParticipantNames = participants.Select(FormatParticipant).ToList();
-			SelectedParticipantIndex = -1;
+			Participants = participants.Select(participant =>
+				new ParticipantUIModel(participant.Id, participant.PlayerName, FormatParticipant(participant),
+					OpenParticipationCommand)).ToList();
 			favoritePlayers = (await playersService.SearchAsync(null))
 				.Where(player => player.IsFavorite &&
 					participants.All(participation => participation.PlayerId != player.Id))
@@ -119,7 +118,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		{
 			tournament = null;
 			participants = new List<ParticipationModel>();
-			ParticipantNames = new List<string>();
+			Participants = new List<ParticipantUIModel>();
 			favoritePlayers = new List<PlayerModel>();
 			FavoritePlayerNames = new List<string>();
 			analyticsService.SendError(exception);
@@ -130,11 +129,10 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	private string FormatParticipant(ParticipationModel participation)
 	{
 		return string.Format(CultureInfo.CurrentUICulture, Text.ParticipantFormat,
-			participation.PlayerName,
 			participation.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
+			participation.FideRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange,
 			participation.FadaRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
-			participation.FideRatingChange?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange,
-			participation.FadaRatingChange?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange);
+			participation.FadaRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange);
 	}
 
 	private async Task EditAsync()
@@ -144,6 +142,7 @@ public partial class TournamentDetailViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.TournamentLoadError);
 			return;
 		}
+
 		try
 		{
 			await navigationService.GoToEditTournamentAsync(tournament);
@@ -152,6 +151,19 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		{
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.TournamentLoadError);
+		}
+	}
+
+	private async Task OpenRoundsAsync()
+	{
+		try
+		{
+			await navigationService.GoToRoundsAsync(tournamentId);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.RoundsLoadError);
 		}
 	}
 
@@ -181,16 +193,11 @@ public partial class TournamentDetailViewModel : BaseViewModel
 		}
 	}
 
-	private async Task OpenParticipationAsync()
+	private async Task OpenParticipationAsync(uint participationId)
 	{
-		if (SelectedParticipantIndex < 0 || SelectedParticipantIndex >= participants.Count)
-		{
-			await alertService.ShowToastAsync(Text.SelectParticipantFirst);
-			return;
-		}
 		try
 		{
-			await navigationService.GoToParticipationDetailAsync(tournamentId, participants[SelectedParticipantIndex].Id);
+			await navigationService.GoToParticipationDetailAsync(tournamentId, participationId);
 		}
 		catch (Exception exception)
 		{

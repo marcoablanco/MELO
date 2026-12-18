@@ -10,6 +10,9 @@ using Notelo.Logic.Services.Downloads;
 using Notelo.Logic.Services.Federations;
 using Notelo.Logic.Services.Players;
 using Notelo.Logic.Services.Ratings;
+using Notelo.Logic.Services.Ratings.Fada;
+using Notelo.Logic.Services.Ratings.Fegaxa;
+using Notelo.Logic.Services.Ratings.Fide;
 using Notelo.Logic.Services.Settings;
 using Notelo.Logic.Services.Tournaments;
 using System.Diagnostics.CodeAnalysis;
@@ -44,9 +47,19 @@ public static class AppBootstrapper
 			.AddSingleton<IFederationsService>(s => new FederationsService(s))
 			.AddSingleton<ITournamentsRepository>(s => new TournamentsRepository(s))
 			.AddSingleton<ITournamentsService>(s => new TournamentsService(s))
+			.AddSingleton<IRoundsRepository>(s => new RoundsRepository(s))
+			.AddSingleton<IRoundsService>(s => new RoundsService(s))
+			.AddSingleton<IGamesRepository>(s => new GamesRepository(s))
+			.AddSingleton<IGamesService>(s => new GamesService(s))
+			.AddSingleton<IRoundResultsWithoutOpponentRepository>(s => new RoundResultsWithoutOpponentRepository(s))
+			.AddSingleton<IRoundResultsWithoutOpponentService>(s => new RoundResultsWithoutOpponentService(s))
 			.AddSingleton<ITournamentParticipationsRepository>(s => new TournamentParticipationsRepository(s))
+			.AddSingleton<ITournamentRatingsRepository>(s => new TournamentRatingsRepository(s))
+			.AddSingleton<TournamentRatingsService>(s => new TournamentRatingsService(s))
 			.AddSingleton<ITournamentParticipationsService>(s => new TournamentParticipationsService(s))
-			.AddSingleton<IRatingsService>(s => new RatingsService(s))
+			.AddSingleton<IFadaRatingsService>(s => new FadaRatingsService(s))
+			.AddSingleton<IFideRatingsService>(s => new FideRatingsService(s))
+			.AddSingleton<IFegaxaRatingsService>(s => new FegaxaRatingsService(s))
 			.AddSingleton(s => new HttpClient())
 			.AddSingleton<IChessResultsService>(s => new ChessResultsService(s));
 	}

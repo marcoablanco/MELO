@@ -23,6 +23,7 @@
 	<data name="DuplicateCandidates" xml:space="preserve"><value>Varios jugadores usan este identificador. Revisa los candidatos; los registros no se fusionan.</value></data>
 	<data name="SelectPlayerFirst" xml:space="preserve"><value>Selecciona primero un jugador.</value></data>
 	<data name="LoadError" xml:space="preserve"><value>No se pudieron cargar los jugadores.</value></data>
+	<data name="SavedNavigationError" xml:space="preserve"><value>El jugador se ha guardado, pero no se ha podido abrir la siguiente pantalla.</value></data>
 	<data name="SaveError" xml:space="preserve"><value>No se pudo guardar el jugador. Revisa el identificador e inténtalo de nuevo.</value></data>
 	<data name="DeleteError" xml:space="preserve"><value>No se pudo eliminar el jugador.</value></data>
 	<data name="DeleteConfirm" xml:space="preserve"><value>¿Eliminar este jugador? Sus participaciones y resultados se conservarán como anónimos.</value></data>
@@ -33,6 +34,9 @@
 	<data name="ClubHint" xml:space="preserve"><value>Club (opcional)</value></data>
 	<data name="FideKHint" xml:space="preserve"><value>Factor K FIDE</value></data>
 	<data name="IdentifierValueHint" xml:space="preserve"><value>Valor del identificador</value></data>
+	<data name="FideIdentifierHint" xml:space="preserve"><value>Identificador FIDE (opcional)</value></data>
+	<data name="FadaIdentifierHint" xml:space="preserve"><value>Identificador FADA (opcional)</value></data>
+	<data name="FegaxaIdentifierHint" xml:space="preserve"><value>Identificador FEGAXA (opcional)</value></data>
 	<data name="AddIdentifier" xml:space="preserve"><value>Añadir o actualizar identificador</value></data>
 	<data name="RemoveIdentifier" xml:space="preserve"><value>Eliminar identificador seleccionado</value></data>
 	<data name="Identifiers" xml:space="preserve"><value>Identificadores</value></data>

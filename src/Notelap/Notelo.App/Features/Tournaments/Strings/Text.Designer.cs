@@ -23,6 +23,121 @@ namespace Notelo.App.Features.Tournaments.Strings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Text {
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a Add game.
+        /// </summary>
+        internal static string PersonalAddGame {
+            get {
+                return ResourceManager.GetString("PersonalAddGame", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No rounds recorded for this player yet..
+        /// </summary>
+        internal static string PersonalNoRounds {
+            get {
+                return ResourceManager.GetString("PersonalNoRounds", resourceCulture);
+            }
+        }
+
+        internal static string PersonalGameFormat { get { return ResourceManager.GetString("PersonalGameFormat", resourceCulture); } }
+        internal static string PersonalRoundFormat { get { return ResourceManager.GetString("PersonalRoundFormat", resourceCulture); } }
+        internal static string PersonalEstimateFormat { get { return ResourceManager.GetString("PersonalEstimateFormat", resourceCulture); } }
+        internal static string PersonalFideNotCalculated { get { return ResourceManager.GetString("PersonalFideNotCalculated", resourceCulture); } }
+        internal static string PersonalFadaNotCalculated { get { return ResourceManager.GetString("PersonalFadaNotCalculated", resourceCulture); } }
+        internal static string SoloTitle { get { return ResourceManager.GetString("SoloTitle", resourceCulture); } }
+        internal static string SoloDescription { get { return ResourceManager.GetString("SoloDescription", resourceCulture); } }
+        internal static string SoloParticipant { get { return ResourceManager.GetString("SoloParticipant", resourceCulture); } }
+        internal static string SoloType { get { return ResourceManager.GetString("SoloType", resourceCulture); } }
+        internal static string SoloAssigned { get { return ResourceManager.GetString("SoloAssigned", resourceCulture); } }
+        internal static string SoloRequested { get { return ResourceManager.GetString("SoloRequested", resourceCulture); } }
+        internal static string SoloRest { get { return ResourceManager.GetString("SoloRest", resourceCulture); } }
+        internal static string SoloNoPoints { get { return ResourceManager.GetString("SoloNoPoints", resourceCulture); } }
+        internal static string SoloForfeit { get { return ResourceManager.GetString("SoloForfeit", resourceCulture); } }
+        internal static string SoloPoints { get { return ResourceManager.GetString("SoloPoints", resourceCulture); } }
+        internal static string SoloReason { get { return ResourceManager.GetString("SoloReason", resourceCulture); } }
+        internal static string SoloAbsent { get { return ResourceManager.GetString("SoloAbsent", resourceCulture); } }
+        internal static string SoloFormat { get { return ResourceManager.GetString("SoloFormat", resourceCulture); } }
+        internal static string SaveSolo { get { return ResourceManager.GetString("SaveSolo", resourceCulture); } }
+        internal static string NewSolo { get { return ResourceManager.GetString("NewSolo", resourceCulture); } }
+        internal static string DeleteSolo { get { return ResourceManager.GetString("DeleteSolo", resourceCulture); } }
+        internal static string DeleteSoloConfirmation { get { return ResourceManager.GetString("DeleteSoloConfirmation", resourceCulture); } }
+        internal static string SoloInvalid { get { return ResourceManager.GetString("SoloInvalid", resourceCulture); } }
+        internal static string SoloDuplicate { get { return ResourceManager.GetString("SoloDuplicate", resourceCulture); } }
+        internal static string SoloSaveError { get { return ResourceManager.GetString("SoloSaveError", resourceCulture); } }
+        internal static string SoloDeleteError { get { return ResourceManager.GetString("SoloDeleteError", resourceCulture); } }
+        internal static string OpenGames { get { return ResourceManager.GetString("OpenGames", resourceCulture); } }
+        internal static string GamesTitle { get { return ResourceManager.GetString("GamesTitle", resourceCulture); } }
+        internal static string GamesDescription { get { return ResourceManager.GetString("GamesDescription", resourceCulture); } }
+        internal static string NoGames { get { return ResourceManager.GetString("NoGames", resourceCulture); } }
+        internal static string GameParticipantFormat { get { return ResourceManager.GetString("GameParticipantFormat", resourceCulture); } }
+        internal static string GameDuplicateNameFormat { get { return ResourceManager.GetString("GameDuplicateNameFormat", resourceCulture); } }
+        internal static string GamePairFormat { get { return ResourceManager.GetString("GamePairFormat", resourceCulture); } }
+        internal static string GameFirst { get { return ResourceManager.GetString("GameFirst", resourceCulture); } }
+        internal static string GameSecond { get { return ResourceManager.GetString("GameSecond", resourceCulture); } }
+        internal static string SearchGamePlayer { get { return ResourceManager.GetString("SearchGamePlayer", resourceCulture); } }
+        internal static string CreateGamePlayer { get { return ResourceManager.GetString("CreateGamePlayer", resourceCulture); } }
+        internal static string SwapGamePlayers { get { return ResourceManager.GetString("SwapGamePlayers", resourceCulture); } }
+        internal static string RoundLabel { get { return ResourceManager.GetString("RoundLabel", resourceCulture); } }
+        internal static string GameColorPlayer { get { return ResourceManager.GetString("GameColorPlayer", resourceCulture); } }
+        internal static string GameOpponentWhite { get { return ResourceManager.GetString("GameOpponentWhite", resourceCulture); } }
+        internal static string GameOpponentBlack { get { return ResourceManager.GetString("GameOpponentBlack", resourceCulture); } }
+        internal static string SwapFromWhite { get { return ResourceManager.GetString("SwapFromWhite", resourceCulture); } }
+        internal static string SwapFromBlack { get { return ResourceManager.GetString("SwapFromBlack", resourceCulture); } }
+        internal static string GamePersonalWin { get { return ResourceManager.GetString("GamePersonalWin", resourceCulture); } }
+        internal static string GameOpponentWin { get { return ResourceManager.GetString("GameOpponentWin", resourceCulture); } }
+        internal static string ShowGameOptions { get { return ResourceManager.GetString("ShowGameOptions", resourceCulture); } }
+        internal static string HideGameOptions { get { return ResourceManager.GetString("HideGameOptions", resourceCulture); } }
+        internal static string ShowSolo { get { return ResourceManager.GetString("ShowSolo", resourceCulture); } }
+        internal static string HideSolo { get { return ResourceManager.GetString("HideSolo", resourceCulture); } }
+        internal static string GameOutcome { get { return ResourceManager.GetString("GameOutcome", resourceCulture); } }
+        internal static string GamePending { get { return ResourceManager.GetString("GamePending", resourceCulture); } }
+        internal static string GameFirstWin { get { return ResourceManager.GetString("GameFirstWin", resourceCulture); } }
+        internal static string GameDraw { get { return ResourceManager.GetString("GameDraw", resourceCulture); } }
+        internal static string GameSecondWin { get { return ResourceManager.GetString("GameSecondWin", resourceCulture); } }
+        internal static string GameBothLose { get { return ResourceManager.GetString("GameBothLose", resourceCulture); } }
+        internal static string GameWasPlayed { get { return ResourceManager.GetString("GameWasPlayed", resourceCulture); } }
+        internal static string GameUnknown { get { return ResourceManager.GetString("GameUnknown", resourceCulture); } }
+        internal static string GamePlayed { get { return ResourceManager.GetString("GamePlayed", resourceCulture); } }
+        internal static string GameNotPlayed { get { return ResourceManager.GetString("GameNotPlayed", resourceCulture); } }
+        internal static string GameFirstAbsent { get { return ResourceManager.GetString("GameFirstAbsent", resourceCulture); } }
+        internal static string GameSecondAbsent { get { return ResourceManager.GetString("GameSecondAbsent", resourceCulture); } }
+        internal static string GameFideOverride { get { return ResourceManager.GetString("GameFideOverride", resourceCulture); } }
+        internal static string GameFadaOverride { get { return ResourceManager.GetString("GameFadaOverride", resourceCulture); } }
+        internal static string GameAutomatic { get { return ResourceManager.GetString("GameAutomatic", resourceCulture); } }
+        internal static string GameInclude { get { return ResourceManager.GetString("GameInclude", resourceCulture); } }
+        internal static string GameExclude { get { return ResourceManager.GetString("GameExclude", resourceCulture); } }
+        internal static string SaveGame { get { return ResourceManager.GetString("SaveGame", resourceCulture); } }
+        internal static string NewGame { get { return ResourceManager.GetString("NewGame", resourceCulture); } }
+        internal static string DeleteGame { get { return ResourceManager.GetString("DeleteGame", resourceCulture); } }
+        internal static string DeleteGameConfirmation { get { return ResourceManager.GetString("DeleteGameConfirmation", resourceCulture); } }
+        internal static string GamesLoadError { get { return ResourceManager.GetString("GamesLoadError", resourceCulture); } }
+        internal static string GameInvalid { get { return ResourceManager.GetString("GameInvalid", resourceCulture); } }
+        internal static string GameDuplicate { get { return ResourceManager.GetString("GameDuplicate", resourceCulture); } }
+        internal static string GameSaveError { get { return ResourceManager.GetString("GameSaveError", resourceCulture); } }
+        internal static string GameDeleteError { get { return ResourceManager.GetString("GameDeleteError", resourceCulture); } }
+        internal static string RoundsTitle { get { return ResourceManager.GetString("RoundsTitle", resourceCulture); } }
+        internal static string RetryRounds { get { return ResourceManager.GetString("RetryRounds", resourceCulture); } }
+        internal static string RoundsUnavailableGames { get { return ResourceManager.GetString("RoundsUnavailableGames", resourceCulture); } }
+        internal static string NoRounds { get { return ResourceManager.GetString("NoRounds", resourceCulture); } }
+        internal static string NewRound { get { return ResourceManager.GetString("NewRound", resourceCulture); } }
+        internal static string EditRound { get { return ResourceManager.GetString("EditRound", resourceCulture); } }
+        internal static string RoundNumber { get { return ResourceManager.GetString("RoundNumber", resourceCulture); } }
+        internal static string RoundFormat { get { return ResourceManager.GetString("RoundFormat", resourceCulture); } }
+        internal static string SaveRound { get { return ResourceManager.GetString("SaveRound", resourceCulture); } }
+        internal static string DeleteRound { get { return ResourceManager.GetString("DeleteRound", resourceCulture); } }
+        internal static string DeleteRoundConfirmation { get { return ResourceManager.GetString("DeleteRoundConfirmation", resourceCulture); } }
+        internal static string RoundsLoadError { get { return ResourceManager.GetString("RoundsLoadError", resourceCulture); } }
+        internal static string InvalidRoundNumber { get { return ResourceManager.GetString("InvalidRoundNumber", resourceCulture); } }
+        internal static string DuplicateRoundNumber { get { return ResourceManager.GetString("DuplicateRoundNumber", resourceCulture); } }
+        internal static string RoundSaveError { get { return ResourceManager.GetString("RoundSaveError", resourceCulture); } }
+        internal static string RoundDeleteError { get { return ResourceManager.GetString("RoundDeleteError", resourceCulture); } }
+
+        internal static string ParticipationSavedNavigationError {
+            get { return ResourceManager.GetString("ParticipationSavedNavigationError", resourceCulture); }
+        }
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -158,10 +273,6 @@ namespace Notelo.App.Features.Tournaments.Strings {
 
         internal static string RatingSystemRequired {
             get { return ResourceManager.GetString("RatingSystemRequired", resourceCulture); }
-        }
-
-        internal static string RatingSystemRequirementsError {
-            get { return ResourceManager.GetString("RatingSystemRequirementsError", resourceCulture); }
         }
 
         internal static string TournamentName {

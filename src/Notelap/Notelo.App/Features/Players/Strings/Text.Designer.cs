@@ -23,6 +23,10 @@ namespace Notelo.App.Features.Players.Strings {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Text {
+
+        internal static string SavedNavigationError {
+            get { return ResourceManager.GetString("SavedNavigationError", resourceCulture); }
+        }
         
         private static global::System.Resources.ResourceManager resourceMan;
         
@@ -174,6 +178,9 @@ namespace Notelo.App.Features.Players.Strings {
         internal static string ClubHint { get { return ResourceManager.GetString("ClubHint", resourceCulture); } }
         internal static string FideKHint { get { return ResourceManager.GetString("FideKHint", resourceCulture); } }
         internal static string IdentifierValueHint { get { return ResourceManager.GetString("IdentifierValueHint", resourceCulture); } }
+        internal static string FideIdentifierHint { get { return ResourceManager.GetString("FideIdentifierHint", resourceCulture); } }
+        internal static string FadaIdentifierHint { get { return ResourceManager.GetString("FadaIdentifierHint", resourceCulture); } }
+        internal static string FegaxaIdentifierHint { get { return ResourceManager.GetString("FegaxaIdentifierHint", resourceCulture); } }
         internal static string AddIdentifier { get { return ResourceManager.GetString("AddIdentifier", resourceCulture); } }
         internal static string RemoveIdentifier { get { return ResourceManager.GetString("RemoveIdentifier", resourceCulture); } }
         internal static string Identifiers { get { return ResourceManager.GetString("Identifiers", resourceCulture); } }

@@ -1,0 +1,143 @@
+name: Android build
+
+on:
+  workflow_call:
+    inputs:
+      channel:
+        description: Distribution channel used in the artifact name and preview version
+        required: true
+        type: string
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+      ANDROID_KEY_ALIAS:
+        required: true
+      ANDROID_KEY_PASSWORD:
+        required: true
+      APPLICATION_INSIGHTS_CONNECTION_STRING:
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.101
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android workload
+        run: dotnet workload install maui-android
+
+      - name: Prepare analytics configuration
+        shell: pwsh
+        env:
+          APPLICATION_INSIGHTS_CONNECTION_STRING: ${{ secrets.APPLICATION_INSIGHTS_CONNECTION_STRING }}
+        run: |
+          $connectionString = $env:APPLICATION_INSIGHTS_CONNECTION_STRING
+          if ([string]::IsNullOrWhiteSpace($connectionString)) {
+            throw "The APPLICATION_INSIGHTS_CONNECTION_STRING secret is missing."
+          }
+          $config = @{ 'ApplicationInsights:ConnectionString' = $connectionString } | ConvertTo-Json -Compress
+          $path = Join-Path $env:GITHUB_WORKSPACE 'src/Notelap/Notelo.App/secrets.local.json'
+          [System.IO.File]::WriteAllText($path, $config, [System.Text.UTF8Encoding]::new($false))
+
+      - name: Prepare release signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/notelo-release.keystore"
+          test -s "$RUNNER_TEMP/notelo-release.keystore"
+
+      - name: Build signed Release APK
+        id: build
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          base_version=$(dotnet msbuild src/Notelap/Notelo.App/Notelo.App.csproj \
+            -nologo -getProperty:ApplicationDisplayVersion -property:AndroidOnlyBuild=true)
+          if [[ ! "$base_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid application version: $base_version" >&2
+            exit 1
+          fi
+          version="${base_version}.${GITHUB_RUN_NUMBER}"
+          case "$CHANNEL" in
+            preview) display_version="${version}-preview" ;;
+            stable) display_version="$version" ;;
+            *) echo "Unsupported Android distribution channel: $CHANNEL" >&2; exit 1 ;;
+          esac
+          echo "display_version=$display_version" >> "$GITHUB_OUTPUT"
+          dotnet publish src/Notelap/Notelo.App/Notelo.App.csproj \
+            --framework net11.0-android \
+            --configuration Release \
+            --property:AndroidOnlyBuild=true \
+            --property:AndroidPackageFormats=apk \
+            --property:AndroidKeyStore=true \
+            --property:AndroidSigningKeyStore="$RUNNER_TEMP/notelo-release.keystore" \
+            --property:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+            --property:AndroidSigningKeyPass="$ANDROID_KEY_PASSWORD" \
+            --property:AndroidSigningStorePass="$ANDROID_KEYSTORE_PASSWORD" \
+            --property:ApplicationVersion="$GITHUB_RUN_NUMBER" \
+            --property:ApplicationDisplayVersion="$display_version" \
+            --output artifacts/android
+
+      - name: Verify signed APK
+        run: |
+          shopt -s nullglob
+          apks=(artifacts/android/*-Signed.apk)
+          if [ "${#apks[@]}" -ne 1 ]; then
+            echo "Expected exactly one signed APK, found ${#apks[@]}" >&2
+            exit 1
+          fi
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          if [ -z "$apksigner" ]; then
+            echo "Android apksigner not found" >&2
+            exit 1
+          fi
+          "$apksigner" verify --verbose "${apks[0]}"
+
+      - name: Upload signed Android artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: notelo-android-${{ inputs.channel }}
+          path: artifacts/android/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          DISPLAY_VERSION: ${{ steps.build.outputs.display_version }}
+        run: |
+          tag="v${DISPLAY_VERSION}"
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            tag="${tag}-retry.${GITHUB_RUN_ATTEMPT}"
+          fi
+          args=(--target "$GITHUB_SHA" --title "$tag" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
+          if [ "$CHANNEL" = "preview" ]; then
+            args+=(--prerelease --latest=false)
+          else
+            args+=(--latest)
+          fi
+          gh release create "$tag" artifacts/android/*-Signed.apk "${args[@]}"

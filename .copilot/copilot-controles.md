@@ -14,6 +14,8 @@
   `ErrorText` de `SfTextInputLayout`.
 - Para seleccionar un valor de una lista usa `PickerControl`, que expone
   `SelectedIndex`, `ItemsSource` y las mismas propiedades de validación.
+- En el formulario de jugador, declara en XAML un campo por cada federación;
+  al añadir una federación, añade también su campo. No los generes dinámicamente.
 - Registra los controles validables del formulario con `SetValidationControls`
   en la página y usa `ValidateControls()` en el comando del ViewModel antes de
   guardar. Se validan todos los controles y se muestran sus errores, incluso si

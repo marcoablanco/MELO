@@ -10,6 +10,9 @@ public class RoundResultDb
 	public GameSideEnum? GameSide { get; set; }
 	public string? ByeType { get; set; }
 	public decimal? ByePoints { get; set; }
+	public string? ByeReason { get; set; }
+	public bool? ByeWasPlayed { get; set; }
+	public bool? ByeAbsent { get; set; }
 	public decimal? FideRatingChange { get; set; }
 	public decimal? FadaRatingChange { get; set; }
 }

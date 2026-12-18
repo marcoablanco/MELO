@@ -69,9 +69,7 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 										{
 											item.previousTournament.NationalFederationId,
 											item.participation.FideRating,
-											item.participation.FadaRating,
-											item.participation.FideKFactor,
-											item.participation.FadaKFactor
+											item.participation.FadaRating
 										})
 										.FirstOrDefaultAsync();
 			if (previousValues is not null)
@@ -80,13 +78,9 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 				if (tournament.NationalFederationId == previousValues.NationalFederationId)
 				{
 					model.FadaRating = previousValues.FadaRating;
-					model.FadaKFactor = previousValues.FadaKFactor;
 				}
 			}
 		}
-
-		if (!model.FadaKFactor.HasValue && tournament.NationalFederationId == FederationDb.FadaId)
-			model.FadaKFactor = tournament.NationalKFactor;
 
 		return model;
 	}
@@ -103,11 +97,38 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 	public async Task<uint> SaveAsync(ParticipationModel participation)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
 		var value = participation.Id == 0
 			? new ParticipationDb()
 			: await context.Participations.SingleOrDefaultAsync(item =>
 				  item.Id == participation.Id && item.TournamentId == participation.TournamentId)
 			  ?? throw new DbException(DbErrorEnum.NotFound, $"Participation {participation.Id} was not found.");
+
+		if (participation.Id != 0)
+		{
+			var fideRatingChanged = value.FideRating != participation.FideRating;
+			var fadaRatingChanged = value.FadaRating != participation.FadaRating;
+			var fideKChanged = value.FideKFactor != participation.FideKFactor;
+			var fadaKChanged = value.FadaKFactor != participation.FadaKFactor;
+			if (fideRatingChanged || fadaRatingChanged || fideKChanged || fadaKChanged)
+			{
+				var gameIds = await context.RoundResults
+					.Where(result => result.ParticipationId == participation.Id && result.TournamentId == participation.TournamentId && result.GameId.HasValue)
+					.Select(result => result.GameId!.Value)
+					.ToListAsync();
+				var results = await context.RoundResults
+					.Where(result => result.TournamentId == participation.TournamentId &&
+						(result.ParticipationId == participation.Id || (result.GameId.HasValue && gameIds.Contains(result.GameId.Value))))
+					.ToListAsync();
+				foreach (var result in results)
+				{
+					if (fideRatingChanged || (fideKChanged && result.ParticipationId == participation.Id))
+						result.FideRatingChange = null;
+					if (fadaRatingChanged || fideRatingChanged || (fadaKChanged && result.ParticipationId == participation.Id))
+						result.FadaRatingChange = null;
+				}
+			}
+		}
 
 		value.TournamentId = participation.TournamentId;
 		value.PlayerId = participation.PlayerId;
@@ -122,6 +143,7 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 			context.Participations.Add(value);
 
 		await context.SaveChangesAsync();
+		await transaction.CommitAsync();
 		return value.Id;
 	}
 

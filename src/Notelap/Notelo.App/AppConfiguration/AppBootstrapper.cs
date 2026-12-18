@@ -10,6 +10,8 @@ using Notelo.App.Features.Settings;
 using Notelo.App.Features.Tournaments.EditParticipation;
 using Notelo.App.Features.Tournaments.EditTournament;
 using Notelo.App.Features.Tournaments.ParticipationDetail;
+using Notelo.App.Features.Tournaments.Rounds;
+using Notelo.App.Features.Tournaments.Games;
 using Notelo.App.Features.Tournaments.SearchTournament;
 using Notelo.App.Features.Tournaments.TournamentDetail;
 using Notelo.App.Services.Alerts;
@@ -68,6 +70,10 @@ public static class AppBootstrapper
 			   .AddTransient(s => new EditTournamentViewModel(s))
 			   .AddTransient(s => new TournamentDetailPage(s))
 			   .AddTransient(s => new TournamentDetailViewModel(s))
+			   .AddTransient(s => new RoundsPage(s))
+			   .AddTransient(s => new RoundsViewModel(s))
+			   .AddTransient(s => new GamesPage(s))
+			   .AddTransient(s => new GamesViewModel(s))
 			   .AddTransient(s => new ParticipationDetailPage(s))
 			   .AddTransient(s => new ParticipationDetailViewModel(s))
 			   .AddTransient(s => new EditParticipationPage(s))
@@ -92,6 +98,8 @@ public static class AppBootstrapper
 			   .AddSingleton(s => new RouteBuilder<SearchTournamentPage, SearchTournamentViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<EditTournamentPage, EditTournamentViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<TournamentDetailPage, TournamentDetailViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<RoundsPage, RoundsViewModel>(s))
+			   .AddSingleton(s => new RouteBuilder<GamesPage, GamesViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<ParticipationDetailPage, ParticipationDetailViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<EditParticipationPage, EditParticipationViewModel>(s))
 			   .AddSingleton(s => new RouteBuilder<SearchPlayerPage, SearchPlayerViewModel>(s))

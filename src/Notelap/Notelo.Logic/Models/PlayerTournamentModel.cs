@@ -11,6 +11,7 @@ public class PlayerTournamentModel
 		Games = games.AsReadOnly();
 		PlayerName = playerName;
 		FideRating = fideRating;
+		FideKFactor = 20;
 		NationalRating = nationalRating;
 		StartDate = startDate;
 		EndDate = endDate;
@@ -31,6 +32,7 @@ public class PlayerTournamentModel
 	public DateTimeOffset? UpdatedAt { get; set; }
 	public decimal? FideRatingChange { get; set; }
 	public decimal? NationalRatingChange { get; set; }
+	public int FideKFactor { get; set; }
 	public int? NationalKFactor { get; set; }
 	public TimeSpan? GameDuration { get; set; }
 	public TimeSpan? GameIncrement { get; set; }

@@ -21,17 +21,12 @@
 						  Hint="{Static strings:Text.FideKHint}" />
 			<LabelControl StyleType="Bold"
 						  Text="{Static strings:Text.Identifiers}" />
-			<PickerControl x:Name="PckFederation"
-						   Hint="{Static strings:Text.FederationHint}" />
-			<EntryControl x:Name="TxtIdentifier"
-						  Hint="{Static strings:Text.IdentifierValueHint}" />
-			<ButtonControl x:Name="BtnAddIdentifier"
-						   Text="{Static strings:Text.AddIdentifier}" />
-			<PickerControl x:Name="PckIdentifiers"
-						   Hint="{Static strings:Text.SelectIdentifier}" />
-			<ButtonControl x:Name="BtnRemoveIdentifier" StyleType="Secondary"
-						   Text="{Static strings:Text.RemoveIdentifier}" />
-			<LabelControl x:Name="LblIdentifiers" />
+			<EntryControl x:Name="TxtFideIdentifier"
+						  Hint="{Static strings:Text.FideIdentifierHint}" />
+			<EntryControl x:Name="TxtFadaIdentifier"
+						  Hint="{Static strings:Text.FadaIdentifierHint}" />
+			<EntryControl x:Name="TxtFegaxaIdentifier"
+						  Hint="{Static strings:Text.FegaxaIdentifierHint}" />
 			<ButtonControl x:Name="BtnSave"
 						   Text="{Static strings:Text.SavePlayer}" />
 			<ButtonControl x:Name="BtnParticipation"

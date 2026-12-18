@@ -59,6 +59,7 @@ internal class TournamentsRepository : ITournamentsRepository
 	public async Task<uint> SaveAsync(TournamentModel tournament)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
 		var values = TournamentDb.FromModel(tournament);
 		values.Name = values.Name.Trim();
 		TournamentDb entity;
@@ -71,9 +72,12 @@ internal class TournamentsRepository : ITournamentsRepository
 		{
 			entity = await context.Tournaments.FindAsync(tournament.Id)
 				?? throw new DbException(DbErrorEnum.NotFound, $"Tournament {tournament.Id} was not found.");
-			var clearFideCalculations = entity.IsFide && !values.IsFide;
-			var clearFadaCalculations = entity.NationalFederationId == FederationDb.FadaId &&
-				values.NationalFederationId != FederationDb.FadaId;
+			var clearFideCalculations = entity.IsFide != values.IsFide ||
+				entity.StartDate != values.StartDate || entity.GameDuration != values.GameDuration ||
+				entity.GameIncrement != values.GameIncrement;
+			var clearFadaCalculations = entity.NationalFederationId != values.NationalFederationId ||
+				entity.StartDate != values.StartDate || entity.GameDuration != values.GameDuration ||
+				entity.GameIncrement != values.GameIncrement || entity.NationalKFactor != values.NationalKFactor;
 			if (clearFideCalculations || clearFadaCalculations)
 			{
 				var results = await context.RoundResults
@@ -98,6 +102,7 @@ internal class TournamentsRepository : ITournamentsRepository
 		{
 			throw new DbException(DbErrorEnum.Duplicate, "The tournament conflicts with an existing unique value.", exception);
 		}
+		await transaction.CommitAsync();
 		return entity.Id;
 	}
 
