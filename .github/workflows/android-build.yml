@@ -134,7 +134,7 @@ jobs:
           if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
             tag="${tag}-retry.${GITHUB_RUN_ATTEMPT}"
           fi
-          args=(--target "$GITHUB_SHA" --title "Android ${DISPLAY_VERSION}" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
+          args=(--target "$GITHUB_SHA" --title "$tag" --notes "Android ${CHANNEL} build from ${GITHUB_SHA}.")
           if [ "$CHANNEL" = "preview" ]; then
             args+=(--prerelease --latest=false)
           else
