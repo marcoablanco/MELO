@@ -16,6 +16,19 @@ using Xunit;
 
 public class EditParticipationViewModelTests
 {
+	[Fact]
+	public async Task SavingPlayerForGameReturnsSavedParticipationToCaller()
+	{
+		var fixture = new Fixture(null, 7);
+		uint selected = 0;
+		fixture.ViewModel.SetData(3, null, 7, true, true, id => selected = id);
+
+		await fixture.SaveAsync();
+
+		Assert.Equal(11u, selected);
+		await fixture.Navigation.Received(2).GoBackAsync();
+	}
+
 	[Theory]
 	[InlineData(false, 1)]
 	[InlineData(true, 2)]

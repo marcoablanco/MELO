@@ -37,6 +37,10 @@
 	<data name="GamePairFormat" xml:space="preserve"><value>{0} — {1}: {2}</value></data>
 	<data name="GameFirst" xml:space="preserve"><value>Blancas</value></data>
 	<data name="GameSecond" xml:space="preserve"><value>Negras</value></data>
+	<data name="SearchGamePlayer" xml:space="preserve"><value>Buscar jugador</value></data>
+	<data name="CreateGamePlayer" xml:space="preserve"><value>Crear jugador</value></data>
+	<data name="SwapGamePlayers" xml:space="preserve"><value>Intercambiar jugadores</value></data>
+	<data name="RoundLabel" xml:space="preserve"><value>Ronda</value></data>
 	<data name="GameColorPlayer" xml:space="preserve"><value>{0}: {1}</value></data>
 	<data name="GameOpponentWhite" xml:space="preserve"><value>Rival (blancas)</value></data>
 	<data name="GameOpponentBlack" xml:space="preserve"><value>Rival (negras)</value></data>

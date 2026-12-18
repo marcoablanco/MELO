@@ -81,7 +81,7 @@ public class NavigationService : INavigationService
 	public Task GoToPersonalGamesAsync(uint tournamentId, uint roundId, uint participationId)
 	{
 		var route = serviceProvider.GetRequiredService<RouteBuilder<GamesPage, GamesViewModel>>();
-		route.GetPage().ViewModel.SetData(tournamentId, roundId, participationId);
+		route.GetPage().ViewModel.SetDataForPersonalResult(tournamentId, roundId, participationId);
 		return Shell.Current.GoToAsync(Routes.Games);
 	}
 

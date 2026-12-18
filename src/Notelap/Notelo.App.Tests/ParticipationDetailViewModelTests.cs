@@ -137,6 +137,18 @@ public class ParticipationDetailViewModelTests
 	}
 
 	[Fact]
+	public async Task AddingSoloResultOpensSeparateForm()
+	{
+		var fixture = new Fixture();
+		await fixture.ViewModel.OnAppearingAsync();
+
+		await ExecuteAsync(fixture.ViewModel.AddSoloCommand);
+
+		await fixture.Navigation.Received(1).GoToAddPersonalSoloAsync(7, 11);
+		await fixture.RoundsService.DidNotReceive().SaveAsync(Arg.Any<RoundModel>());
+	}
+
+	[Fact]
 	public async Task NavigationFailureIsReported()
 	{
 		var fixture = new Fixture();

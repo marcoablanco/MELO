@@ -17,6 +17,152 @@ using Xunit;
 public class GamesViewModelTests
 {
 	[Fact]
+	public async Task NewGameDefaultsToPlayedAndClearsAbsencesWhenPlayedAgain()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Equal(0, fixture.ViewModel.PersonalPlayedIndex);
+		Assert.Equal(1, fixture.ViewModel.PlayedIndex);
+
+		fixture.ViewModel.PersonalPlayedIndex = 1;
+		fixture.ViewModel.FirstAbsent = true;
+		fixture.ViewModel.SecondAbsent = true;
+		Assert.Equal(2, fixture.ViewModel.PlayedIndex);
+		fixture.ViewModel.PersonalPlayedIndex = 0;
+
+		Assert.Equal(1, fixture.ViewModel.PlayedIndex);
+		Assert.False(fixture.ViewModel.FirstAbsent);
+		Assert.False(fixture.ViewModel.SecondAbsent);
+	}
+
+	[Fact]
+	public async Task CreatedPlayerIsSelectedOnRequestedSideAfterReload()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.RoundNumberText = "3";
+		await ExecuteAsync(fixture.ViewModel.CreateSecondCommand);
+		var callback = fixture.Navigation.ReceivedCalls()
+			.Single(call => call.GetMethodInfo().Name == nameof(INavigationService.GoToCreatePlayerForGameAsync))
+			.GetArguments()[1] as Action<uint>;
+		Assert.NotNull(callback);
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First" },
+			new() { Id = 12, PlayerName = "Second" },
+			new() { Id = 13, PlayerName = "New" }
+		});
+		callback(13);
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.Equal(2, fixture.ViewModel.SecondIndex);
+		Assert.Equal(0, fixture.ViewModel.FirstIndex);
+		Assert.Equal("3", fixture.ViewModel.RoundNumberText);
+	}
+
+	[Fact]
+	public async Task SeparateSoloFormCreatesRoundAndReturns()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalSolo(7, 11);
+		fixture.RoundsService.SaveAsync(Arg.Any<RoundModel>()).Returns(21u);
+		fixture.RoundResultsWithoutOpponentService.SaveAsync(Arg.Any<RoundResultWithoutOpponentModel>()).Returns(43u);
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.RoundNumberText = "3";
+
+		await ExecuteAsync(fixture.ViewModel.SaveSoloCommand);
+
+		Assert.True(fixture.ViewModel.IsNewPersonalSolo);
+		Assert.False(fixture.ViewModel.IsNewPersonalGame);
+		await fixture.RoundResultsWithoutOpponentService.Received().SaveAsync(
+			Arg.Is<RoundResultWithoutOpponentModel>(result => result.RoundId == 21 && result.ParticipationId == 11));
+		await fixture.Navigation.Received().GoBackAsync();
+	}
+
+	[Theory]
+	[InlineData(null, 2)]
+	[InlineData(true, 0)]
+	[InlineData(false, 1)]
+	public async Task ExistingPersonalGamePreservesPlayedStateAndOverrides(bool? played, int personalIndex)
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForPersonalResult(7, 9, 11);
+		fixture.RoundsService.GetAsync(7, 9).Returns(new RoundModel { Id = 9, Number = 3 });
+		fixture.GamesService.GetAllAsync(7, 9).Returns(new List<GameModel>
+		{
+			new() { Id = 42, FirstParticipationId = 11, SecondParticipationId = 12,
+				WasPlayed = played, CountsForFide = false, CountsForFada = true }
+		});
+		fixture.GamesService.SaveAsync(Arg.Any<GameModel>()).Returns(42u);
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.True(fixture.ViewModel.IsLoaded);
+		Assert.True(fixture.ViewModel.IsPersonalGameEditor);
+		Assert.False(fixture.ViewModel.IsPersonalSoloEditor);
+		Assert.Equal("3", fixture.ViewModel.RoundNumberText);
+		Assert.Equal(personalIndex, fixture.ViewModel.PersonalPlayedIndex);
+		await ExecuteAsync(fixture.ViewModel.SaveCommand);
+		await fixture.GamesService.Received().SaveAsync(Arg.Is<GameModel>(game =>
+			game.Id == 42 && game.RoundId == 9 && game.WasPlayed == played &&
+			game.CountsForFide == false && game.CountsForFada == true));
+		await fixture.Navigation.Received().GoBackAsync();
+	}
+
+	[Fact]
+	public async Task ExistingPersonalSoloIsEditedSeparatelyAndReturns()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForPersonalResult(7, 9, 11);
+		fixture.RoundsService.GetAsync(7, 9).Returns(new RoundModel { Id = 9, Number = 4 });
+		fixture.RoundResultsWithoutOpponentService.GetAllAsync(7, 9).Returns(new List<RoundResultWithoutOpponentModel>
+		{
+			new() { Id = 43, ParticipationId = 11, Type = RoundResultWithoutOpponentTypeEnum.RequestedBye, Points = 0.5m }
+		});
+		fixture.RoundResultsWithoutOpponentService.SaveAsync(Arg.Any<RoundResultWithoutOpponentModel>()).Returns(43u);
+
+		await fixture.ViewModel.OnAppearingAsync();
+		await ExecuteAsync(fixture.ViewModel.SaveSoloCommand);
+
+		Assert.True(fixture.ViewModel.IsPersonalSoloEditor);
+		Assert.False(fixture.ViewModel.IsPersonalGameEditor);
+		Assert.Equal("4", fixture.ViewModel.RoundNumberText);
+		await fixture.RoundResultsWithoutOpponentService.Received().SaveAsync(
+			Arg.Is<RoundResultWithoutOpponentModel>(result => result.Id == 43 && result.RoundId == 9));
+		await fixture.Navigation.Received().GoBackAsync();
+	}
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public async Task SelectingPlayerReturnsToTheRequestedSide(bool first)
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+		await fixture.ViewModel.OnAppearingAsync();
+		fixture.ViewModel.SecondIndex = 1;
+		await ExecuteAsync(first ? fixture.ViewModel.SearchFirstCommand : fixture.ViewModel.SearchSecondCommand);
+		var callback = (Action<uint>)fixture.Navigation.ReceivedCalls()
+			.Single(call => call.GetMethodInfo().Name == nameof(INavigationService.GoToSearchPlayerForGameAsync))
+			.GetArguments()[1]!;
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First" },
+			new() { Id = 12, PlayerName = "Second" },
+			new() { Id = 13, PlayerName = "New" }
+		});
+		callback(13);
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.Equal(first ? 2 : 0, fixture.ViewModel.FirstIndex);
+		Assert.Equal(first ? 1 : 2, fixture.ViewModel.SecondIndex);
+	}
+
+	[Fact]
 	public async Task NewPersonalGameLoadsWithoutCreatingARoundAndPreservesDraftOnReturn()
 	{
 		var fixture = new Fixture();

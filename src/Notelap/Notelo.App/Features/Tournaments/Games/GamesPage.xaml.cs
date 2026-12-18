@@ -23,6 +23,29 @@ public partial class GamesPage
 		PckFada.ItemsSource = ViewModel.OverrideNames;
 		PckSoloType.ItemsSource = ViewModel.SoloTypeNames;
 		PckSoloPlayed.ItemsSource = ViewModel.PlayedNames;
+		PckPersonalOutcome.ItemsSource = ViewModel.OutcomeNames;
+		PckPersonalPlayed.ItemsSource = ViewModel.IsPersonalResultEditor
+			? new List<string> { Text.Yes, Text.No, Text.GameUnknown }
+			: new List<string> { Text.Yes, Text.No };
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckPersonalFirst.ItemsSource));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckPersonalSecond.ItemsSource));
+		disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckPersonalFirst.SelectedIndex));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckPersonalSecond.SelectedIndex));
+		disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckPersonalOutcome.SelectedIndex));
+		disposables.Add(this.Bind(ViewModel, vm => vm.PersonalPlayedIndex, page => page.PckPersonalPlayed.SelectedIndex));
+		disposables.Add(this.Bind(ViewModel, vm => vm.RoundNumberText, page => page.TxtPersonalRound.Text));
+		disposables.Add(this.Bind(ViewModel, vm => vm.FirstAbsent, page => page.SwtPersonalFirstAbsent.IsToggled));
+		disposables.Add(this.Bind(ViewModel, vm => vm.SecondAbsent, page => page.SwtPersonalSecondAbsent.IsToggled));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchFirstCommand, page => page.BtnSearchFirst.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SearchSecondCommand, page => page.BtnSearchSecond.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CreateFirstCommand, page => page.BtnCreateFirst.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CreateSecondCommand, page => page.BtnCreateSecond.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SwapColorsCommand, page => page.BtnPersonalSwap.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CancelCommand, page => page.BtnPersonalCancel.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.CancelCommand, page => page.BtnCancelSolo.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SaveCommand, page => page.BtnPersonalSave.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.DeleteCommand, page => page.BtnPersonalDelete.Command));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.RetryCommand, page => page.BtnPersonalRetry.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckFirst.ItemsSource));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PersonalEstimate, page => page.LblPersonalEstimate.Text));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckSecond.ItemsSource));
@@ -53,7 +76,6 @@ public partial class GamesPage
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddPlayerCommand, page => page.BtnAddPlayer.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.AddAnonymousCommand, page => page.BtnAddAnonymous.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ToggleAdvancedCommand, page => page.BtnAdvanced.Command));
-		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ToggleSoloCommand, page => page.BtnSolo.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.SwapColorsCommand, page => page.BtnSwapColors.Command));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.IsEditing, page => page.BtnDelete.IsVisible));
 		disposables.Add(this.OneWayBind(ViewModel, vm => vm.IsEditingSolo, page => page.BtnDeleteSolo.IsVisible));
@@ -80,6 +102,16 @@ public partial class GamesPage
 		}, analyticsService.SendError));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsLoaded).Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsNewPersonalGame)
+			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsNewPersonalSolo)
+			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsPersonalGameEditor)
+			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsPersonalSoloEditor)
+			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsPersonalResultEditor)
+			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
+		disposables.Add(ViewModel.WhenAnyValue(vm => vm.PersonalPlayedIndex)
 			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
 		disposables.Add(ViewModel.WhenAnyValue(vm => vm.IsEditing)
 			.Subscribe(_ => UpdateLoadingState(), analyticsService.SendError));
@@ -114,13 +146,27 @@ public partial class GamesPage
 		BtnAdvanced.IsVisible = ViewModel.IsNewPersonalGame;
 		StkAdvanced.IsVisible = !ViewModel.IsNewPersonalGame || ViewModel.IsAdvancedExpanded;
 		BtnAdvanced.Text = ViewModel.IsAdvancedExpanded ? Text.HideGameOptions : Text.ShowGameOptions;
-		BtnSolo.IsVisible = ViewModel.IsNewPersonalGame;
-		StkSolo.IsVisible = !ViewModel.IsNewPersonalGame || ViewModel.IsSoloExpanded;
-		BtnSolo.Text = ViewModel.IsSoloExpanded ? Text.HideSolo : Text.ShowSolo;
+		var isPersonalGame = ViewModel.IsNewPersonalGame || ViewModel.IsPersonalGameEditor;
+		var isPersonalSolo = ViewModel.IsNewPersonalSolo || ViewModel.IsPersonalSoloEditor;
+		var isPersonalResult = isPersonalGame || isPersonalSolo || ViewModel.IsPersonalResultEditor;
+		GridRoundHeader.IsVisible = isPersonalResult;
+		TxtPersonalRound.IsEnabled = !ViewModel.IsEditing && !ViewModel.IsEditingSolo;
+		StkPersonalGame.IsVisible = isPersonalGame && ViewModel.IsLoaded;
+		StkExistingGames.IsVisible = !isPersonalResult;
+		StkSolo.IsVisible = !isPersonalGame && (!isPersonalResult || (isPersonalSolo && ViewModel.IsLoaded));
+		LstSolo.IsVisible = !isPersonalSolo;
+		BtnNewSolo.IsVisible = ViewModel.IsEditingSolo && !isPersonalSolo && !ViewModel.IsNewPersonalGame;
+		BtnCancelSolo.IsVisible = isPersonalSolo;
+		BtnPersonalDelete.IsVisible = ViewModel.IsPersonalGameEditor && ViewModel.IsEditing;
+		BtnPersonalRetry.IsVisible = isPersonalResult && !ViewModel.IsLoaded;
+		StkPersonalAbsences.IsVisible = ViewModel.PersonalPlayedIndex == 1;
+		Title = isPersonalSolo ? Text.SoloTitle : isPersonalGame ? Text.PersonalAddGame : Text.GamesTitle;
 	}
 
 	private void UpdatePersonalGameDisplay()
 	{
+		if (ViewModel.IsNewPersonalGame || ViewModel.IsPersonalResultEditor)
+			return;
 		PckFirst.IsVisible = !ViewModel.IsNewPersonalGame || !ViewModel.LockFirst;
 		PckSecond.IsVisible = !ViewModel.IsNewPersonalGame || !ViewModel.LockSecond;
 		LblPersonalWhite.IsVisible = ViewModel.IsNewPersonalGame && ViewModel.LockFirst;
