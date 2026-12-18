@@ -44,7 +44,11 @@ internal class GamesRepository : IGamesRepository
 				FirstAbsent = game.FirstAbsent,
 				SecondAbsent = game.SecondAbsent,
 				CountsForFide = game.CountsForFide,
-				CountsForFada = game.CountsForFada
+				CountsForFada = game.CountsForFada,
+				FirstFideRatingChange = first.FideRatingChange,
+				SecondFideRatingChange = second.FideRatingChange,
+				FirstFadaRatingChange = first.FadaRatingChange,
+				SecondFadaRatingChange = second.FadaRatingChange
 			});
 		}
 		return models;

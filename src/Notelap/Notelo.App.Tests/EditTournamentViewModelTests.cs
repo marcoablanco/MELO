@@ -83,6 +83,27 @@ public class EditTournamentViewModelTests
 	}
 
 	[Fact]
+	public void CreatingAfterEditingResetsCustomizedK()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetData(new TournamentModel
+		{
+			Id = 7,
+			NationalFederationId = FederationModel.FadaId,
+			NationalKFactor = 20,
+			GameDuration = TimeSpan.FromMinutes(90),
+			GameIncrement = TimeSpan.Zero
+		});
+		fixture.ViewModel.SetData(null);
+		fixture.ViewModel.NationalFederationId = FederationModel.FadaId;
+
+		fixture.ViewModel.SetGameDuration(15);
+		fixture.ViewModel.SetGameIncrement(10);
+
+		Assert.Equal(15, fixture.ViewModel.NationalKFactor);
+	}
+
+	[Fact]
 	public void FadaDefaultTracksTimeUntilKIsCustomized()
 	{
 		var fixture = new Fixture();

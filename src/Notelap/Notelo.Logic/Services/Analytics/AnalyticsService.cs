@@ -55,9 +55,7 @@ public partial class AnalyticsService : ReactiveObject, IAnalyticsService
 	public void TrackPage(string pageName)
 	{
 		if (UserConsent)
-			SendEvent(EventEnum.PageView, new Dictionary<string, string> { { "PageName", pageName } });
-		else
-			SendEvent(EventEnum.PageView);
+			insightsService.TrackPage(pageName);
 	}
 
 

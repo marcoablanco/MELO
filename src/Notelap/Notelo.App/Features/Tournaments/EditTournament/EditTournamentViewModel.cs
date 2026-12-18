@@ -101,6 +101,7 @@ public partial class EditTournamentViewModel : BaseViewModel
 			IsFide = false;
 			NationalFederationId = null;
 			NationalKFactor = null;
+			isNationalKFactorCustomized = false;
 			return;
 		}
 
@@ -199,12 +200,6 @@ public partial class EditTournamentViewModel : BaseViewModel
 					   DbErrorEnum.NotFound => alertService.ShowToastAsync(Text.TournamentNotFoundError),
 					   _ => alertService.ShowToastAsync(Text.TournamentDatabaseError)
 				   });
-			return;
-		}
-		catch (TournamentRatingSystemException exception)
-		{
-			analyticsService.SendError(exception);
-			await alertService.ShowToastAsync(Text.RatingSystemRequirementsError);
 			return;
 		}
 		catch (Exception exception)

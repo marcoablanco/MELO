@@ -19,6 +19,9 @@ public partial class EditPlayerViewModel : BaseViewModel
 	private readonly IPlayersService playersService;
 	private PlayerModel? originalPlayer;
 	private bool identifiersLoaded;
+	private bool forPersonalGame;
+	private bool returnThroughSearch;
+	private Action<uint>? onSelected;
 	private uint? playerId;
 	private uint? tournamentId;
 
@@ -85,6 +88,28 @@ public partial class EditPlayerViewModel : BaseViewModel
 		this.tournamentId = isForTournament ? tournamentId : null;
 		ForTournament = isForTournament;
 		IsCreating = !id.HasValue;
+		forPersonalGame = false;
+		onSelected = null;
+	}
+
+	public void SetDataForGame(uint id, Action<uint> selection, bool fromSearch)
+	{
+		SetData(null, true, id);
+		onSelected = selection;
+		returnThroughSearch = fromSearch;
+	}
+
+	public void SetDataForPersonalGame(uint id, string name, uint? federationId, string identifier)
+	{
+		SetData(null, true, id);
+		forPersonalGame = true;
+		Name = name;
+		if (federationId == FederationModel.FideId)
+			FideIdentifier = identifier;
+		else if (federationId == FederationModel.FadaId)
+			FadaIdentifier = identifier;
+		else if (federationId == FederationModel.FegaxaId)
+			FegaxaIdentifier = identifier;
 	}
 
 	public override async Task OnAppearingAsync()
@@ -107,10 +132,12 @@ public partial class EditPlayerViewModel : BaseViewModel
 				originalPlayer = null;
 			}
 
-			var savedIdentifiers = originalPlayer?.Identifiers ?? new List<PlayerIdentifierModel>();
-			FideIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FideId);
-			FadaIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FadaId);
-			FegaxaIdentifier = GetIdentifier(savedIdentifiers, FederationModel.FegaxaId);
+			if (originalPlayer is not null)
+			{
+				FideIdentifier = GetIdentifier(originalPlayer.Identifiers, FederationModel.FideId);
+				FadaIdentifier = GetIdentifier(originalPlayer.Identifiers, FederationModel.FadaId);
+				FegaxaIdentifier = GetIdentifier(originalPlayer.Identifiers, FederationModel.FegaxaId);
+			}
 			identifiersLoaded = true;
 		}
 		catch (Exception exception)
@@ -174,7 +201,12 @@ public partial class EditPlayerViewModel : BaseViewModel
 		try
 		{
 			await navigationService.GoBackAsync();
-			if (ForTournament)
+			if (onSelected is not null)
+				await navigationService.GoToCreateParticipationForGameAsync(tournamentId!.Value, savedId,
+					onSelected, returnThroughSearch);
+			else if (forPersonalGame)
+				await navigationService.GoToCreateOpponentFromPlayerAsync(tournamentId!.Value, savedId);
+			else if (ForTournament)
 				await navigationService.GoToEditParticipationAsync(tournamentId!.Value, null, savedId);
 			else if (IsCreating)
 				await navigationService.GoToPlayerDetailAsync(savedId);

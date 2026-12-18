@@ -24,6 +24,29 @@ namespace Notelo.App.Features.Tournaments.Strings {
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Text {
 
+        /// <summary>
+        ///   Busca una cadena traducida similar a Add game.
+        /// </summary>
+        internal static string PersonalAddGame {
+            get {
+                return ResourceManager.GetString("PersonalAddGame", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Busca una cadena traducida similar a No rounds recorded for this player yet..
+        /// </summary>
+        internal static string PersonalNoRounds {
+            get {
+                return ResourceManager.GetString("PersonalNoRounds", resourceCulture);
+            }
+        }
+
+        internal static string PersonalGameFormat { get { return ResourceManager.GetString("PersonalGameFormat", resourceCulture); } }
+        internal static string PersonalRoundFormat { get { return ResourceManager.GetString("PersonalRoundFormat", resourceCulture); } }
+        internal static string PersonalEstimateFormat { get { return ResourceManager.GetString("PersonalEstimateFormat", resourceCulture); } }
+        internal static string PersonalFideNotCalculated { get { return ResourceManager.GetString("PersonalFideNotCalculated", resourceCulture); } }
+        internal static string PersonalFadaNotCalculated { get { return ResourceManager.GetString("PersonalFadaNotCalculated", resourceCulture); } }
         internal static string SoloTitle { get { return ResourceManager.GetString("SoloTitle", resourceCulture); } }
         internal static string SoloDescription { get { return ResourceManager.GetString("SoloDescription", resourceCulture); } }
         internal static string SoloParticipant { get { return ResourceManager.GetString("SoloParticipant", resourceCulture); } }
@@ -54,6 +77,17 @@ namespace Notelo.App.Features.Tournaments.Strings {
         internal static string GamePairFormat { get { return ResourceManager.GetString("GamePairFormat", resourceCulture); } }
         internal static string GameFirst { get { return ResourceManager.GetString("GameFirst", resourceCulture); } }
         internal static string GameSecond { get { return ResourceManager.GetString("GameSecond", resourceCulture); } }
+        internal static string GameColorPlayer { get { return ResourceManager.GetString("GameColorPlayer", resourceCulture); } }
+        internal static string GameOpponentWhite { get { return ResourceManager.GetString("GameOpponentWhite", resourceCulture); } }
+        internal static string GameOpponentBlack { get { return ResourceManager.GetString("GameOpponentBlack", resourceCulture); } }
+        internal static string SwapFromWhite { get { return ResourceManager.GetString("SwapFromWhite", resourceCulture); } }
+        internal static string SwapFromBlack { get { return ResourceManager.GetString("SwapFromBlack", resourceCulture); } }
+        internal static string GamePersonalWin { get { return ResourceManager.GetString("GamePersonalWin", resourceCulture); } }
+        internal static string GameOpponentWin { get { return ResourceManager.GetString("GameOpponentWin", resourceCulture); } }
+        internal static string ShowGameOptions { get { return ResourceManager.GetString("ShowGameOptions", resourceCulture); } }
+        internal static string HideGameOptions { get { return ResourceManager.GetString("HideGameOptions", resourceCulture); } }
+        internal static string ShowSolo { get { return ResourceManager.GetString("ShowSolo", resourceCulture); } }
+        internal static string HideSolo { get { return ResourceManager.GetString("HideSolo", resourceCulture); } }
         internal static string GameOutcome { get { return ResourceManager.GetString("GameOutcome", resourceCulture); } }
         internal static string GamePending { get { return ResourceManager.GetString("GamePending", resourceCulture); } }
         internal static string GameFirstWin { get { return ResourceManager.GetString("GameFirstWin", resourceCulture); } }
@@ -235,10 +269,6 @@ namespace Notelo.App.Features.Tournaments.Strings {
 
         internal static string RatingSystemRequired {
             get { return ResourceManager.GetString("RatingSystemRequired", resourceCulture); }
-        }
-
-        internal static string RatingSystemRequirementsError {
-            get { return ResourceManager.GetString("RatingSystemRequirementsError", resourceCulture); }
         }
 
         internal static string TournamentName {

@@ -17,11 +17,16 @@ public partial class GamesViewModel : BaseViewModel
 	private readonly IGamesService gamesService;
 	private readonly ITournamentParticipationsService participationsService;
 	private readonly IRoundResultsWithoutOpponentService roundResultsWithoutOpponentService;
+	private readonly IRoundsService roundsService;
 	private readonly IAnalyticsService analyticsService;
 	private readonly IAlertService alertService;
 	private readonly INavigationService navigationService;
 	private uint tournamentId;
 	private uint roundId;
+	private uint? personalParticipationId;
+	private bool personalInitialized;
+	private uint? selectedParticipationId;
+	private bool selectingFirst;
 	private uint? gameId;
 	private uint? soloResultId;
 	private int suggestedSoloTypeIndex;
@@ -34,6 +39,7 @@ public partial class GamesViewModel : BaseViewModel
 		gamesService = serviceProvider.GetRequiredService<IGamesService>();
 		participationsService = serviceProvider.GetRequiredService<ITournamentParticipationsService>();
 		roundResultsWithoutOpponentService = serviceProvider.GetRequiredService<IRoundResultsWithoutOpponentService>();
+		roundsService = serviceProvider.GetRequiredService<IRoundsService>();
 		analyticsService = serviceProvider.GetRequiredService<IAnalyticsService>();
 		alertService = serviceProvider.GetRequiredService<IAlertService>();
 		navigationService = serviceProvider.GetRequiredService<INavigationService>();
@@ -49,6 +55,10 @@ public partial class GamesViewModel : BaseViewModel
 		SoloTypeNames = new List<string> { Text.SoloAssigned, Text.SoloRequested, Text.SoloRest, Text.SoloNoPoints, Text.SoloForfeit };
 		SoloPoints = roundResultsWithoutOpponentService.GetSuggestedPoints(RoundResultWithoutOpponentTypeEnum.AssignedBye).ToString(CultureInfo.CurrentUICulture);
 		SoloReason = string.Empty;
+		PersonalEstimate = string.Empty;
+		RoundNumberText = string.Empty;
+		IsAdvancedExpanded = false;
+		IsSoloExpanded = false;
 		FirstIndex = -1;
 		SecondIndex = -1;
 		SoloParticipantIndex = -1;
@@ -63,8 +73,18 @@ public partial class GamesViewModel : BaseViewModel
 		DeleteSoloCommand = CreateCommand(DeleteSoloAsync);
 		AddPlayerCommand = CreateCommand(AddPlayerAsync);
 		AddAnonymousCommand = CreateCommand(AddAnonymousAsync);
+		ToggleAdvancedCommand = CreateCommand(ToggleAdvanced);
+		ToggleSoloCommand = CreateCommand(ToggleSolo);
+		SwapColorsCommand = CreateCommand(SwapColors);
+		SearchFirstCommand = CreateCommand(SearchFirstAsync);
+		SearchSecondCommand = CreateCommand(SearchSecondAsync);
+		CreateFirstCommand = CreateCommand(CreateFirstAsync);
+		CreateSecondCommand = CreateCommand(CreateSecondAsync);
+		CancelCommand = CreateCommand(ReturnToParticipationAsync);
 		this.WhenAnyValue(viewModel => viewModel.SoloTypeIndex)
 			.Subscribe(UpdateSuggestedSoloPoints, analyticsService.SendError);
+		this.WhenAnyValue(viewModel => viewModel.PlayedIndex)
+			.Subscribe(ClearAbsencesWhenPlayed, analyticsService.SendError);
 	}
 
 	[Reactive] public partial List<RoundUIModel> Games { get; private set; }
@@ -87,6 +107,15 @@ public partial class GamesViewModel : BaseViewModel
 	[Reactive] public partial int SoloPlayedIndex { get; set; }
 	[Reactive] public partial bool SoloAbsent { get; set; }
 	[Reactive] public partial bool IsEditingSolo { get; private set; }
+	[Reactive] public partial bool LockFirst { get; private set; }
+	[Reactive] public partial bool LockSecond { get; private set; }
+	[Reactive] public partial bool IsPersonal { get; private set; }
+	[Reactive] public partial string PersonalEstimate { get; private set; }
+	[Reactive] public partial bool IsNewPersonalGame { get; private set; }
+	[Reactive] public partial string RoundNumberText { get; set; }
+	[Reactive] public partial bool IsAdvancedExpanded { get; private set; }
+	[Reactive] public partial bool IsSoloExpanded { get; private set; }
+	[Reactive] public partial bool IsNewPersonalSolo { get; private set; }
 
 	public List<string> OutcomeNames { get; }
 	public List<string> PlayedNames { get; }
@@ -103,19 +132,143 @@ public partial class GamesViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> DeleteSoloCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddPlayerCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> AddAnonymousCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> ToggleAdvancedCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> ToggleSoloCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> SwapColorsCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> SearchFirstCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> SearchSecondCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> CreateFirstCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> CreateSecondCommand { get; }
+	public ReactiveCommand<RxVoid, RxVoid> CancelCommand { get; }
 
-	public void SetData(uint tournament, uint round)
+	public void SetData(uint tournament, uint round, uint? participation = null)
 	{
 		ArgumentOutOfRangeException.ThrowIfZero(tournament);
 		ArgumentOutOfRangeException.ThrowIfZero(round);
+		if (participation.HasValue)
+			ArgumentOutOfRangeException.ThrowIfZero(participation.Value);
 		tournamentId = tournament;
 		roundId = round;
+		personalParticipationId = participation;
+		IsPersonal = participation.HasValue;
+		IsNewPersonalGame = false;
+		IsNewPersonalSolo = false;
+		selectedParticipationId = null;
+		personalInitialized = false;
+	}
+
+	public void SetDataForNewPersonalGame(uint tournament, uint participation)
+	{
+		ArgumentOutOfRangeException.ThrowIfZero(tournament);
+		ArgumentOutOfRangeException.ThrowIfZero(participation);
+		tournamentId = tournament;
+		roundId = 0;
+		personalParticipationId = participation;
+		IsPersonal = true;
+		IsNewPersonalGame = true;
+		IsNewPersonalSolo = false;
+		selectedParticipationId = null;
+		RoundNumberText = string.Empty;
+		IsAdvancedExpanded = false;
+		IsSoloExpanded = false;
+		personalInitialized = false;
+	}
+
+	public void SetDataForNewPersonalSolo(uint tournament, uint participation)
+	{
+		SetDataForNewPersonalGame(tournament, participation);
+		IsNewPersonalGame = false;
+		IsNewPersonalSolo = true;
 	}
 
 	public override async Task OnAppearingAsync()
 	{
 		await base.OnAppearingAsync();
 		await LoadAsync();
+	}
+
+	private void ToggleAdvanced()
+	{
+		IsAdvancedExpanded = !IsAdvancedExpanded;
+	}
+
+	private void ToggleSolo()
+	{
+		IsSoloExpanded = !IsSoloExpanded;
+	}
+
+	private void SwapColors()
+	{
+		if (!IsLoaded)
+			return;
+		(FirstIndex, SecondIndex) = (SecondIndex, FirstIndex);
+		(FirstAbsent, SecondAbsent) = (SecondAbsent, FirstAbsent);
+		if (OutcomeIndex == (int)MatchOutcomeEnum.FirstWin)
+			OutcomeIndex = (int)MatchOutcomeEnum.SecondWin;
+		else if (OutcomeIndex == (int)MatchOutcomeEnum.SecondWin)
+			OutcomeIndex = (int)MatchOutcomeEnum.FirstWin;
+		(LockFirst, LockSecond) = (LockSecond, LockFirst);
+	}
+
+	private Task SearchFirstAsync()
+	{
+		return SearchParticipantAsync(true);
+	}
+
+	private Task SearchSecondAsync()
+	{
+		return SearchParticipantAsync(false);
+	}
+
+	private Task CreateFirstAsync()
+	{
+		return CreateParticipantAsync(true);
+	}
+
+	private Task CreateSecondAsync()
+	{
+		return CreateParticipantAsync(false);
+	}
+
+	private async Task SearchParticipantAsync(bool first)
+	{
+		try
+		{
+			selectingFirst = first;
+			await navigationService.GoToSearchPlayerForGameAsync(tournamentId, SelectParticipation);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
+		}
+	}
+
+	private async Task CreateParticipantAsync(bool first)
+	{
+		try
+		{
+			selectingFirst = first;
+			await navigationService.GoToCreatePlayerForGameAsync(tournamentId, SelectParticipation);
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
+		}
+	}
+
+	private void SelectParticipation(uint id)
+	{
+		selectedParticipationId = id;
+	}
+
+	private void ClearAbsencesWhenPlayed(int index)
+	{
+		if (index != 1)
+			return;
+		FirstAbsent = false;
+		SecondAbsent = false;
 	}
 
 	private async Task LoadAsync()
@@ -127,8 +280,10 @@ public partial class GamesViewModel : BaseViewModel
 			var soloParticipantId = SoloParticipantIndex >= 0 && SoloParticipantIndex < participants.Count
 				? (uint?)participants[SoloParticipantIndex].Id : null;
 			var loadedParticipants = await participationsService.GetAllAsync(tournamentId);
-			var loadedGames = await gamesService.GetAllAsync(tournamentId, roundId);
-			var loadedSoloResults = await roundResultsWithoutOpponentService.GetAllAsync(tournamentId, roundId);
+			var loadedGames = roundId == 0 ? new List<GameModel>() : await gamesService.GetAllAsync(tournamentId, roundId);
+			var loadedSoloResults = roundId == 0
+				? new List<RoundResultWithoutOpponentModel>()
+				: await roundResultsWithoutOpponentService.GetAllAsync(tournamentId, roundId);
 			participants = loadedParticipants;
 			games = loadedGames;
 			soloResults = loadedSoloResults;
@@ -152,19 +307,58 @@ public partial class GamesViewModel : BaseViewModel
 			ParticipantNames = names;
 			FirstIndex = firstId.HasValue ? participants.FindIndex(item => item.Id == firstId.Value) : -1;
 			SecondIndex = secondId.HasValue ? participants.FindIndex(item => item.Id == secondId.Value) : -1;
+			if (selectedParticipationId.HasValue)
+			{
+				var selectedIndex = participants.FindIndex(item => item.Id == selectedParticipationId.Value);
+				if (selectedIndex < 0)
+					throw new InvalidOperationException("The selected participant was not found.");
+				if (selectingFirst)
+					FirstIndex = selectedIndex;
+				else
+					SecondIndex = selectedIndex;
+				selectedParticipationId = null;
+			}
 			SoloParticipantIndex = soloParticipantId.HasValue ? participants.FindIndex(item => item.Id == soloParticipantId.Value) : -1;
-			Games = games.Select(game => new RoundUIModel(game.Id,
+			Games = games.Where(game => !personalParticipationId.HasValue ||
+					game.FirstParticipationId == personalParticipationId || game.SecondParticipationId == personalParticipationId)
+				.Select(game => new RoundUIModel(game.Id,
 				string.Format(CultureInfo.CurrentUICulture, Text.GamePairFormat,
 					ParticipantName(game.FirstParticipationId), ParticipantName(game.SecondParticipationId),
 					OutcomeNames[(int?)game.Outcome ?? 0]), SelectCommand)).ToList();
-			SoloResults = soloResults.Select(result => new RoundUIModel(result.Id,
+			SoloResults = soloResults.Where(result => !personalParticipationId.HasValue ||
+					result.ParticipationId == personalParticipationId)
+				.Select(result => new RoundUIModel(result.Id,
 				string.Format(CultureInfo.CurrentUICulture, Text.SoloFormat, ParticipantName(result.ParticipationId),
 					SoloTypeNames[(int)result.Type - 1], result.Points), SelectSoloCommand)).ToList();
+			if (personalParticipationId.HasValue && !personalInitialized)
+			{
+				var personalIndex = participants.FindIndex(item => item.Id == personalParticipationId.Value);
+				if (personalIndex < 0)
+					throw new InvalidOperationException("The selected participant was not found.");
+				New();
+				NewSolo();
+				var personalGame = games.SingleOrDefault(item =>
+					item.FirstParticipationId == personalParticipationId || item.SecondParticipationId == personalParticipationId);
+				var personalSolo = soloResults.SingleOrDefault(item => item.ParticipationId == personalParticipationId);
+				if (personalGame is not null)
+					Select(personalGame.Id);
+				if (personalSolo is not null)
+					SelectSolo(personalSolo.Id);
+				personalInitialized = true;
+			}
+			if (personalParticipationId.HasValue)
+			{
+				var personal = participants.Single(item => item.Id == personalParticipationId.Value);
+				PersonalEstimate = string.Format(CultureInfo.CurrentUICulture, Text.PersonalEstimateFormat,
+					personal.FideRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
+					personal.FadaRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.Unavailable);
+			}
 			IsLoaded = true;
 		}
 		catch (Exception exception)
 		{
 			IsLoaded = false;
+			PersonalEstimate = string.Empty;
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.GamesLoadError);
 		}
@@ -191,20 +385,25 @@ public partial class GamesViewModel : BaseViewModel
 		FirstAbsent = game.FirstAbsent == true;
 		SecondAbsent = game.SecondAbsent == true;
 		IsEditing = true;
+		LockFirst = personalParticipationId.HasValue && game.FirstParticipationId == personalParticipationId.Value;
+		LockSecond = personalParticipationId.HasValue && game.SecondParticipationId == personalParticipationId.Value;
 	}
 
 	private void New()
 	{
 		gameId = null;
-		FirstIndex = -1;
+		FirstIndex = personalParticipationId.HasValue
+			? participants.FindIndex(item => item.Id == personalParticipationId.Value) : -1;
 		SecondIndex = -1;
 		OutcomeIndex = 0;
-		PlayedIndex = 0;
+		PlayedIndex = IsNewPersonalGame ? 1 : 0;
 		FideIndex = 0;
 		FadaIndex = 0;
 		FirstAbsent = false;
 		SecondAbsent = false;
 		IsEditing = false;
+		LockFirst = personalParticipationId.HasValue;
+		LockSecond = false;
 	}
 
 	private async Task SaveAsync()
@@ -216,16 +415,29 @@ public partial class GamesViewModel : BaseViewModel
 		}
 		if (FirstIndex < 0 || FirstIndex >= participants.Count || SecondIndex < 0 || SecondIndex >= participants.Count ||
 			OutcomeIndex < 0 || OutcomeIndex >= OutcomeNames.Count || PlayedIndex < 0 || PlayedIndex > 2 ||
-			FideIndex < 0 || FideIndex > 2 || FadaIndex < 0 || FadaIndex > 2)
+			FideIndex < 0 || FideIndex > 2 || FadaIndex < 0 || FadaIndex > 2 || FirstIndex == SecondIndex)
 		{
 			await alertService.ShowToastAsync(Text.GameInvalid);
 			return;
 		}
+		if (personalParticipationId.HasValue &&
+			participants[FirstIndex].Id != personalParticipationId.Value &&
+			participants[SecondIndex].Id != personalParticipationId.Value)
+		{
+			await alertService.ShowToastAsync(Text.GameInvalid);
+			return;
+		}
+		if (!ValidateRoundNumber())
+		{
+			await alertService.ShowToastAsync(Text.InvalidRoundNumber);
+			return;
+		}
 		try
 		{
+			var targetRoundId = await GetTargetRoundIdAsync();
 			var game = new GameModel
 			{
-				Id = gameId ?? 0, TournamentId = tournamentId, RoundId = roundId,
+				Id = gameId ?? 0, TournamentId = tournamentId, RoundId = targetRoundId,
 				FirstParticipationId = participants[FirstIndex].Id,
 				SecondParticipationId = participants[SecondIndex].Id,
 				Outcome = OutcomeIndex == 0 ? null : (MatchOutcomeEnum)OutcomeIndex,
@@ -233,6 +445,7 @@ public partial class GamesViewModel : BaseViewModel
 				CountsForFide = FromIndex(FideIndex), CountsForFada = FromIndex(FadaIndex)
 			};
 			gameId = await gamesService.SaveAsync(game);
+			roundId = targetRoundId;
 			IsEditing = true;
 		}
 		catch (ArgumentException exception)
@@ -253,7 +466,10 @@ public partial class GamesViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.GameSaveError);
 			return;
 		}
-		await LoadAsync();
+		if (IsNewPersonalGame)
+			await ReturnToParticipationAsync();
+		else
+			await LoadAsync();
 	}
 
 	private async Task DeleteAsync()
@@ -300,7 +516,8 @@ public partial class GamesViewModel : BaseViewModel
 	private void NewSolo()
 	{
 		soloResultId = null;
-		SoloParticipantIndex = -1;
+		SoloParticipantIndex = personalParticipationId.HasValue
+			? participants.FindIndex(item => item.Id == personalParticipationId.Value) : -1;
 		SoloTypeIndex = 0;
 		SoloPoints = roundResultsWithoutOpponentService.GetSuggestedPoints(RoundResultWithoutOpponentTypeEnum.AssignedBye).ToString(CultureInfo.CurrentUICulture);
 		SoloReason = string.Empty;
@@ -333,15 +550,27 @@ public partial class GamesViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.SoloInvalid);
 			return;
 		}
+		if (personalParticipationId.HasValue && participants[SoloParticipantIndex].Id != personalParticipationId.Value)
+		{
+			await alertService.ShowToastAsync(Text.SoloInvalid);
+			return;
+		}
+		if (!ValidateRoundNumber())
+		{
+			await alertService.ShowToastAsync(Text.InvalidRoundNumber);
+			return;
+		}
 		try
 		{
+			var targetRoundId = await GetTargetRoundIdAsync();
 			var result = new RoundResultWithoutOpponentModel
 			{
-				Id = soloResultId ?? 0, TournamentId = tournamentId, RoundId = roundId,
+				Id = soloResultId ?? 0, TournamentId = tournamentId, RoundId = targetRoundId,
 				ParticipationId = participants[SoloParticipantIndex].Id, Type = (RoundResultWithoutOpponentTypeEnum)(SoloTypeIndex + 1),
 				Points = points, Reason = SoloReason, WasPlayed = FromIndex(SoloPlayedIndex), Absent = SoloAbsent
 			};
 			soloResultId = await roundResultsWithoutOpponentService.SaveAsync(result);
+			roundId = targetRoundId;
 			IsEditingSolo = true;
 		}
 		catch (ArgumentException exception)
@@ -362,7 +591,10 @@ public partial class GamesViewModel : BaseViewModel
 			await alertService.ShowToastAsync(Text.SoloSaveError);
 			return;
 		}
-		await LoadAsync();
+		if (IsNewPersonalGame || IsNewPersonalSolo)
+			await ReturnToParticipationAsync();
+		else
+			await LoadAsync();
 	}
 
 	private async Task DeleteSoloAsync()
@@ -392,7 +624,10 @@ public partial class GamesViewModel : BaseViewModel
 	{
 		try
 		{
-			await navigationService.GoToSearchPlayerForTournamentAsync(tournamentId);
+			if (IsPersonal)
+				await navigationService.GoToSearchPlayerForPersonalGameAsync(tournamentId);
+			else
+				await navigationService.GoToSearchPlayerForTournamentAsync(tournamentId);
 		}
 		catch (Exception exception)
 		{
@@ -405,7 +640,10 @@ public partial class GamesViewModel : BaseViewModel
 	{
 		try
 		{
-			await navigationService.GoToEditParticipationAsync(tournamentId, null, null);
+			if (IsPersonal)
+				await navigationService.GoToCreateOpponentAsync(tournamentId);
+			else
+				await navigationService.GoToEditParticipationAsync(tournamentId, null, null);
 		}
 		catch (Exception exception)
 		{
@@ -417,5 +655,37 @@ public partial class GamesViewModel : BaseViewModel
 	private bool? FromIndex(int index)
 	{
 		return index == 0 ? null : index == 1;
+	}
+
+	private bool ValidateRoundNumber()
+	{
+		return !(IsNewPersonalGame || IsNewPersonalSolo) || (int.TryParse(RoundNumberText, NumberStyles.Integer,
+			CultureInfo.CurrentUICulture, out var number) && number > 0);
+	}
+
+	private async Task<uint> GetTargetRoundIdAsync()
+	{
+		if ((!IsNewPersonalGame && !IsNewPersonalSolo) || gameId.HasValue || soloResultId.HasValue)
+			return roundId;
+		var number = int.Parse(RoundNumberText, NumberStyles.Integer, CultureInfo.CurrentUICulture);
+		var rounds = await roundsService.GetAllAsync(tournamentId);
+		var round = rounds.SingleOrDefault(item => item.Number == number);
+		if (round is not null)
+			return round.Id;
+		return await roundsService.SaveAsync(new RoundModel { TournamentId = tournamentId, Number = number });
+	}
+
+
+	private async Task ReturnToParticipationAsync()
+	{
+		try
+		{
+			await navigationService.GoBackAsync();
+		}
+		catch (Exception exception)
+		{
+			analyticsService.SendError(exception);
+			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
+		}
 	}
 }

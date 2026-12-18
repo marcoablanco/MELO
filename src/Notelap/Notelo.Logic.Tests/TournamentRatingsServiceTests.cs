@@ -2,7 +2,6 @@ namespace Notelo.Logic.Tests;
 
 using Microsoft.Extensions.DependencyInjection;
 using Notelo.Logic.Models;
-using Notelo.Logic.Services.Database.Repositories;
 using Notelo.Logic.Services.Ratings;
 using Notelo.Logic.Services.Ratings.Fada;
 using Notelo.Logic.Services.Ratings.Fide;
@@ -13,17 +12,12 @@ public class TournamentRatingsServiceTests
 	[Fact]
 	public async Task RecalculatesBothPlayersAndHonorsIndependentOverrides()
 	{
-		var roundsRepository = new TestRoundsRepository();
-		var gamesRepository = new TestGamesRepository();
 		var game = new GameModel
 		{
 			TournamentId = 1, RoundId = 1, FirstParticipationId = 1, SecondParticipationId = 2,
 			Outcome = MatchOutcomeEnum.FirstWin, WasPlayed = true
 		};
-		gamesRepository.Games.Add(game);
 		using var services = new ServiceCollection()
-			.AddSingleton<IRoundsRepository>(roundsRepository)
-			.AddSingleton<IGamesRepository>(gamesRepository)
 			.AddSingleton<IFideRatingsService, FideRatingsService>()
 			.AddSingleton<IFadaRatingsService, FadaRatingsService>()
 			.BuildServiceProvider();
@@ -37,8 +31,13 @@ public class TournamentRatingsServiceTests
 		var first = new ParticipationModel { Id = 1, PlayerName = "First", FideRating = 1500, FadaRating = 1400 };
 		var second = new ParticipationModel { Id = 2, PlayerName = "Second", FideRating = 1500, FadaRating = 1400, FideKFactor = 10, FadaKFactor = 10 };
 		var participants = new List<ParticipationModel> { first, second };
+		var snapshot = new TournamentRatingSnapshotModel
+		{
+			Tournament = tournament, Participants = participants,
+			Games = new List<TournamentRatingGameModel> { new() { RoundNumber = 1, Game = game } }
+		};
 
-		await service.CalculateAsync(tournament, participants);
+		await service.CalculateAsync(snapshot);
 		Assert.Equal(10m, first.FideRatingChange);
 		Assert.Equal(-5m, second.FideRatingChange);
 		Assert.Equal(15m, first.FadaRatingChange);
@@ -46,7 +45,7 @@ public class TournamentRatingsServiceTests
 
 		game.CountsForFide = false;
 		game.CountsForFada = false;
-		await service.CalculateAsync(tournament, participants);
+		await service.CalculateAsync(snapshot);
 		Assert.Null(first.FideRatingChange);
 		Assert.Null(second.FadaRatingChange);
 
@@ -54,16 +53,114 @@ public class TournamentRatingsServiceTests
 		game.CountsForFada = true;
 		game.WasPlayed = null;
 		second.FideRating = 1600;
-		await service.CalculateAsync(tournament, participants);
+		await service.CalculateAsync(snapshot);
 		Assert.Equal(12.8m, first.FideRatingChange);
 		Assert.Equal(-6.4m, second.FideRatingChange);
 		Assert.True(first.FadaRatingChange > 15m);
 		Assert.True(second.FadaRatingChange < -5m);
 
+		game.CountsForFide = null;
+		game.CountsForFada = null;
+		await service.CalculateAsync(snapshot);
+		Assert.Null(first.FideRatingChange);
+		Assert.Null(first.FadaRatingChange);
+
+		game.CountsForFide = true;
+		game.CountsForFada = true;
 		second.FideRating = 0;
 		second.FadaRating = 0;
-		await service.CalculateAsync(tournament, participants);
+		await service.CalculateAsync(snapshot);
 		Assert.Null(first.FideRatingChange);
+		Assert.Null(second.FadaRatingChange);
+
+		game.Outcome = null;
+		second.FideRating = 1500;
+		second.FadaRating = 1400;
+		await service.CalculateAsync(snapshot);
+		Assert.Null(first.FideRatingChange);
+		Assert.Null(first.FadaRatingChange);
+
+		game.Outcome = MatchOutcomeEnum.FirstWin;
+		tournament.NationalFederationId = FederationModel.FegaxaId;
+		await service.CalculateAsync(snapshot);
+		Assert.NotNull(first.FideRatingChange);
+		Assert.Null(first.FadaRatingChange);
+	}
+
+	[Theory]
+	[InlineData(3, 5)]
+	[InlineData(11, 10)]
+	[InlineData(21, 15)]
+	[InlineData(60, 30)]
+	public async Task MissingFadaKUsesTimeControl(int minutes, int expectedK)
+	{
+		using var services = new ServiceCollection()
+			.AddSingleton<IFideRatingsService, FideRatingsService>()
+			.AddSingleton<IFadaRatingsService, FadaRatingsService>()
+			.BuildServiceProvider();
+		var service = new TournamentRatingsService(services);
+		var first = new ParticipationModel { Id = 1, FadaRating = 1500 };
+		var second = new ParticipationModel { Id = 2, FadaRating = 1500 };
+		var snapshot = new TournamentRatingSnapshotModel
+		{
+			Tournament = new TournamentModel
+			{
+				NationalFederationId = FederationModel.FadaId,
+				GameDuration = TimeSpan.FromMinutes(minutes), GameIncrement = TimeSpan.Zero
+			},
+			Participants = new List<ParticipationModel> { first, second },
+			Games = new List<TournamentRatingGameModel>
+			{
+				new() { RoundNumber = 1, Game = new GameModel
+				{
+					FirstParticipationId = 1, SecondParticipationId = 2,
+					Outcome = MatchOutcomeEnum.FirstWin, WasPlayed = true
+				} }
+			}
+		};
+
+		await service.CalculateAsync(snapshot);
+
+		Assert.Equal(expectedK / 2m, first.FadaRatingChange);
+		Assert.Equal(-expectedK / 2m, second.FadaRatingChange);
+		Assert.Null(snapshot.Tournament.NationalKFactor);
+		Assert.Null(first.FadaKFactor);
+	}
+
+	[Fact]
+	public async Task ExplicitFadaKOverridesTimeControlAndMissingTimeDoesNotInventK()
+	{
+		using var services = new ServiceCollection()
+			.AddSingleton<IFideRatingsService, FideRatingsService>()
+			.AddSingleton<IFadaRatingsService, FadaRatingsService>()
+			.BuildServiceProvider();
+		var service = new TournamentRatingsService(services);
+		var first = new ParticipationModel { Id = 1, FadaRating = 1500, FadaKFactor = 0 };
+		var second = new ParticipationModel { Id = 2, FadaRating = 1500 };
+		var game = new GameModel
+		{
+			FirstParticipationId = 1, SecondParticipationId = 2,
+			Outcome = MatchOutcomeEnum.FirstWin, WasPlayed = true, CountsForFada = true
+		};
+		var snapshot = new TournamentRatingSnapshotModel
+		{
+			Tournament = new TournamentModel
+			{
+				NationalFederationId = FederationModel.FadaId, NationalKFactor = 10,
+				GameDuration = TimeSpan.FromMinutes(90), GameIncrement = TimeSpan.Zero
+			},
+			Participants = new List<ParticipationModel> { first, second },
+			Games = new List<TournamentRatingGameModel> { new() { RoundNumber = 1, Game = game } }
+		};
+
+		await service.CalculateAsync(snapshot);
+		Assert.Equal(0m, first.FadaRatingChange);
+		Assert.Equal(-5m, second.FadaRatingChange);
+
+		snapshot.Tournament.NationalKFactor = null;
+		snapshot.Tournament.GameIncrement = null;
+		await service.CalculateAsync(snapshot);
+		Assert.Equal(0m, first.FadaRatingChange);
 		Assert.Null(second.FadaRatingChange);
 	}
 
@@ -75,13 +172,9 @@ public class TournamentRatingsServiceTests
 	[InlineData(120, 2400, 1700, true)]
 	public async Task AutomaticFideEligibilityUsesBothRatings(int minutes, int firstRating, int secondRating, bool expected)
 	{
-		var roundsRepository = new TestRoundsRepository();
-		var gamesRepository = new TestGamesRepository();
-		gamesRepository.Games.Add(new GameModel
-			{ FirstParticipationId = 1, SecondParticipationId = 2, Outcome = MatchOutcomeEnum.Draw, WasPlayed = true });
+		var game = new GameModel
+			{ FirstParticipationId = 1, SecondParticipationId = 2, Outcome = MatchOutcomeEnum.Draw, WasPlayed = true };
 		using var services = new ServiceCollection()
-			.AddSingleton<IRoundsRepository>(roundsRepository)
-			.AddSingleton<IGamesRepository>(gamesRepository)
 			.AddSingleton<IFideRatingsService, FideRatingsService>()
 			.AddSingleton<IFadaRatingsService, FadaRatingsService>()
 			.BuildServiceProvider();
@@ -96,29 +189,13 @@ public class TournamentRatingsServiceTests
 			new() { Id = 1, FideRating = firstRating },
 			new() { Id = 2, FideRating = secondRating }
 		};
-		await service.CalculateAsync(tournament, players);
+		await service.CalculateAsync(new TournamentRatingSnapshotModel
+		{
+			Tournament = tournament, Participants = players,
+			Games = new List<TournamentRatingGameModel> { new() { RoundNumber = 1, Game = game } }
+		});
 		Assert.Equal(expected, players[0].FideRatingChange.HasValue);
 		Assert.Equal(expected, players[1].FideRatingChange.HasValue);
 	}
 
-	private sealed class TestRoundsRepository : IRoundsRepository
-	{
-		public Task<List<RoundModel>> GetAllAsync(uint tournamentId)
-		{
-			return Task.FromResult(new List<RoundModel> { new() { Id = 1, TournamentId = tournamentId, Number = 1 } });
-		}
-
-		public Task<RoundModel?> GetAsync(uint tournamentId, uint roundId) { throw new NotSupportedException(); }
-		public Task<uint> SaveAsync(RoundModel round) { throw new NotSupportedException(); }
-		public Task DeleteAsync(uint tournamentId, uint roundId) { throw new NotSupportedException(); }
-	}
-
-	private sealed class TestGamesRepository : IGamesRepository
-	{
-		public List<GameModel> Games { get; } = new List<GameModel>();
-
-		public Task<List<GameModel>> GetAllAsync(uint tournamentId, uint roundId) { return Task.FromResult(Games); }
-		public Task<uint> SaveAsync(GameModel game) { throw new NotSupportedException(); }
-		public Task DeleteAsync(uint tournamentId, uint roundId, uint gameId) { throw new NotSupportedException(); }
-	}
 }

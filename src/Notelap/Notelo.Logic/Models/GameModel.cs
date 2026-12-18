@@ -13,6 +13,10 @@ public class GameModel
 	public bool? SecondAbsent { get; set; }
 	public bool? CountsForFide { get; set; }
 	public bool? CountsForFada { get; set; }
+	public decimal? FirstFideRatingChange { get; set; }
+	public decimal? SecondFideRatingChange { get; set; }
+	public decimal? FirstFadaRatingChange { get; set; }
+	public decimal? SecondFadaRatingChange { get; set; }
 
 	public decimal? FirstPoints
 	{

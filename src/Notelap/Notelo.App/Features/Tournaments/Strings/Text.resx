@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
+	<data name="PersonalNoRounds" xml:space="preserve"><value>No rounds recorded for this player yet.</value></data>
+	<data name="PersonalAddGame" xml:space="preserve"><value>Add game</value></data>
+	<data name="PersonalGameFormat" xml:space="preserve"><value>vs {0}: {1}</value></data>
+	<data name="PersonalRoundFormat" xml:space="preserve"><value>Round {0}: {1}</value></data>
+	<data name="PersonalEstimateFormat" xml:space="preserve"><value>Estimated change: FIDE {0}, FADA {1}. Totals may be partial and are not official.</value></data>
+	<data name="PersonalFideNotCalculated" xml:space="preserve"><value> — no FIDE estimate (excluded or insufficient data)</value></data>
+	<data name="PersonalFadaNotCalculated" xml:space="preserve"><value> — no FADA estimate (excluded or insufficient data)</value></data>
 	<data name="SoloTitle" xml:space="preserve"><value>Results without an opponent</value></data>
 	<data name="SoloDescription" xml:space="preserve"><value>Suggested points are editable and may differ from the tournament rules. Changing the type replaces the suggestion.</value></data>
 	<data name="SoloParticipant" xml:space="preserve"><value>Player</value></data>
@@ -23,25 +30,36 @@
 	<data name="SoloDeleteError" xml:space="preserve"><value>The result could not be deleted.</value></data>
 	<data name="OpenGames" xml:space="preserve"><value>Games in this round</value></data>
 	<data name="GamesTitle" xml:space="preserve"><value>Games</value></data>
-	<data name="GamesDescription" xml:space="preserve"><value>Select tournament participants or add players below. Rating changes are not calculated yet.</value></data>
+	<data name="GamesDescription" xml:space="preserve"><value>Select tournament participants or add players below. Rating changes are estimates based on calculable games.</value></data>
 	<data name="NoGames" xml:space="preserve"><value>No games in this round.</value></data>
 	<data name="GameParticipantFormat" xml:space="preserve"><value>{0} — {1}, FIDE: {2}</value></data>
 	<data name="GameDuplicateNameFormat" xml:space="preserve"><value>{0} (entry {1})</value></data>
 	<data name="GamePairFormat" xml:space="preserve"><value>{0} — {1}: {2}</value></data>
-	<data name="GameFirst" xml:space="preserve"><value>First player</value></data>
-	<data name="GameSecond" xml:space="preserve"><value>Second player</value></data>
+	<data name="GameFirst" xml:space="preserve"><value>White</value></data>
+	<data name="GameSecond" xml:space="preserve"><value>Black</value></data>
+	<data name="GameColorPlayer" xml:space="preserve"><value>{0}: {1}</value></data>
+	<data name="GameOpponentWhite" xml:space="preserve"><value>Opponent (white)</value></data>
+	<data name="GameOpponentBlack" xml:space="preserve"><value>Opponent (black)</value></data>
+	<data name="SwapFromWhite" xml:space="preserve"><value>You play white · Switch colors</value></data>
+	<data name="SwapFromBlack" xml:space="preserve"><value>You play black · Switch colors</value></data>
+	<data name="GamePersonalWin" xml:space="preserve"><value>I won</value></data>
+	<data name="GameOpponentWin" xml:space="preserve"><value>Opponent won</value></data>
+	<data name="ShowGameOptions" xml:space="preserve"><value>Show exceptional game details</value></data>
+	<data name="HideGameOptions" xml:space="preserve"><value>Hide exceptional game details</value></data>
+	<data name="ShowSolo" xml:space="preserve"><value>Record a result without an opponent</value></data>
+	<data name="HideSolo" xml:space="preserve"><value>Hide result without an opponent</value></data>
 	<data name="GameOutcome" xml:space="preserve"><value>Result</value></data>
 	<data name="GamePending" xml:space="preserve"><value>Pending</value></data>
-	<data name="GameFirstWin" xml:space="preserve"><value>First player wins</value></data>
+	<data name="GameFirstWin" xml:space="preserve"><value>White wins</value></data>
 	<data name="GameDraw" xml:space="preserve"><value>Draw</value></data>
-	<data name="GameSecondWin" xml:space="preserve"><value>Second player wins</value></data>
+	<data name="GameSecondWin" xml:space="preserve"><value>Black wins</value></data>
 	<data name="GameBothLose" xml:space="preserve"><value>Both lose</value></data>
 	<data name="GameWasPlayed" xml:space="preserve"><value>Was the game played?</value></data>
 	<data name="GameUnknown" xml:space="preserve"><value>Not specified</value></data>
 	<data name="GamePlayed" xml:space="preserve"><value>Played</value></data>
 	<data name="GameNotPlayed" xml:space="preserve"><value>Not played</value></data>
-	<data name="GameFirstAbsent" xml:space="preserve"><value>First player absent</value></data>
-	<data name="GameSecondAbsent" xml:space="preserve"><value>Second player absent</value></data>
+	<data name="GameFirstAbsent" xml:space="preserve"><value>White was absent</value></data>
+	<data name="GameSecondAbsent" xml:space="preserve"><value>Black was absent</value></data>
 	<data name="GameFideOverride" xml:space="preserve"><value>FIDE rating override</value></data>
 	<data name="GameFadaOverride" xml:space="preserve"><value>FADA rating override</value></data>
 	<data name="GameAutomatic" xml:space="preserve"><value>Automatic</value></data>
@@ -103,7 +121,7 @@
 	<data name="NationalFederation" xml:space="preserve"><value>National federation</value></data>
 	<data name="NoNationalFederation" xml:space="preserve"><value>None</value></data>
 	<data name="NationalFederationFada" xml:space="preserve"><value>FADA</value></data>
-	<data name="NationalKFactor" xml:space="preserve"><value>National K factor (optional)</value></data>
+	<data name="NationalKFactor" xml:space="preserve"><value>National K factor (optional; FADA defaults to time control)</value></data>
 	<data name="EditDescription" xml:space="preserve"><value>Enter the tournament details and rating systems.</value></data>
 	<data name="TournamentDetails" xml:space="preserve"><value>Tournament details</value></data>
 	<data name="TimeControl" xml:space="preserve"><value>Time control</value></data>
@@ -111,7 +129,6 @@
 	<data name="RatingSystems" xml:space="preserve"><value>Rating systems</value></data>
 	<data name="RatingSystemsDescription" xml:space="preserve"><value>Select at least one rating system for this tournament.</value></data>
 	<data name="RatingSystemRequired" xml:space="preserve"><value>Select at least one rating system.</value></data>
-	<data name="RatingSystemRequirementsError" xml:space="preserve"><value>Before adding a rating system, enter its required rating for every participant and identifier for every linked player.</value></data>
 	<data name="RequiredTournamentFields" xml:space="preserve"><value>Enter a name, start date, game duration and increment.</value></data>
 	<data name="InvalidTournamentDates" xml:space="preserve"><value>The end date cannot be before the start date.</value></data>
 	<data name="TournamentSaveError" xml:space="preserve"><value>The tournament could not be saved.</value></data>
@@ -139,13 +156,13 @@
 	<data name="ParticipationLoadError" xml:space="preserve"><value>Participation data could not be loaded.</value></data>
 	<data name="PlayerNameHint" xml:space="preserve"><value>Player name</value></data>
 	<data name="ClubHint" xml:space="preserve"><value>Club (optional)</value></data>
-	<data name="FideRatingHint" xml:space="preserve"><value>FIDE rating (enter 0 if unrated)</value></data>
-	<data name="FadaRatingHint" xml:space="preserve"><value>FADA rating (enter 0 if unrated)</value></data>
+	<data name="FideRatingHint" xml:space="preserve"><value>FIDE rating (blank if unknown, 0 if unrated)</value></data>
+	<data name="FadaRatingHint" xml:space="preserve"><value>FADA rating (blank if unknown, 0 if unrated)</value></data>
 	<data name="FideKHint" xml:space="preserve"><value>FIDE K factor (optional)</value></data>
-	<data name="FadaKHint" xml:space="preserve"><value>FADA K factor (optional)</value></data>
-	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Automatic Elo calculations and automatic pairings are not available yet. Ratings and K factors can be reviewed manually.</value></data>
+	<data name="FadaKHint" xml:space="preserve"><value>FADA K factor (blank uses tournament K or time control)</value></data>
+	<data name="RatingCalculationUnavailable" xml:space="preserve"><value>Rating changes are estimates based on calculable games, not official results. Automatic pairings are not available.</value></data>
 	<data name="NationalRatingUnavailable" xml:space="preserve"><value>National rating entry is not available for this federation yet.</value></data>
-	<data name="ParticipationSaveError" xml:space="preserve"><value>Participation could not be saved. Check required identifiers and ratings.</value></data>
+	<data name="ParticipationSaveError" xml:space="preserve"><value>Participation could not be saved.</value></data>
 	<data name="ParticipationSavedNavigationError" xml:space="preserve"><value>The participation was saved, but the next screen could not be opened.</value></data>
 	<data name="ParticipationDuplicatePlayer" xml:space="preserve"><value>This player already participates in the tournament.</value></data>
 	<data name="MakeAnonymous" xml:space="preserve"><value>Unlink player</value></data>
@@ -153,7 +170,7 @@
 	<data name="AnonymousParticipant" xml:space="preserve"><value>Anonymous participant</value></data>
 	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FIDE rating: {2}&#10;FIDE K: {3}&#10;Estimated FIDE change (calculable games): {4}&#10;FADA rating: {5}&#10;FADA K: {6}&#10;Estimated FADA change (calculable games): {7}</value></data>
 	<data name="NoRating" xml:space="preserve"><value>Not entered</value></data>
-	<data name="InvalidParticipation" xml:space="preserve"><value>Enter a participant name and the required non-negative ratings. Use 0 when unrated.</value></data>
+	<data name="InvalidParticipation" xml:space="preserve"><value>Enter a name and valid non-negative ratings. Leave unknown ratings blank; use 0 if unrated.</value></data>
 	<data name="CreateParticipationTitle" xml:space="preserve"><value>Add participant</value></data>
 	<data name="ParticipationNavigationError" xml:space="preserve"><value>Could not open the participation screen.</value></data>
 	<data name="FavoriteParticipants" xml:space="preserve"><value>Choose a favorite player to add</value></data>

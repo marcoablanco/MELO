@@ -2,9 +2,12 @@
 
 ## Objetivo
 
-Crear una aplicación personal para Android e iOS que permita introducir
-torneos, jugadores y partidas y calcular la variación de Elo FIDE y nacional.
-Los datos se guardan localmente, sin servidor propio, y las funciones
+Crear una aplicación personal para Android e iOS en la que un jugador registre
+su actuación en un torneo y consulte una estimación de su variación de Elo
+FIDE y nacional, sin tener que introducir el torneo completo. También puede
+registrar a otros jugadores y sus partidas, incluso el torneo completo, para
+consultar su desempeño. Lo habitual será que los datos del torneo estén
+incompletos. Se guardan localmente, sin servidor propio, y las funciones
 principales deben funcionar sin conexión.
 
 El [esquema de navegación](Navegacion.md) describe la idea general de las
@@ -12,9 +15,9 @@ pantallas, no el estado de su implementación.
 
 ## Revisión funcional del código
 
-La aplicación **no está terminada**: muestra estimaciones FIDE y FADA de las
-partidas calculables, pero faltan casos reglamentarios, persistencia de las
-variaciones calculadas y otras funcionalidades y verificaciones.
+La aplicación **no está terminada**: muestra y guarda estimaciones FIDE y FADA
+de las partidas calculables, pero faltan casos reglamentarios y otras
+funcionalidades y verificaciones.
 
 Esta revisión contrasta el objetivo, este backlog y la navegación con el código
 de `src\Notelap`, sin ejecutar la aplicación ni comprobar una publicación real.
@@ -24,25 +27,27 @@ pendientes.
 
 ### Prioridades identificadas
 
+- [ ] Orientar el flujo principal al jugador: añadir, consultar y corregir sus
+  rondas desde su participación, introduciendo solo los datos disponibles de
+  cada rival y resultado. No exigir el registro del resto de participantes ni
+  de las partidas que el jugador no haya disputado, pero mantener la
+  posibilidad de registrarlos y consultar el desempeño de otros jugadores.
+  Ver sección 5.
 - [ ] Completar los casos de cómputo de rondas y partidas. Las excepciones
   FIDE y FADA se aplican a ambos jugadores de una partida en las estimaciones;
   las propuestas de puntos sin rival deben contrastarse con el reglamento.
 - [ ] Definir y validar las reglas necesarias y conectar los cálculos FIDE y
   FADA de la sección 6 a las partidas y resultados. Mostrar las variaciones
   estimadas sin presentarlas como oficiales.
-- [ ] Permitir preparar los datos exigidos para activar un sistema de Elo en
-  un torneo que ya tiene participantes. Actualmente se rechaza la activación
-  si faltan valores, pero los campos del sistema desactivado no están visibles
-  en el formulario de participación. Véanse
-  `Notelo.Logic\Services\Tournaments\TournamentsService.cs` y
-  `Notelo.App\Features\Tournaments\EditParticipation\EditParticipationViewModel.cs`.
+- [x] Permitir preparar los datos exigidos para activar FIDE o FADA en un
+  torneo existente. Para preparar FADA desde otra federación nacional, primero
+  hay que desactivar esta última.
 - [ ] Revisar el flujo de identificadores duplicados: hoy se puede confirmar y
   guardar un identificador usado por otro jugador, pero no se muestran los
   candidatos en ese diálogo ni hay una resolución asistida. Definir el
   comportamiento deseado antes de cambiarlo.
-- [ ] Actualizar los resultados de la búsqueda de jugadores al regresar tras
-  crear o editar uno. Actualmente solo se vuelve a buscar al aparecer si la
-  lista estaba vacía, por lo que puede quedar desactualizada.
+- [x] Actualizar los resultados de la búsqueda de jugadores al regresar tras
+  crear o editar uno, conservando el filtro de federación.
 - [ ] Revisar la usabilidad de la búsqueda y selección de jugadores y del
   detalle del torneo, incluidos nombres duplicados y listas vacías. La búsqueda
   ofrece actualmente nombres en un selector y el detalle del torneo reúne sus
@@ -71,18 +76,18 @@ pendientes.
 3. Las fichas de jugadores permiten buscar, crear, editar, eliminar, gestionar
    identificadores y favoritos, y consultar torneos asociados. Al borrar un
    jugador, sus participaciones, Elo y resultados se conservan como anónimos.
-4. Se validan identificadores y Elo al añadir participantes o activar sistemas
-   de valoración en un torneo existente. Se conservan los Elo al desactivar un
-   sistema y no se inventan cálculos automáticos.
+4. Los identificadores y Elo desconocidos pueden dejarse sin introducir. Se
+   conservan los Elo al desactivar un sistema; las estimaciones se calculan a
+   partir de las partidas con datos suficientes.
 5. Las pantallas de participación permiten introducir, consultar, modificar,
-   desvincular y volver a vincular participantes anónimos. Los emparejamientos
-   automáticos y la resolución asistida de duplicados siguen pendientes.
+   desvincular y volver a vincular participantes anónimos, además de abrir y
+   registrar sus rondas. Los emparejamientos automáticos y la resolución
+   asistida de duplicados siguen pendientes.
 6. La app sirve para llevar un registro manual por torneo: permite guardar y
    consultar el Elo FIDE y, para FADA, el Elo nacional de cada participación,
    además de consultar en la ficha del jugador un historial cronológico de
    esos valores manuales por torneo y abrir los torneos asociados. Se pueden
-   gestionar rondas y partidas, pero no calcular variaciones automáticamente;
-   la pantalla avisa de esta limitación. Se conservan los servicios anteriores
+   gestionar rondas y partidas y obtener estimaciones de variaciones. Se conservan los servicios anteriores
    de descarga y cálculo, pero no se conectan al flujo nuevo ni se consultan
    fuentes web automáticamente.
 7. Se han realizado anteriormente compilaciones Android Debug y Release. Se
@@ -115,8 +120,8 @@ todavía abiertas.
 
 **Lógica**
 
-- [x] Al añadir un sistema de Elo, exigir a los jugadores no anónimos los
-  identificadores necesarios y a todos los participantes el Elo correspondiente.
+- [x] Permitir activar un sistema de Elo aunque falten identificadores o Elo
+  de participantes; las partidas sin datos suficientes no se calculan.
 - [x] Al quitar un sistema de Elo, conservar los Elo de los participantes y
   borrar los cálculos de ese sistema; al volver a activarlo, permitir revisar y
   corregir los Elo conservados.
@@ -205,12 +210,10 @@ como texto.
 
 **Lógica**
 
-- [x] Exigir a los jugadores no anónimos el identificador de cada sistema
-  aplicable: FIDE para FIDE y el de la federación nacional para su torneo.
-  Aplicar la validación al añadir un jugador conocido.
-- [x] Exigir Elo para cada sistema disponible, también a los anónimos. El valor
-  `0` significa que el jugador aún no tiene Elo en ese sistema. La introducción
-  de Elo nacional solo está disponible para FADA.
+- [x] Permitir participantes vinculados o anónimos sin identificadores o Elo
+  conocidos. El valor `0` significa que el jugador aún no tiene Elo en ese
+  sistema, no que se desconozca. La introducción de Elo nacional solo está
+  disponible para FADA.
 - [x] Al añadir un jugador conocido, proponer el Elo guardado en su última
   participación anterior por fecha de inicio, sin sumarle la variación
   estimada. No usar torneos posteriores; dejar vacío cualquier Elo ausente y
@@ -219,6 +222,9 @@ como texto.
   guarde otro valor en una participación, sin alterar torneos anteriores.
 - [x] Usar el K FADA de la participación si está personalizado; en caso
   contrario, usar el K común del torneo cuando su federación sea FADA.
+  Si tampoco hay K común, la estimación usa el K correspondiente al ritmo.
+  Los valores ya guardados se conservan como personalizados, ya que no es
+  posible distinguir con seguridad los introducidos de los copiados antes.
 - [x] Al quitar un jugador del torneo, convertir su participación en anónima,
   sin sus identificadores y conservando sus partidas.
 
@@ -229,9 +235,8 @@ como texto.
 - [x] Garantizar que cada participación pertenece a un torneo y tiene cero o un
   jugador vinculado, sin duplicar un jugador guardado en el mismo torneo.
 
-El club se guarda como texto. Los Elo pueden permanecer opcionales en el
-esquema para conservarlos al desactivar un sistema; su obligatoriedad se
-valida según el torneo.
+El club se guarda como texto. Los Elo son opcionales y pueden conservarse al
+desactivar un sistema.
 
 El Elo introducido aquí es un registro manual asociado a la participación en
 ese torneo; no es un cálculo ni un historial agregado de progresión del jugador.
@@ -244,10 +249,23 @@ Las partidas y resultados sin rival se pueden crear, editar y borrar; los
 puntos de los byes se proponen y pueden modificarse. Se pueden abrir los formularios
 existentes para incorporar jugadores al torneo desde la pantalla de partidas.
 Las excepciones de cómputo se guardan en la partida y se conservan al editarla;
-su aplicación efectiva a ambos jugadores está pendiente del punto 6.
+se aplican a ambos jugadores en las estimaciones. Desde la participación se
+pueden consultar sus resultados y añadir una partida; su formulario solicita
+la ronda junto con el resto de datos y selecciona automáticamente al jugador.
 
 **Interfaz**
 
+- [x] Añadir en el detalle de la participación un acceso visible para
+  registrar una ronda del jugador y mostrar sus rondas y resultados.
+- [x] Permitir introducir número de ronda, rival, Elo conocidos y resultado
+  desde la perspectiva del jugador, sin registrar todas las participaciones
+  del torneo. Facilitar la selección de un rival existente o la introducción
+  de sus datos disponibles sin obligar a crear una ficha de jugador.
+- [x] Permitir consultar, corregir y eliminar cada ronda o resultado propio,
+  incluidos resultados pendientes, byes e incomparecencias; confirmar las
+  eliminaciones y explicar su efecto sobre la estimación.
+- [x] Mostrar tras cada cambio la estimación actualizada y distinguir las
+  partidas pendientes o no calculables, sin presentarla como resultado oficial.
 - [x] Permitir introducir y editar rondas y emparejamientos, incluso con el
   resultado pendiente. Permitir elegir un jugador guardado o un rival anónimo.
 - [x] Mostrar las rondas de un torneo y permitir abrirlas desde su detalle.
@@ -268,6 +286,18 @@ su aplicación efectiva a ambos jugadores está pendiente del punto 6.
 
 **Lógica**
 
+- [x] Adaptar las validaciones y el guardado al flujo personal: reutilizar una
+  ronda ya existente cuando corresponda, evitar duplicar el resultado del
+  jugador y no exigir identificadores ni datos del rival que no sean
+  imprescindibles para registrar la ronda. Las rondas se reutilizan y los
+  rivales pueden guardarse sin identificadores o Elo conocidos.
+- [ ] Mantener coherentes los resultados compartidos cuando ambos jugadores
+  estén registrados; al corregir o eliminar una partida, preservar los datos
+  ajenos que correspondan e invalidar y recalcular las estimaciones afectadas.
+- [x] Permitir consultar estimaciones de otros jugadores con las partidas
+  disponibles, tanto si se ha registrado el torneo completo como si no.
+- [ ] Calcular con los datos disponibles y las excepciones indicadas, sin
+  inventar datos ausentes; conservar las rondas aunque no sean calculables.
 - [x] Al elegir un rival guardado que aún no participa, incorporarlo al
   torneo. Impedir que dos jugadores se enfrenten más de una vez en el mismo
   torneo y que una participación tenga más de un resultado por ronda.
@@ -275,8 +305,8 @@ su aplicación efectiva a ambos jugadores está pendiente del punto 6.
   compartido. Validar participantes, resultados e incomparecencias coherentes.
 - [x] Conservar las excepciones de cómputo compartidas al editar la partida,
   hasta que se cambien o se vuelva al modo automático.
-- [ ] Aplicar las excepciones de cómputo por igual a ambos jugadores al
-  implementar los cálculos del punto 6.
+- [x] Aplicar las excepciones de cómputo por igual a ambos jugadores en las
+  estimaciones del punto 6.
 
 **Base de datos**
 
@@ -287,6 +317,20 @@ su aplicación efectiva a ambos jugadores está pendiente del punto 6.
   participante y la posición de cada participante.
 - [x] Guardar en la partida las excepciones independientes para FIDE y FADA;
   `null` representa el modo automático.
+- [ ] Revisar el modelo y las operaciones de persistencia para admitir el
+  flujo personal y rivales con datos incompletos, conservando los datos ya
+  guardados y evitando registros huérfanos o duplicados.
+
+**Verificación**
+
+- [ ] Cubrir el recorrido desde la participación: añadir rondas con rival
+  nuevo o existente, resultado pendiente o definitivo y resultado sin rival;
+  editar y eliminar, volver a la pantalla y comprobar la estimación.
+- [ ] Verificar el registro opcional de otros jugadores y sus partidas y la
+  consulta de sus estimaciones en torneos incompletos y completos.
+- [ ] Probar concurrencia, errores de guardado y compatibilidad con los
+  torneos y partidas existentes, además de verificar el recorrido en Android
+  e iOS cuando estén disponibles.
 
 Una ronda pertenece a un torneo; cada resultado de ronda pertenece a una
 participación y a una ronda, y puede tener una partida asociada. Un bye no
@@ -298,17 +342,26 @@ ronda. Los efectos de estos resultados en Elo están pendientes de concretar.
 **Bloqueo actual**
 
 Los servicios de FIDE, FADA y FEGAXA se registran por separado. Las vistas de
-participación calculan de nuevo estimaciones a partir de las partidas actuales,
-sin guardar esas estimaciones en la base de datos. FIDE usa la tabla oficial y
-la K indicada (20 por defecto); FADA usa la fórmula logística aproximada.
+participación calculan de nuevo estimaciones a partir de una instantánea de las
+partidas actuales y las guardan por jugador y partida en la misma transacción.
+FIDE usa la tabla oficial y la K indicada (20 por defecto); FADA usa la fórmula
+logística aproximada y, a falta de una K indicada, la propuesta según el ritmo.
 FEGAXA todavía no calcula.
+
+En modo automático se exige que la partida figure como jugada, sin
+incomparecencias, con resultado y datos suficientes. Para FIDE se usan los
+umbrales de 60, 90 y 120 minutos en función del Elo de ambos jugadores; para
+FADA se requieren al menos 3 minutos equivalentes. Las excepciones manuales
+permiten incluir o excluir la partida para cada sistema, pero no suplen los
+datos necesarios para calcular. Los totales son parciales: no incluyen
+partidas pendientes o que no puedan calcularse.
 
 La [normativa FADA de junio de 2025](https://fadajedrez.com/wp/wp-content/uploads/2025/06/Normativa-Elo-FADA-2025.pdf),
 artículo 8, admite la fórmula logística como aproximación, limita a 400 puntos
 la diferencia y establece los tramos de K implementados. También exige usar el
 mayor de los Elo FADA y FIDE cuando existen ambos; el servicio ya lo tiene en
 cuenta. Quedan por resolver el uso opcional de Elo FIDE cuando falta el FADA,
-el Elo inicial y los demás casos especiales antes de conectar los cálculos.
+el Elo inicial y otros casos especiales que las estimaciones aún no cubren.
 
 Para FIDE deben tenerse en cuenta las condiciones del torneo y los cambios
 reglamentarios por fecha, incluida la
@@ -336,9 +389,9 @@ el ritmo por sí solo no basta para decidir todos los casos.
 - [ ] Al corregir Elo, resultados, K u otros datos que afecten al cálculo,
   conservar las partidas y resultados, invalidar los cálculos afectados,
   incluidos los de los rivales, y recalcular cuando sea posible. Las
-  estimaciones visibles se recalculan al consultar las participaciones; queda
-  pendiente guardar las variaciones por partida y garantizar la coherencia de
-  la lectura ante modificaciones concurrentes.
+  estimaciones visibles se recalculan y guardan al consultar las participaciones,
+  con lectura y escritura en una transacción. Los casos reglamentarios sin
+  implementar siguen pendientes.
 - [ ] Mantener independientes los datos y cálculos FIDE y nacionales. FADA es
   la única federación nacional prevista inicialmente para cálculos; FEGAXA y
   otras requieren definir e implementar sus propias reglas.

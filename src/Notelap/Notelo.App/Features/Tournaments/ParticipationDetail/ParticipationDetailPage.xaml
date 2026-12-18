@@ -1,5 +1,6 @@
 <BaseContentPage xmlns="http://schemas.microsoft.com/dotnet/maui/global"
 				 xmlns:feature="clr-namespace:Notelo.App.Features.Tournaments.ParticipationDetail"
+				 xmlns:rounds="clr-namespace:Notelo.App.Features.Tournaments.Rounds"
 				 xmlns:strings="clr-namespace:Notelo.App.Features.Tournaments.Strings"
 				 xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
 				 x:Class="Notelo.App.Features.Tournaments.ParticipationDetail.ParticipationDetailPage"
@@ -9,15 +10,26 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="24" Spacing="12">
 			<LabelControl x:Name="LblName" StyleType="Title" />
-			<LabelControl x:Name="LblDetails" />
-			<LabelControl StyleType="Secondary"
-						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
-			<ButtonControl x:Name="BtnEdit"
-						   Text="{Static strings:Text.EditParticipation}" />
-			<ButtonControl x:Name="BtnLinkPlayer" StyleType="Secondary"
-						   Text="{Static strings:Text.LinkPlayer}" />
-			<ButtonControl x:Name="BtnMakeAnonymous" StyleType="Secondary"
-						   Text="{Static strings:Text.MakeAnonymous}" />
+			<VerticalStackLayout x:Name="LayoutParticipation" Spacing="12">
+				<LabelControl x:Name="LblDetails" />
+				<LabelControl StyleType="Secondary" Text="{Static strings:Text.RatingCalculationUnavailable}" />
+				<LabelControl StyleType="Bold" Text="{Static strings:Text.RoundsTitle}" />
+				<LabelControl x:Name="LblNoRounds" StyleType="Secondary"
+							  Text="{Static strings:Text.PersonalNoRounds}" />
+				<VerticalStackLayout x:Name="LstRounds" Spacing="8">
+					<BindableLayout.ItemTemplate>
+						<DataTemplate>
+							<rounds:RoundControl />
+						</DataTemplate>
+					</BindableLayout.ItemTemplate>
+				</VerticalStackLayout>
+				<ButtonControl x:Name="BtnAddRound" Text="{Static strings:Text.PersonalAddGame}" />
+				<ButtonControl x:Name="BtnEdit" StyleType="Secondary" Text="{Static strings:Text.EditParticipation}" />
+				<ButtonControl x:Name="BtnLinkPlayer" StyleType="Secondary" Text="{Static strings:Text.LinkPlayer}" />
+				<ButtonControl x:Name="BtnMakeAnonymous" StyleType="Secondary"
+							   Text="{Static strings:Text.MakeAnonymous}" />
+			</VerticalStackLayout>
+			<ButtonControl x:Name="BtnRetry" StyleType="Secondary" Text="{Static strings:Text.RetryRounds}" />
 		</VerticalStackLayout>
 	</ScrollView>
 

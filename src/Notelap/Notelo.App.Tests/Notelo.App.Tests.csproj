@@ -22,6 +22,7 @@
 		<Compile Include="..\Notelo.App\Controls\Validations\*.cs" Link="Controls\Validations\%(Filename)%(Extension)" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\EditTournament\EditTournamentViewModel.cs" Link="Features\EditTournamentViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\EditParticipation\EditParticipationViewModel.cs" Link="Features\EditParticipationViewModel.cs" />
+		<Compile Include="..\Notelo.App\Features\Tournaments\ParticipationDetail\ParticipationDetailViewModel.cs" Link="Features\ParticipationDetailViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\TournamentDetail\TournamentDetailViewModel.cs" Link="Features\TournamentDetailViewModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\TournamentDetail\ParticipantUIModel.cs" Link="Features\ParticipantUIModel.cs" />
 		<Compile Include="..\Notelo.App\Features\Tournaments\Rounds\RoundsViewModel.cs" Link="Features\Rounds\RoundsViewModel.cs" />

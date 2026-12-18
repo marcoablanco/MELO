@@ -2,27 +2,24 @@ namespace Notelo.Logic.Services.Ratings;
 
 using Microsoft.Extensions.DependencyInjection;
 using Notelo.Logic.Models;
-using Notelo.Logic.Services.Database.Repositories;
 using Notelo.Logic.Services.Ratings.Fada;
 using Notelo.Logic.Services.Ratings.Fide;
 
 internal class TournamentRatingsService
 {
-	private readonly IRoundsRepository roundsRepository;
-	private readonly IGamesRepository gamesRepository;
 	private readonly IFideRatingsService fideRatingsService;
 	private readonly IFadaRatingsService fadaRatingsService;
 
 	public TournamentRatingsService(IServiceProvider serviceProvider)
 	{
-		roundsRepository = serviceProvider.GetRequiredService<IRoundsRepository>();
-		gamesRepository = serviceProvider.GetRequiredService<IGamesRepository>();
 		fideRatingsService = serviceProvider.GetRequiredService<IFideRatingsService>();
 		fadaRatingsService = serviceProvider.GetRequiredService<IFadaRatingsService>();
 	}
 
-	public async Task CalculateAsync(TournamentModel tournament, List<ParticipationModel> participants)
+	public async Task CalculateAsync(TournamentRatingSnapshotModel snapshot)
 	{
+		var tournament = snapshot.Tournament;
+		var participants = snapshot.Participants;
 		var byId = participants.ToDictionary(participant => participant.Id);
 		foreach (var participant in participants)
 		{
@@ -30,44 +27,52 @@ internal class TournamentRatingsService
 			participant.FadaRatingChange = null;
 		}
 
-		var rounds = await roundsRepository.GetAllAsync(tournament.Id);
-		foreach (var round in rounds)
+		foreach (var ratedGame in snapshot.Games)
 		{
-			var games = await gamesRepository.GetAllAsync(tournament.Id, round.Id);
-			foreach (var game in games)
+			var game = ratedGame.Game;
+			ratedGame.FirstFideChange = null;
+			ratedGame.SecondFideChange = null;
+			ratedGame.FirstFadaChange = null;
+			ratedGame.SecondFadaChange = null;
+			var first = byId[game.FirstParticipationId];
+			var second = byId[game.SecondParticipationId];
+			if (!game.FirstPoints.HasValue || !game.SecondPoints.HasValue)
+				continue;
+
+			var firstGame = CreateGame(tournament, ratedGame.RoundNumber, first, second, game.FirstPoints.Value);
+			var secondGame = CreateGame(tournament, ratedGame.RoundNumber, second, first, game.SecondPoints.Value);
+			if (tournament.IsFide && tournament.StartDate >= new DateOnly(2024, 3, 1) &&
+				CountsForFide(tournament, game, first, second))
 			{
-				var first = byId[game.FirstParticipationId];
-				var second = byId[game.SecondParticipationId];
-				if (!game.FirstPoints.HasValue || !game.SecondPoints.HasValue)
-					continue;
+				ratedGame.FirstFideChange = await fideRatingsService.GetVariationAsync(firstGame);
+				ratedGame.SecondFideChange = await fideRatingsService.GetVariationAsync(secondGame);
+				first.FideRatingChange = Add(first.FideRatingChange, ratedGame.FirstFideChange);
+				second.FideRatingChange = Add(second.FideRatingChange, ratedGame.SecondFideChange);
+			}
 
-				var firstGame = CreateGame(tournament, round, first, second, game.FirstPoints.Value);
-				var secondGame = CreateGame(tournament, round, second, first, game.SecondPoints.Value);
-				if (tournament.IsFide && tournament.StartDate >= new DateOnly(2024, 3, 1) &&
-					CountsForFide(tournament, game, first, second))
-				{
-					first.FideRatingChange = Add(first.FideRatingChange, await fideRatingsService.GetVariationAsync(firstGame));
-					second.FideRatingChange = Add(second.FideRatingChange, await fideRatingsService.GetVariationAsync(secondGame));
-				}
-
-				if (tournament.NationalFederationId == FederationModel.FadaId &&
-					CountsForFada(tournament, game))
-				{
-					first.FadaRatingChange = Add(first.FadaRatingChange, await fadaRatingsService.GetVariationAsync(firstGame));
-					second.FadaRatingChange = Add(second.FadaRatingChange, await fadaRatingsService.GetVariationAsync(secondGame));
-				}
+			if (tournament.NationalFederationId == FederationModel.FadaId &&
+				CountsForFada(tournament, game))
+			{
+				ratedGame.FirstFadaChange = await fadaRatingsService.GetVariationAsync(firstGame);
+				ratedGame.SecondFadaChange = await fadaRatingsService.GetVariationAsync(secondGame);
+				first.FadaRatingChange = Add(first.FadaRatingChange, ratedGame.FirstFadaChange);
+				second.FadaRatingChange = Add(second.FadaRatingChange, ratedGame.SecondFadaChange);
 			}
 		}
 	}
 
-	private TournamentGameModel CreateGame(TournamentModel tournament, RoundModel round,
+	private TournamentGameModel CreateGame(TournamentModel tournament, int roundNumber,
 		ParticipationModel player, ParticipationModel opponent, decimal points)
 	{
+		var nationalKFactor = player.FadaKFactor ?? tournament.NationalKFactor;
+		if (!nationalKFactor.HasValue && tournament.NationalFederationId == FederationModel.FadaId &&
+			tournament.GameDuration.HasValue && tournament.GameIncrement.HasValue)
+			nationalKFactor = fadaRatingsService.GetNationalKFactor(tournament.GameDuration.Value, tournament.GameIncrement.Value);
 		var playerTournament = new PlayerTournamentModel(tournament.Name, player.PlayerName,
 			player.FideRating, player.FadaRating, tournament.StartDate)
 		{
 			FideKFactor = player.FideKFactor ?? 20,
-			NationalKFactor = player.FadaKFactor ?? tournament.NationalKFactor
+			NationalKFactor = nationalKFactor
 		};
 		GameResultModel result;
 		if (points == 1m)
@@ -76,7 +81,7 @@ internal class TournamentRatingsService
 			result = GameResultModel.Draw;
 		else
 			result = GameResultModel.Loss;
-		return new TournamentGameModel(playerTournament, round.Number, opponent.PlayerName, result,
+		return new TournamentGameModel(playerTournament, roundNumber, opponent.PlayerName, result,
 			opponent.FideRating, opponent.FadaRating);
 	}
 

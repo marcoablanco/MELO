@@ -19,6 +19,7 @@ public partial class SearchPlayerViewModel : BaseViewModel
 	private readonly IPlayersService playersService;
 	private List<FederationModel> federations;
 	private List<PlayerModel> players;
+	private bool forPersonalGame;
 
 	public SearchPlayerViewModel(IServiceProvider serviceProvider) : base(serviceProvider)
 	{
@@ -74,15 +75,19 @@ public partial class SearchPlayerViewModel : BaseViewModel
 	public ReactiveCommand<RxVoid, RxVoid> OpenCommand { get; }
 	public ReactiveCommand<RxVoid, RxVoid> CreatePlayerCommand { get; }
 
-	public void SetData(bool isForTournament, uint? tournamentId, uint? participationId = null)
+	public void SetData(bool isForTournament, uint? tournamentId, uint? participationId = null,
+		bool isForPersonalGame = false)
 	{
 		if (isForTournament && (!tournamentId.HasValue || tournamentId.Value == 0))
 			throw new ArgumentOutOfRangeException(nameof(tournamentId));
 		if (participationId.HasValue && (!isForTournament || participationId.Value == 0))
 			throw new ArgumentOutOfRangeException(nameof(participationId));
+		if (isForPersonalGame && (!isForTournament || participationId.HasValue))
+			throw new ArgumentException("A personal game search requires a tournament and no participation.");
 		ForTournament = isForTournament;
 		TournamentId = isForTournament ? tournamentId : null;
 		ParticipationId = participationId;
+		forPersonalGame = isForPersonalGame;
 		CanCreatePlayer = !participationId.HasValue;
 	}
 
@@ -91,14 +96,21 @@ public partial class SearchPlayerViewModel : BaseViewModel
 		await base.OnAppearingAsync();
 		try
 		{
+			uint? selectedFederationId = null;
+			if (SelectedFederationIndex > 0 && SelectedFederationIndex <= federations.Count)
+				selectedFederationId = federations[SelectedFederationIndex - 1].Id;
 			federations = await federationsService.GetAllAsync();
-			FederationNames = new List<string> { Text.AnyFederation };
-			FederationNames.AddRange(federations.Select(federation => federation.Name));
-			if (PlayerNames.Count == 0)
-				await SearchAsync();
+			var federationNames = new List<string> { Text.AnyFederation };
+			federationNames.AddRange(federations.Select(federation => federation.Name));
+			FederationNames = federationNames;
+			SelectedFederationIndex = 0;
+			if (selectedFederationId.HasValue)
+				SelectedFederationIndex = federations.FindIndex(federation => federation.Id == selectedFederationId.Value) + 1;
+			await SearchAsync(false);
 		}
 		catch (Exception exception)
 		{
+			ClearResults();
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.LoadError);
 		}
@@ -106,12 +118,18 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 	private async Task SearchAsync()
 	{
+		await SearchAsync(true);
+	}
+
+	private async Task SearchAsync(bool notifyNoResults)
+	{
 		try
 		{
 			if (!IdentifierText.IsNullOrWhiteSpace())
 			{
 				if (SelectedFederationIndex <= 0 || SelectedFederationIndex > federations.Count)
 				{
+					ClearResults();
 					await alertService.ShowToastAsync(Text.FederationRequired);
 					return;
 				}
@@ -129,14 +147,23 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 			PlayerNames = players.Select(player => player.Name).ToList();
 			SelectedPlayerIndex = -1;
-			if (players.Count == 0)
+			if (players.Count == 0 && notifyNoResults)
 				await alertService.ShowToastAsync(Text.NoResults);
 		}
 		catch (Exception exception)
 		{
+			ClearResults();
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.LoadError);
 		}
+	}
+
+	private void ClearResults()
+	{
+		players = new List<PlayerModel>();
+		PlayerNames = new List<string>();
+		SelectedPlayerIndex = -1;
+		DuplicateWarning = string.Empty;
 	}
 
 	private async Task OpenAsync()
@@ -149,7 +176,10 @@ public partial class SearchPlayerViewModel : BaseViewModel
 
 		try
 		{
-			if (ForTournament)
+			if (forPersonalGame)
+				await navigationService.GoToCreateOpponentFromPlayerAsync(TournamentId!.Value,
+					players[SelectedPlayerIndex].Id);
+			else if (ForTournament)
 				await navigationService.GoToEditParticipationAsync(TournamentId!.Value, ParticipationId,
 					players[SelectedPlayerIndex].Id);
 			else
@@ -168,7 +198,15 @@ public partial class SearchPlayerViewModel : BaseViewModel
 			return;
 		try
 		{
-			await navigationService.GoToEditPlayerAsync(null, ForTournament, TournamentId);
+			if (forPersonalGame)
+			{
+				var federationId = SelectedFederationIndex > 0 && SelectedFederationIndex <= federations.Count
+					? (uint?)federations[SelectedFederationIndex - 1].Id : null;
+				await navigationService.GoToCreatePlayerForPersonalGameAsync(
+					TournamentId!.Value, SearchText, federationId, IdentifierText);
+			}
+			else
+				await navigationService.GoToEditPlayerAsync(null, ForTournament, TournamentId);
 		}
 		catch (Exception exception)
 		{

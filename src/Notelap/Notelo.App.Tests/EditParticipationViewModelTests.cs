@@ -16,6 +16,20 @@ using Xunit;
 
 public class EditParticipationViewModelTests
 {
+	[Theory]
+	[InlineData(false, 1)]
+	[InlineData(true, 2)]
+	public async Task CreatingOpponentReturnsToPersonalGame(bool fromSearch, int backCount)
+	{
+		var fixture = new Fixture(null, fromSearch ? 7u : null);
+		fixture.ViewModel.SetData(3, null, fromSearch ? 7u : null, true, fromSearch);
+
+		await fixture.SaveAsync();
+
+		await fixture.Navigation.Received(backCount).GoBackAsync();
+		await fixture.Navigation.DidNotReceive().GoToParticipationDetailAsync(Arg.Any<uint>(), Arg.Any<uint>());
+	}
+
 	[Fact]
 	public async Task CreatingParticipationRemovesEditorBeforeOpeningDetail()
 	{
@@ -72,6 +86,24 @@ public class EditParticipationViewModelTests
 		await fixture.ExecuteSaveAsync();
 
 		await fixture.Participations.Received(2).SaveAsync(Arg.Any<ParticipationModel>());
+	}
+
+	[Fact]
+	public async Task InactiveSystemsCanBePreparedBeforeActivation()
+	{
+		var fixture = new Fixture(11, null);
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.True(fixture.ViewModel.IsFideRatingVisible);
+		Assert.True(fixture.ViewModel.IsFadaRatingVisible);
+		fixture.ViewModel.FideRatingText = "1500";
+		fixture.ViewModel.FideKFactorText = "20";
+		fixture.ViewModel.FadaRatingText = "1400";
+		fixture.ViewModel.FadaKFactorText = "30";
+		await fixture.ExecuteSaveAsync();
+		Assert.Equal(1500, fixture.SavedParticipation!.FideRating);
+		Assert.Equal(1400, fixture.SavedParticipation.FadaRating);
+		Assert.Equal(20, fixture.SavedParticipation.FideKFactor);
+		Assert.Equal(30, fixture.SavedParticipation.FadaKFactor);
 	}
 
 	private sealed class Fixture

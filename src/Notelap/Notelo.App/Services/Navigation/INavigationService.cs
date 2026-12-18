@@ -12,12 +12,22 @@ public interface INavigationService
 	Task GoToTournamentDetailAsync(uint tournamentId);
 	Task GoToRoundsAsync(uint tournamentId);
 	Task GoToGamesAsync(uint tournamentId, uint roundId);
+	Task GoToPersonalGamesAsync(uint tournamentId, uint roundId, uint participationId);
+	Task GoToAddPersonalGameAsync(uint tournamentId, uint participationId);
+	Task GoToAddPersonalSoloAsync(uint tournamentId, uint participationId);
+	Task GoToSearchPlayerForGameAsync(uint tournamentId, Action<uint> onSelected);
+	Task GoToCreatePlayerForGameAsync(uint tournamentId, Action<uint> onSelected);
+	Task GoToCreateParticipationForGameAsync(uint tournamentId, uint playerId, Action<uint> onSelected, bool returnThroughSearch);
 	Task GoToParticipationDetailAsync(uint tournamentId, uint participationId);
 	Task GoToEditParticipationAsync(uint tournamentId, uint? participationId, uint? playerId);
+	Task GoToCreateOpponentAsync(uint tournamentId);
+	Task GoToCreateOpponentFromPlayerAsync(uint tournamentId, uint playerId);
 	Task GoToSearchPlayerAsync();
 	Task GoToSearchPlayerForTournamentAsync(uint tournamentId);
+	Task GoToSearchPlayerForPersonalGameAsync(uint tournamentId);
 	Task GoToSearchPlayerForParticipationAsync(uint tournamentId, uint participationId);
 	Task GoToEditPlayerAsync(uint? playerId, bool isForTournament, uint? tournamentId);
+	Task GoToCreatePlayerForPersonalGameAsync(uint tournamentId, string name, uint? federationId, string identifier);
 	Task GoToPlayerDetailAsync(uint playerId);
 	Task GoBackAsync();
 }

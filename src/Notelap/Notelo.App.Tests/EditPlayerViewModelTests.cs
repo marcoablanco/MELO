@@ -46,6 +46,27 @@ public class EditPlayerViewModelTests
 	}
 
 	[Fact]
+	public async Task CreatingPlayerForPersonalGamePreservesInputsAndReturnsThroughSearch()
+	{
+		var fixture = new Fixture();
+		fixture.ViewModel.SetDataForPersonalGame(3, "Ana", FederationModel.FadaId, "123");
+		await fixture.ViewModel.OnAppearingAsync();
+		Assert.Equal("Ana", fixture.ViewModel.Name);
+		Assert.Equal("123", fixture.ViewModel.FadaIdentifier);
+
+		await fixture.SaveAsync();
+
+		Received.InOrder(() =>
+		{
+			fixture.Navigation.GoBackAsync();
+			fixture.Navigation.GoToCreateOpponentFromPlayerAsync(3, 7);
+		});
+		await fixture.Players.Received().SaveAsync(Arg.Is<PlayerModel>(player =>
+			player.Name == "Ana" && player.Identifiers.Any(item =>
+				item.FederationId == FederationModel.FadaId && item.Identifier == "123")));
+	}
+
+	[Fact]
 	public async Task EditingPlayerReturnsToExistingDetail()
 	{
 		var fixture = new Fixture();

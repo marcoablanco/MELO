@@ -54,6 +54,7 @@ public static class AppBootstrapper
 			.AddSingleton<IRoundResultsWithoutOpponentRepository>(s => new RoundResultsWithoutOpponentRepository(s))
 			.AddSingleton<IRoundResultsWithoutOpponentService>(s => new RoundResultsWithoutOpponentService(s))
 			.AddSingleton<ITournamentParticipationsRepository>(s => new TournamentParticipationsRepository(s))
+			.AddSingleton<ITournamentRatingsRepository>(s => new TournamentRatingsRepository(s))
 			.AddSingleton<TournamentRatingsService>(s => new TournamentRatingsService(s))
 			.AddSingleton<ITournamentParticipationsService>(s => new TournamentParticipationsService(s))
 			.AddSingleton<IFadaRatingsService>(s => new FadaRatingsService(s))

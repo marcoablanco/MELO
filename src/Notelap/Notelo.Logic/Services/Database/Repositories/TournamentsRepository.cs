@@ -59,6 +59,7 @@ internal class TournamentsRepository : ITournamentsRepository
 	public async Task<uint> SaveAsync(TournamentModel tournament)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
 		var values = TournamentDb.FromModel(tournament);
 		values.Name = values.Name.Trim();
 		TournamentDb entity;
@@ -101,6 +102,7 @@ internal class TournamentsRepository : ITournamentsRepository
 		{
 			throw new DbException(DbErrorEnum.Duplicate, "The tournament conflicts with an existing unique value.", exception);
 		}
+		await transaction.CommitAsync();
 		return entity.Id;
 	}
 

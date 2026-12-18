@@ -69,9 +69,7 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 										{
 											item.previousTournament.NationalFederationId,
 											item.participation.FideRating,
-											item.participation.FadaRating,
-											item.participation.FideKFactor,
-											item.participation.FadaKFactor
+											item.participation.FadaRating
 										})
 										.FirstOrDefaultAsync();
 			if (previousValues is not null)
@@ -80,13 +78,9 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 				if (tournament.NationalFederationId == previousValues.NationalFederationId)
 				{
 					model.FadaRating = previousValues.FadaRating;
-					model.FadaKFactor = previousValues.FadaKFactor;
 				}
 			}
 		}
-
-		if (!model.FadaKFactor.HasValue && tournament.NationalFederationId == FederationDb.FadaId)
-			model.FadaKFactor = tournament.NationalKFactor;
 
 		return model;
 	}
@@ -103,6 +97,7 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 	public async Task<uint> SaveAsync(ParticipationModel participation)
 	{
 		await using var context = await contextFactory.CreateDbContextAsync();
+		await using var transaction = await context.Database.BeginTransactionAsync();
 		var value = participation.Id == 0
 			? new ParticipationDb()
 			: await context.Participations.SingleOrDefaultAsync(item =>
@@ -148,6 +143,7 @@ internal class TournamentParticipationsRepository : ITournamentParticipationsRep
 			context.Participations.Add(value);
 
 		await context.SaveChangesAsync();
+		await transaction.CommitAsync();
 		return value.Id;
 	}
 
