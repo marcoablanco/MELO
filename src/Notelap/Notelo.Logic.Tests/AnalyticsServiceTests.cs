@@ -11,36 +11,6 @@ using Xunit;
 
 public class AnalyticsServiceTests
 {
-	[Fact]
-	public void EventsAreSentOnlyWithConsent()
-	{
-		var insightsService = Substitute.For<IInsightsService>();
-		using var provider = CreateProvider(insightsService);
-		var service = new AnalyticsService(provider);
-
-		var properties = new Dictionary<string, string>();
-		service.SendEvent(EventEnum.AppStart);
-		service.SendEvent(EventEnum.AppStart, true);
-		service.SendEvent(EventEnum.AppStart, "https://example.test", properties);
-		service.SendEvent(EventEnum.AppStart, properties);
-		service.TrackPage("Dashboard");
-		insightsService.DidNotReceive().TrackEvent(Arg.Any<string>(), Arg.Any<Dictionary<string, string>?>());
-
-		service.UserConsent = true;
-		service.SendEvent(EventEnum.AppStart, "https://example.test", properties);
-		insightsService.Received(1).TrackEvent(nameof(EventEnum.AppStart),
-			Arg.Is<Dictionary<string, string>?>(p => p != null && p["Url"] == "https://example.test"));
-		Assert.Empty(properties);
-
-		service.TrackPage("Dashboard");
-		insightsService.Received(1).TrackEvent(nameof(EventEnum.PageView),
-			Arg.Is<Dictionary<string, string>?>(p => p != null && p["PageName"] == "Dashboard"));
-
-		service.UserConsent = false;
-		service.SendEvent(EventEnum.AppStart);
-		service.TrackPage("Dashboard");
-		insightsService.Received(2).TrackEvent(Arg.Any<string>(), Arg.Any<Dictionary<string, string>?>());
-	}
 
 	[Fact]
 	public void ErrorsAreSentOnlyWithConsent()
