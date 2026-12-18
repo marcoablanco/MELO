@@ -2,6 +2,7 @@ namespace Notelo.App.Tests;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Globalization;
 using Notelo.App.Bases;
 using Notelo.App.Features.Tournaments.Strings;
 using Notelo.App.Features.Tournaments.TournamentDetail;
@@ -40,12 +41,31 @@ public class TournamentDetailViewModelTests
 		await fixture.ViewModel.OnAppearingAsync();
 
 		Assert.Equal(new uint[] { 11, 12 }, fixture.ViewModel.Participants.Select(item => item.Id));
-		Assert.All(fixture.ViewModel.Participants, item => Assert.Contains("Alex", item.Description));
+		Assert.All(fixture.ViewModel.Participants, item => Assert.Equal("Alex", item.Name));
 		var row = fixture.ViewModel.Participants[1];
 		var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 		using var subscription = row.Command.Execute(row.Id).Subscribe(_ => { }, completion.SetException, completion.SetResult);
 		await completion.Task.WaitAsync(TimeSpan.FromSeconds(10));
 		await fixture.Navigation.Received(1).GoToParticipationDetailAsync(7, 12);
+	}
+
+	[Fact]
+	public async Task ParticipantEstimatesShowAtMostTwoDecimalsAndKeepUnavailableValues()
+	{
+		var fixture = new Fixture();
+		fixture.Participations.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "Alex", FideRating = 1966,
+				FideRatingChange = 0.45454545m, FadaRatingChange = -0.456m }
+		});
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		var participant = Assert.Single(fixture.ViewModel.Participants);
+		Assert.Equal("Alex", participant.Name);
+		Assert.Equal(string.Format(CultureInfo.CurrentUICulture, Text.ParticipantFormat,
+			"1966", 0.45454545m.ToString("0.##", CultureInfo.CurrentUICulture),
+			Text.NoRating, (-0.456m).ToString("0.##", CultureInfo.CurrentUICulture)), participant.Description);
 	}
 
 	[Fact]

@@ -50,6 +50,7 @@ public partial class GamesViewModel : BaseViewModel
 		Games = new List<RoundUIModel>();
 		SoloResults = new List<RoundUIModel>();
 		ParticipantNames = new List<string>();
+		PersonalParticipantNames = new List<string>();
 		OutcomeNames = new List<string> { Text.GamePending, Text.GameFirstWin, Text.GameDraw, Text.GameSecondWin, Text.GameBothLose };
 		PlayedNames = new List<string> { Text.GameUnknown, Text.GamePlayed, Text.GameNotPlayed };
 		OverrideNames = new List<string> { Text.GameAutomatic, Text.GameInclude, Text.GameExclude };
@@ -94,6 +95,7 @@ public partial class GamesViewModel : BaseViewModel
 	[Reactive] public partial List<RoundUIModel> Games { get; private set; }
 	[Reactive] public partial List<RoundUIModel> SoloResults { get; private set; }
 	[Reactive] public partial List<string> ParticipantNames { get; private set; }
+	[Reactive] public partial List<string> PersonalParticipantNames { get; private set; }
 	[Reactive] public partial int FirstIndex { get; set; }
 	[Reactive] public partial int SecondIndex { get; set; }
 	[Reactive] public partial int OutcomeIndex { get; set; }
@@ -335,6 +337,7 @@ public partial class GamesViewModel : BaseViewModel
 				names[index] = string.Format(CultureInfo.CurrentUICulture, Text.GameDuplicateNameFormat, name, occurrence);
 			}
 			ParticipantNames = names;
+			PersonalParticipantNames = participants.Select(participant => participant.PlayerName).ToList();
 			FirstIndex = firstId.HasValue ? participants.FindIndex(item => item.Id == firstId.Value) : -1;
 			SecondIndex = secondId.HasValue ? participants.FindIndex(item => item.Id == secondId.Value) : -1;
 			if (selectedParticipationId.HasValue)

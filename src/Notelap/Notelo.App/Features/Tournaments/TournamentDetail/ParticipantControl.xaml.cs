@@ -12,12 +12,14 @@ public partial class ParticipantControl
 		base.OnBindingContextChanged();
 		if (BindingContext is ParticipantUIModel participant)
 		{
+			LblName.Text = participant.Name;
 			LblDescription.Text = participant.Description;
 			TapMain.Command = participant.Command;
 			TapMain.CommandParameter = participant.Id;
 		}
 		else
 		{
+			LblName.Text = string.Empty;
 			LblDescription.Text = string.Empty;
 			TapMain.Command = null;
 			TapMain.CommandParameter = null;

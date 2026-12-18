@@ -27,8 +27,10 @@ public partial class GamesPage
 		PckPersonalPlayed.ItemsSource = ViewModel.IsPersonalResultEditor
 			? new List<string> { Text.Yes, Text.No, Text.GameUnknown }
 			: new List<string> { Text.Yes, Text.No };
-		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckPersonalFirst.ItemsSource));
-		disposables.Add(this.OneWayBind(ViewModel, vm => vm.ParticipantNames, page => page.PckPersonalSecond.ItemsSource));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PersonalParticipantNames,
+			page => page.PckPersonalFirst.ItemsSource));
+		disposables.Add(this.OneWayBind(ViewModel, vm => vm.PersonalParticipantNames,
+			page => page.PckPersonalSecond.ItemsSource));
 		disposables.Add(this.Bind(ViewModel, vm => vm.FirstIndex, page => page.PckPersonalFirst.SelectedIndex));
 		disposables.Add(this.Bind(ViewModel, vm => vm.SecondIndex, page => page.PckPersonalSecond.SelectedIndex));
 		disposables.Add(this.Bind(ViewModel, vm => vm.OutcomeIndex, page => page.PckPersonalOutcome.SelectedIndex));

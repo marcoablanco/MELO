@@ -73,6 +73,11 @@ flowchart TD
     Partidas -->|"Volver"| Rondas
     Partidas -->|"Buscar o crear rival"| Jugadores
     Partidas -->|"Añadir rival anónimo"| EditarParticipacion
+    Partidas -->|"Buscar jugador para partida personal"| Jugadores
+    Partidas -->|"Crear jugador para partida personal"| EditarJugador
+    Jugadores -->|"Seleccionar participante existente para partida"| Partidas
+    Jugadores -->|"Añadir jugador al torneo para partida"| EditarParticipacion
+    EditarParticipacion -->|"Volver con la selección para partida"| Partidas
     Torneo -->|"Exportar torneo (pendiente)"| Torneo
     Dashboard -->|"Buscar jugador"| Jugadores
     Dashboard -->|"Crear jugador"| EditarJugador
@@ -90,6 +95,10 @@ flowchart TD
     Jugadores -->|"Seleccionar jugador para el torneo"| EditarParticipacion
     Torneo -->|"Abrir jugador del torneo"| Participacion
     Participacion -->|"Editar participación"| EditarParticipacion
+    Participacion -->|"Añadir partida personal"| Partidas
+    Participacion -->|"Registrar resultado sin rival"| Partidas
+    Participacion -->|"Abrir resultado de una ronda"| Partidas
+    Partidas -->|"Guardar, eliminar o cancelar resultado personal"| Participacion
     Participacion -->|"Vincular jugador guardado"| Jugadores
     Jugadores -->|"Elegir jugador para vincular"| EditarParticipacion
     EditarParticipacion -->|"Guardar nueva participación"| Participacion
@@ -118,10 +127,12 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
    incluidos Elo y variaciones cuando existen; permite editarlo, buscar o crear
    jugadores, añadir participantes anónimos y revisar favoritos antes de
    incorporarlos. Da acceso a las rondas. La exportación del torneo está pendiente.
-6. **SearchPlayer:** pantalla compartida, accesible desde el Dashboard
-   o desde un torneo. Permite buscar jugadores guardados o crear uno nuevo.
+6. **SearchPlayer:** pantalla compartida, accesible desde el Dashboard,
+   un torneo o una partida personal. Permite buscar jugadores guardados o crear uno nuevo.
    Desde una participación anónima, permite elegir un jugador guardado para
-   vincularlo; la validación del torneo se aplica al guardar.
+   vincularlo; la validación del torneo se aplica al guardar. Desde una partida,
+   devuelve la participación existente del jugador o abre su incorporación al
+   torneo antes de devolverla.
 7. **EditPlayer:** permite crear o editar un jugador mediante campos editables.
 8. **PlayerDetail:** muestra sus datos generales como etiquetas y permite editarlo,
    marcarlo o desmarcarlo como favorito y abrir los torneos asociados. También
@@ -130,14 +141,15 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
 9. **ParticipationDetail:** muestra mediante etiquetas los datos del jugador o
    participante anónimo, su Elo, su factor K y las variaciones disponibles para
    ese torneo. Permite editar la participación, desvincular al jugador o
-   vincular a un jugador guardado si es anónima. Las partidas se gestionan
-   desde las rondas del torneo.
+   vincular a un jugador guardado si es anónima. Muestra sus resultados por
+   ronda y permite abrirlos, añadir una partida o registrar un resultado sin
+   rival mediante acciones independientes.
 10. **EditParticipation:** permite introducir o modificar los datos de la
     participación mediante campos editables. Al añadir un jugador guardado,
     propone los datos disponibles de su participación anterior y permite
-    corregirlos. Muestra un aviso de que los cálculos automáticos de Elo y los
-    emparejamientos automáticos aún no están disponibles; la introducción de Elo nacional
-    solo está disponible para FADA.
+    corregirlos. Desde la selección o creación de un jugador para una partida
+    personal, guardar devuelve su participación al formulario de partida.
+    La introducción de Elo nacional solo está disponible para FADA.
 11. **Settings:** reúne los ajustes generales. Las federaciones forman parte
     del catálogo semilla de la app y no se modifican desde la interfaz.
 12. **Rounds:** muestra las rondas de un torneo y permite crear, renumerar y
@@ -151,3 +163,10 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
     participantes anónimos. También permite registrar y modificar resultados
     sin rival, con tipo, puntos propuestos editables, motivo y ausencia.
     Las propuestas deben contrastarse con las reglas del torneo.
+    Desde una participación muestra el formulario personal correspondiente:
+    al añadir una partida se introduce la ronda y se preselecciona el jugador
+    en blancas; se pueden intercambiar los lados y buscar o crear jugadores
+    desde ambos. La partida se considera disputada por defecto y las ausencias
+    solo se muestran si no se disputó. El resultado sin rival se abre por
+    separado. Al editar se conserva la ronda y, aunque no se muestran las
+    excepciones FIDE/FADA en el formulario personal, se conservan al guardar.

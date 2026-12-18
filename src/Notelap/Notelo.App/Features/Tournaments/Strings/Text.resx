@@ -154,7 +154,7 @@
 	<data name="Participants" xml:space="preserve"><value>Participants</value></data>
 	<data name="NoParticipants" xml:space="preserve"><value>No participants have been added.</value></data>
 	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Add anonymous participant</value></data>
-	<data name="ParticipantFormat" xml:space="preserve"><value>{0} | FIDE: {1} | FADA: {2} | Estimated FIDE change (calculable games): {3} | Estimated FADA change (calculable games): {4}</value></data>
+	<data name="ParticipantFormat" xml:space="preserve"><value>FIDE: {0} · Estimate: {1}&#10;FADA: {2} · Estimate: {3}</value></data>
 	<data name="NoCalculatedChange" xml:space="preserve"><value>Not calculated</value></data>
 	<data name="SelectParticipantFirst" xml:space="preserve"><value>Select a participant first.</value></data>
 	<data name="ParticipationLoadError" xml:space="preserve"><value>Participation data could not be loaded.</value></data>

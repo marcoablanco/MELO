@@ -105,7 +105,8 @@ public partial class TournamentDetailViewModel : BaseViewModel
 				tournament.NationalKFactor?.ToString(CultureInfo.CurrentUICulture) ?? Text.Unavailable);
 			participants = await participationsService.GetAllAsync(tournamentId);
 			Participants = participants.Select(participant =>
-				new ParticipantUIModel(participant.Id, FormatParticipant(participant), OpenParticipationCommand)).ToList();
+				new ParticipantUIModel(participant.Id, participant.PlayerName, FormatParticipant(participant),
+					OpenParticipationCommand)).ToList();
 			favoritePlayers = (await playersService.SearchAsync(null))
 				.Where(player => player.IsFavorite &&
 					participants.All(participation => participation.PlayerId != player.Id))
@@ -128,11 +129,10 @@ public partial class TournamentDetailViewModel : BaseViewModel
 	private string FormatParticipant(ParticipationModel participation)
 	{
 		return string.Format(CultureInfo.CurrentUICulture, Text.ParticipantFormat,
-			participation.PlayerName,
 			participation.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
+			participation.FideRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange,
 			participation.FadaRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating,
-			participation.FideRatingChange?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange,
-			participation.FadaRatingChange?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange);
+			participation.FadaRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.NoCalculatedChange);
 	}
 
 	private async Task EditAsync()

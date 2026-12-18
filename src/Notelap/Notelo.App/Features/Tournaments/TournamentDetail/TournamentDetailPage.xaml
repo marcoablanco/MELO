@@ -9,7 +9,8 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="24" Spacing="12">
 			<LabelControl x:Name="LblName" StyleType="Title" />
-			<LabelControl x:Name="LblDetails" />
+			<LabelControl x:Name="LblDetails"
+						  LineHeight="1.2" />
 			<LabelControl StyleType="Secondary"
 						  Text="{Static strings:Text.RatingCalculationUnavailable}" />
 			<ButtonControl x:Name="BtnRounds" Text="{Static strings:Text.RoundsTitle}" />

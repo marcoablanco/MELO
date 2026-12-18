@@ -251,12 +251,27 @@ existentes para incorporar jugadores al torneo desde la pantalla de partidas.
 Las excepciones de cómputo se guardan en la partida y se conservan al editarla;
 se aplican a ambos jugadores en las estimaciones. Desde la participación se
 pueden consultar sus resultados y añadir una partida; su formulario solicita
-la ronda junto con el resto de datos y selecciona automáticamente al jugador.
+la ronda junto con el resto de datos y selecciona automáticamente al jugador
+en blancas. Permite intercambiar los jugadores y buscar o crear uno para
+cualquiera de los lados. La partida se considera disputada por defecto y
+solo se muestran las ausencias al indicar que no se disputó. Los resultados
+sin rival se registran mediante una acción independiente desde la participación.
+Al abrir un resultado existente se muestra su formulario correspondiente; el
+número de ronda no se modifica desde él.
 
 **Interfaz**
 
 - [x] Añadir en el detalle de la participación un acceso visible para
   registrar una ronda del jugador y mostrar sus rondas y resultados.
+- [x] Separar el registro de partidas y de resultados sin rival desde el
+  detalle de la participación, y abrir el formulario adecuado al editarlos.
+- [x] Permitir intercambiar blancas y negras y buscar o crear jugadores desde
+  cualquiera de los dos lados de una partida personal. Al seleccionar o
+  crear un jugador se incorpora o reutiliza su participación en el torneo y
+  se devuelve la selección al formulario.
+- [ ] Verificar en dispositivo el recorrido personal completo, incluidos
+  crear, buscar, cancelar y volver desde cada lado, y la edición de resultados
+  sin rival y partidas ya guardadas.
 - [x] Permitir introducir número de ronda, rival, Elo conocidos y resultado
   desde la perspectiva del jugador, sin registrar todas las participaciones
   del torneo. Facilitar la selección de un rival existente o la introducción

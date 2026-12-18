@@ -9,34 +9,50 @@
 	<ScrollView>
 		<VerticalStackLayout Padding="24" Spacing="12">
 			<Grid x:Name="GridRoundHeader" ColumnDefinitions="*,96" ColumnSpacing="12">
-				<LabelControl StyleType="Title" Text="{Static strings:Text.RoundLabel}"
+				<LabelControl StyleType="Title"
+							  Text="{Static strings:Text.RoundLabel}"
 							  VerticalOptions="Center" />
 				<EntryControl x:Name="TxtPersonalRound" StyleType="Numeric"
-							  Grid.Column="1" Hint="{Static strings:Text.RoundNumber}" />
+							  Grid.Column="1"
+							  Hint="{Static strings:Text.RoundLabel}"
+							  ReserveSpaceForAssistiveLabels="False"
+							  VerticalOptions="Center" />
 			</Grid>
 			<ButtonControl x:Name="BtnPersonalRetry" StyleType="Secondary" Text="{Static strings:Text.RetryRounds}" />
 			<VerticalStackLayout x:Name="StkPersonalGame" Spacing="12">
 				<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-					<PickerControl x:Name="PckPersonalFirst" Hint="{Static strings:Text.GameFirst}" />
-					<ButtonControl x:Name="BtnSearchFirst" StyleType="Icon" Grid.Column="1"
+					<PickerControl x:Name="PckPersonalFirst"
+								   Hint="{Static strings:Text.GameFirst}"
+								   ReserveSpaceForAssistiveLabels="False" />
+					<ButtonControl x:Name="BtnSearchFirst" StyleType="Icon"
+								   Grid.Column="1"
 								   FontImage="{Static MaterialSymbols.PersonSearch}"
-								   Description="{Static strings:Text.SearchGamePlayer}" />
-					<ButtonControl x:Name="BtnCreateFirst" StyleType="Icon" Grid.Column="2"
+								   Description="{Static strings:Text.SearchGamePlayer}"
+								   VerticalOptions="Center" />
+					<ButtonControl x:Name="BtnCreateFirst" StyleType="Icon"
+								   Grid.Column="2"
 								   FontImage="{Static MaterialSymbols.PersonAdd}"
-								   Description="{Static strings:Text.CreateGamePlayer}" />
+								   Description="{Static strings:Text.CreateGamePlayer}"
+								   VerticalOptions="Center" />
 				</Grid>
 				<ButtonControl x:Name="BtnPersonalSwap" StyleType="Icon"
 							   FontImage="{Static MaterialSymbols.SwapVert}"
 							   Description="{Static strings:Text.SwapGamePlayers}"
 							   HorizontalOptions="Center" />
 				<Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
-					<PickerControl x:Name="PckPersonalSecond" Hint="{Static strings:Text.GameSecond}" />
-					<ButtonControl x:Name="BtnSearchSecond" StyleType="Icon" Grid.Column="1"
+					<PickerControl x:Name="PckPersonalSecond"
+								   Hint="{Static strings:Text.GameSecond}"
+								   ReserveSpaceForAssistiveLabels="False" />
+					<ButtonControl x:Name="BtnSearchSecond" StyleType="Icon"
+								   Grid.Column="1"
 								   FontImage="{Static MaterialSymbols.PersonSearch}"
-								   Description="{Static strings:Text.SearchGamePlayer}" />
-					<ButtonControl x:Name="BtnCreateSecond" StyleType="Icon" Grid.Column="2"
+								   Description="{Static strings:Text.SearchGamePlayer}"
+								   VerticalOptions="Center" />
+					<ButtonControl x:Name="BtnCreateSecond" StyleType="Icon"
+								   Grid.Column="2"
 								   FontImage="{Static MaterialSymbols.PersonAdd}"
-								   Description="{Static strings:Text.CreateGamePlayer}" />
+								   Description="{Static strings:Text.CreateGamePlayer}"
+								   VerticalOptions="Center" />
 				</Grid>
 				<PickerControl x:Name="PckPersonalOutcome" Hint="{Static strings:Text.GameOutcome}" />
 				<PickerControl x:Name="PckPersonalPlayed" Hint="{Static strings:Text.GameWasPlayed}" />

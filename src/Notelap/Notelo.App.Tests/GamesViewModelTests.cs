@@ -17,6 +17,24 @@ using Xunit;
 public class GamesViewModelTests
 {
 	[Fact]
+	public async Task PersonalPlayerNamesContainOnlyNamesInParticipantOrder()
+	{
+		var fixture = new Fixture();
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "First", Club = "Club", FideRating = 1500 },
+			new() { Id = 12, PlayerName = "Second", Club = "Other", FideRating = 1600 }
+		});
+		fixture.ViewModel.SetDataForNewPersonalGame(7, 11);
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.Equal(new[] { "First", "Second" }, fixture.ViewModel.PersonalParticipantNames);
+		Assert.Contains("Club", fixture.ViewModel.ParticipantNames[0]);
+		Assert.Equal(0, fixture.ViewModel.FirstIndex);
+	}
+
+	[Fact]
 	public async Task NewGameDefaultsToPlayedAndClearsAbsencesWhenPlayedAgain()
 	{
 		var fixture = new Fixture();
