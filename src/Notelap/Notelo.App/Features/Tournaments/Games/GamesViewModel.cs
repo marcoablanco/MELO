@@ -338,7 +338,7 @@ public partial class GamesViewModel : BaseViewModel
 			var soloParticipantId = SoloParticipantIndex >= 0 && SoloParticipantIndex < participants.Count
 				? (uint?)participants[SoloParticipantIndex].Id : null;
 			var loadedParticipants = await participationsService.GetAllAsync(tournamentId);
-			var tournament = personalEditor ? await tournamentsService.GetAsync(tournamentId) : null;
+			var tournament = await tournamentsService.GetAsync(tournamentId);
 			var loadedGames = roundId == 0 ? new List<GameModel>() : await gamesService.GetAllAsync(tournamentId, roundId);
 			var loadedSoloResults = roundId == 0
 				? new List<RoundResultWithoutOpponentModel>()
@@ -348,17 +348,11 @@ public partial class GamesViewModel : BaseViewModel
 				? loadedParticipants.Where(item => item.Id == personalParticipationId || item.PlayerId.HasValue ||
 					!string.IsNullOrWhiteSpace(item.PlayerName)).ToList()
 				: loadedParticipants;
-			if (tournament is not null)
-			{
-				ShowFideRating = tournament.IsFide;
-				ShowFadaRating = tournament.NationalFederationId == FederationModel.FadaId;
-			}
+			ShowFideRating = tournament.IsFide;
+			ShowFadaRating = tournament.NationalFederationId == FederationModel.FadaId;
 			games = loadedGames;
 			soloResults = loadedSoloResults;
-			var names = participants.Select(participant =>
-				string.Format(CultureInfo.CurrentUICulture, Text.GameParticipantFormat,
-					string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName,
-					participant.Club ?? Text.Unavailable, participant.FideRating?.ToString(CultureInfo.CurrentUICulture) ?? Text.NoRating)).ToList();
+			var names = participants.Select(FormatParticipant).ToList();
 			var duplicatedNames = names.GroupBy(name => name)
 				.Where(group => group.Count() > 1)
 				.Select(group => group.Key)
@@ -434,9 +428,7 @@ public partial class GamesViewModel : BaseViewModel
 			if (personalParticipationId.HasValue)
 			{
 				var personal = participants.Single(item => item.Id == personalParticipationId.Value);
-				PersonalEstimate = string.Format(CultureInfo.CurrentUICulture, Text.PersonalEstimateFormat,
-					personal.FideRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.Unavailable,
-					personal.FadaRatingChange?.ToString("0.##", CultureInfo.CurrentUICulture) ?? Text.Unavailable);
+				PersonalEstimate = FormatPersonalEstimate(personal);
 			}
 			IsLoaded = true;
 		}
@@ -447,6 +439,29 @@ public partial class GamesViewModel : BaseViewModel
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.GamesLoadError);
 		}
+	}
+
+	private string FormatParticipant(ParticipationModel participant)
+	{
+		var culture = CultureInfo.CurrentUICulture;
+		var name = string.IsNullOrWhiteSpace(participant.PlayerName) ? Text.AnonymousOpponent : participant.PlayerName;
+		var club = participant.Club ?? Text.Unavailable;
+		if (!ShowFideRating)
+			return string.Format(culture, Text.GameParticipantWithoutFideFormat, name, club);
+
+		return string.Format(culture, Text.GameParticipantFormat, name, club,
+			participant.FideRating?.ToString(culture) ?? Text.NoRating);
+	}
+
+	private string FormatPersonalEstimate(ParticipationModel participant)
+	{
+		var culture = CultureInfo.CurrentUICulture;
+		var fadaChange = participant.FadaRatingChange?.ToString("0.##", culture) ?? Text.Unavailable;
+		if (!ShowFideRating)
+			return string.Format(culture, Text.PersonalFadaEstimateFormat, fadaChange);
+
+		return string.Format(culture, Text.PersonalEstimateFormat,
+			participant.FideRatingChange?.ToString("0.##", culture) ?? Text.Unavailable, fadaChange);
 	}
 
 	private string ParticipantName(uint id)

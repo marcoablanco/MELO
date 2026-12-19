@@ -1,5 +1,6 @@
 namespace Notelo.App.Tests;
 
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Notelo.App.Bases;
@@ -15,6 +16,29 @@ using Xunit;
 
 public class ParticipationDetailViewModelTests
 {
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public async Task ParticipationDetailsShowFideDataOnlyForFideTournaments(bool isFide)
+	{
+		var fixture = new Fixture();
+		fixture.TournamentsService.GetAsync(7).Returns(new TournamentModel
+		{
+			Id = 7, IsFide = isFide, NationalFederationId = FederationModel.FadaId
+		});
+		fixture.ParticipationsService.GetAllAsync(7).Returns(new List<ParticipationModel>
+		{
+			new() { Id = 11, PlayerName = "Player", FideRating = 1700, FadaRating = 1600 }
+		});
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		Assert.True(fixture.ViewModel.IsLoaded, fixture.Error?.ToString());
+		Assert.Contains("1600", fixture.ViewModel.Details);
+		Assert.Equal(isFide, fixture.ViewModel.Details.Contains("FIDE", StringComparison.Ordinal));
+		Assert.Equal(isFide, fixture.ViewModel.Details.Contains("1700", StringComparison.Ordinal));
+	}
+
 	[Fact]
 	public async Task UnnamedOpponentIsDisplayedWithoutChangingItsName()
 	{
@@ -62,6 +86,44 @@ public class ParticipationDetailViewModelTests
 		Assert.True(fixture.ViewModel.IsLoaded, fixture.Error?.ToString());
 		Assert.Equal(new uint[] { 21, 22 }, fixture.ViewModel.Rounds.Select(item => item.Id));
 		Assert.Contains("Opponent", fixture.ViewModel.Rounds[0].Description);
+		var solo = fixture.ViewModel.Rounds[1];
+		Assert.Contains(Text.SoloAssigned, solo.Description);
+		Assert.Null(solo.RatingEstimate);
+	}
+
+	[Theory]
+	[InlineData(true, "1", "+6", "-1.21")]
+	[InlineData(false, "0", "-9", "+2.45")]
+	public async Task GameRowShowsThePlayersScoreAndSignedEstimates(bool playerIsFirst, string score,
+		string fide, string fada)
+	{
+		var fixture = new Fixture();
+		fixture.TournamentsService.GetAsync(7).Returns(new TournamentModel
+		{
+			Id = 7, IsFide = true, NationalFederationId = FederationModel.FadaId
+		});
+		fixture.RoundsService.GetAllAsync(7).Returns(new List<RoundModel> { new() { Id = 21, Number = 2 } });
+		fixture.GamesService.GetAllAsync(7, 21).Returns(new List<GameModel>
+		{
+			new()
+			{
+				Id = 31, FirstParticipationId = playerIsFirst ? 11u : 12u,
+				SecondParticipationId = playerIsFirst ? 12u : 11u, Outcome = MatchOutcomeEnum.FirstWin,
+				FirstFideRatingChange = 6m, SecondFideRatingChange = -9m,
+				FirstFadaRatingChange = -1.214m, SecondFadaRatingChange = 2.454m
+			}
+		});
+
+		await fixture.ViewModel.OnAppearingAsync();
+
+		var row = Assert.Single(fixture.ViewModel.Rounds);
+		var culture = CultureInfo.CurrentUICulture;
+		Assert.Equal(string.Format(culture, Text.PersonalGameResultFormat, 2, score), row.Title);
+		Assert.Equal(string.Format(culture, Text.PersonalGameFormat, "Opponent"), row.Description);
+		Assert.Equal(string.Join('\n',
+			string.Format(culture, Text.PersonalGameFideChangeFormat, fide),
+			string.Format(culture, Text.PersonalGameFadaChangeFormat,
+				fada.Replace(".", culture.NumberFormat.NumberDecimalSeparator))), row.RatingEstimate);
 	}
 
 	[Theory]
@@ -91,8 +153,9 @@ public class ParticipationDetailViewModelTests
 		await fixture.ViewModel.OnAppearingAsync();
 
 		Assert.True(fixture.ViewModel.IsLoaded, fixture.Error?.ToString());
-		Assert.Contains(Text.PersonalFideNotCalculated, fixture.ViewModel.Rounds[0].Description);
-		Assert.DoesNotContain(Text.PersonalFadaNotCalculated, fixture.ViewModel.Rounds[0].Description);
+		var row = Assert.Single(fixture.ViewModel.Rounds);
+		Assert.Equal(string.Join('\n', Text.PersonalFideNotCalculated,
+			string.Format(CultureInfo.CurrentUICulture, Text.PersonalGameFadaChangeFormat, "0")), row.RatingEstimate);
 	}
 
 	[Theory]
@@ -115,9 +178,9 @@ public class ParticipationDetailViewModelTests
 		await fixture.ViewModel.OnAppearingAsync();
 
 		Assert.True(fixture.ViewModel.IsLoaded, fixture.Error?.ToString());
-		Assert.Contains(Text.GamePending, fixture.ViewModel.Rounds[0].Description);
-		Assert.DoesNotContain(Text.PersonalFideNotCalculated, fixture.ViewModel.Rounds[0].Description);
-		Assert.DoesNotContain(Text.PersonalFadaNotCalculated, fixture.ViewModel.Rounds[0].Description);
+		var row = Assert.Single(fixture.ViewModel.Rounds);
+		Assert.Contains(Text.GamePending, row.Title);
+		Assert.Null(row.RatingEstimate);
 	}
 
 	[Theory]
@@ -133,14 +196,18 @@ public class ParticipationDetailViewModelTests
 		fixture.RoundsService.GetAllAsync(7).Returns(new List<RoundModel> { new() { Id = 21, Number = 1 } });
 		fixture.GamesService.GetAllAsync(7, 21).Returns(new List<GameModel>
 		{
-			new() { Id = 31, FirstParticipationId = 11, SecondParticipationId = 12, Outcome = MatchOutcomeEnum.FirstWin }
+			new()
+			{
+				Id = 31, FirstParticipationId = 11, SecondParticipationId = 12, Outcome = MatchOutcomeEnum.FirstWin,
+				FirstFideRatingChange = 3m
+			}
 		});
 
 		await fixture.ViewModel.OnAppearingAsync();
 
 		Assert.True(fixture.ViewModel.IsLoaded, fixture.Error?.ToString());
-		Assert.Equal(fadaEnabled, fixture.ViewModel.Rounds[0].Description.Contains(Text.PersonalFadaNotCalculated));
-		Assert.DoesNotContain(Text.PersonalFideNotCalculated, fixture.ViewModel.Rounds[0].Description);
+		var row = Assert.Single(fixture.ViewModel.Rounds);
+		Assert.Equal(fadaEnabled ? Text.PersonalFadaNotCalculated : null, row.RatingEstimate);
 	}
 
 	[Fact]

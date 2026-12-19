@@ -127,6 +127,8 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
    incluidos Elo y variaciones cuando existen; permite editarlo, buscar o crear
    jugadores, añadir participantes anónimos y revisar favoritos antes de
    incorporarlos. Da acceso a las rondas. La exportación del torneo está pendiente.
+   Si el torneo no es válido para FIDE, los resúmenes de participantes y partidas
+   omiten el Elo, el factor K y las estimaciones FIDE sin borrar los valores guardados.
 6. **SearchPlayer:** pantalla compartida, accesible desde el Dashboard,
    un torneo o una partida personal. Permite buscar jugadores guardados o crear uno nuevo.
    Desde una participación anónima, permite elegir un jugador guardado para
@@ -142,8 +144,9 @@ pila antes de abrir el detalle. Al editar, guardar vuelve al detalle existente.
    participante anónimo, su Elo, su factor K y las variaciones disponibles para
    ese torneo. Permite editar la participación, desvincular al jugador o
    vincular a un jugador guardado si es anónima. Muestra sus resultados por
-   ronda y permite abrirlos, añadir una partida o registrar un resultado sin
-   rival mediante acciones independientes.
+   ronda y, en cada partida, la variación estimada de Elo del participante
+   para los sistemas activos. Permite abrir los resultados, añadir una partida
+   o registrar un resultado sin rival mediante acciones independientes.
 10. **EditParticipation:** permite introducir o modificar los datos de la
     participación mediante campos editables. Al añadir un jugador guardado,
     propone los datos disponibles de su participación anterior y permite

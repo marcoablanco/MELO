@@ -3,11 +3,15 @@
 	<data name="AnonymousOpponent" xml:space="preserve"><value>Anonymous opponent</value></data>
 	<data name="PersonalNoRounds" xml:space="preserve"><value>No rounds recorded for this player yet.</value></data>
 	<data name="PersonalAddGame" xml:space="preserve"><value>Add game</value></data>
-	<data name="PersonalGameFormat" xml:space="preserve"><value>vs {0}: {1}</value></data>
-	<data name="PersonalRoundFormat" xml:space="preserve"><value>Round {0}: {1}</value></data>
+	<data name="PersonalGameFormat" xml:space="preserve"><value>vs {0}</value></data>
+	<data name="PersonalRoundFormat" xml:space="preserve"><value>Round {0}</value></data>
+	<data name="PersonalGameResultFormat" xml:space="preserve"><value>Round {0} · Score: {1}</value></data>
+	<data name="PersonalGameFideChangeFormat" xml:space="preserve"><value>Estimated FIDE change: {0}</value></data>
+	<data name="PersonalGameFadaChangeFormat" xml:space="preserve"><value>Estimated FADA change: {0}</value></data>
 	<data name="PersonalEstimateFormat" xml:space="preserve"><value>Estimated change: FIDE {0}, FADA {1}. Totals may be partial and are not official.</value></data>
-	<data name="PersonalFideNotCalculated" xml:space="preserve"><value> — no FIDE estimate (excluded or insufficient data)</value></data>
-	<data name="PersonalFadaNotCalculated" xml:space="preserve"><value> — no FADA estimate (excluded or insufficient data)</value></data>
+	<data name="PersonalFadaEstimateFormat" xml:space="preserve"><value>Estimated change: FADA {0}. Totals may be partial and are not official.</value></data>
+	<data name="PersonalFideNotCalculated" xml:space="preserve"><value>No FIDE estimate (excluded or insufficient data)</value></data>
+	<data name="PersonalFadaNotCalculated" xml:space="preserve"><value>No FADA estimate (excluded or insufficient data)</value></data>
 	<data name="SoloTitle" xml:space="preserve"><value>Results without an opponent</value></data>
 	<data name="SoloDescription" xml:space="preserve"><value>Suggested points are editable and may differ from the tournament rules. Changing the type replaces the suggestion.</value></data>
 	<data name="SoloParticipant" xml:space="preserve"><value>Player</value></data>
@@ -34,6 +38,7 @@
 	<data name="GamesDescription" xml:space="preserve"><value>Select tournament participants or add players below. Rating changes are estimates based on calculable games.</value></data>
 	<data name="NoGames" xml:space="preserve"><value>No games in this round.</value></data>
 	<data name="GameParticipantFormat" xml:space="preserve"><value>{0} — {1}, FIDE: {2}</value></data>
+	<data name="GameParticipantWithoutFideFormat" xml:space="preserve"><value>{0} — {1}</value></data>
 	<data name="GameDuplicateNameFormat" xml:space="preserve"><value>{0} (entry {1})</value></data>
 	<data name="GamePairFormat" xml:space="preserve"><value>{0} — {1}: {2}</value></data>
 	<data name="GameFirst" xml:space="preserve"><value>White</value></data>
@@ -156,6 +161,7 @@
 	<data name="NoParticipants" xml:space="preserve"><value>No participants have been added.</value></data>
 	<data name="AddAnonymousParticipant" xml:space="preserve"><value>Add anonymous participant</value></data>
 	<data name="ParticipantFormat" xml:space="preserve"><value>FIDE: {0} · Estimate: {1}&#10;FADA: {2} · Estimate: {3}</value></data>
+	<data name="ParticipantFadaFormat" xml:space="preserve"><value>FADA: {0} · Estimate: {1}</value></data>
 	<data name="NoCalculatedChange" xml:space="preserve"><value>Not calculated</value></data>
 	<data name="SelectParticipantFirst" xml:space="preserve"><value>Select a participant first.</value></data>
 	<data name="ParticipationLoadError" xml:space="preserve"><value>Participation data could not be loaded.</value></data>
@@ -174,6 +180,7 @@
 	<data name="MakeAnonymousConfirm" xml:space="preserve"><value>Unlink this player? The participation and its results will be kept as anonymous.</value></data>
 	<data name="AnonymousParticipant" xml:space="preserve"><value>Anonymous participant</value></data>
 	<data name="ParticipationDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FIDE rating: {2}&#10;FIDE K: {3}&#10;Estimated FIDE change (calculable games): {4}&#10;FADA rating: {5}&#10;FADA K: {6}&#10;Estimated FADA change (calculable games): {7}</value></data>
+	<data name="ParticipationFadaDetailsFormat" xml:space="preserve"><value>Name: {0}&#10;Club: {1}&#10;FADA rating: {2}&#10;FADA K: {3}&#10;Estimated FADA change (calculable games): {4}</value></data>
 	<data name="NoRating" xml:space="preserve"><value>Not entered</value></data>
 	<data name="InvalidParticipation" xml:space="preserve"><value>Enter a name and valid non-negative ratings. Leave unknown ratings blank; use 0 if unrated.</value></data>
 	<data name="CreateParticipationTitle" xml:space="preserve"><value>Add participant</value></data>

@@ -8,8 +8,15 @@
 		<TapGestureRecognizer x:Name="TapMain" />
 	</Border.GestureRecognizers>
 	<Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-		<LabelControl x:Name="LblDescription" />
-		<LabelControl Grid.Column="1" FontFamily="MaterialSymbolsOutlined"
-					  Text="{Static MaterialSymbols.ChevronRight}" VerticalOptions="Center" />
+		<VerticalStackLayout Spacing="4">
+			<LabelControl x:Name="LblTitle" StyleType="Bold"
+						  IsVisible="False" />
+			<LabelControl x:Name="LblDescription" />
+			<LabelControl x:Name="LblRatingEstimate" StyleType="Secondary"
+						  IsVisible="False" />
+		</VerticalStackLayout>
+		<LabelControl Grid.Column="1"
+					  FontFamily="MaterialSymbolsOutlined" Text="{Static MaterialSymbols.ChevronRight}"
+					  VerticalOptions="Center" />
 	</Grid>
 </Border>

@@ -92,15 +92,7 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 			var participation = participants.Single(item => item.Id == participationId);
 			var tournament = await tournamentsService.GetAsync(tournamentId);
 			Name = string.IsNullOrWhiteSpace(participation.PlayerName) ? Text.AnonymousOpponent : participation.PlayerName;
-			Details = string.Format(CultureInfo.CurrentUICulture, Text.ParticipationDetailsFormat,
-				Name,
-				participation.Club ?? Text.Unavailable,
-				Format(participation.FideRating),
-				Format(participation.FideKFactor),
-				Format(participation.FideRatingChange),
-				Format(participation.FadaRating),
-				Format(participation.FadaKFactor),
-				Format(participation.FadaRatingChange));
+			Details = FormatDetails(participation, tournament.IsFide);
 			IsLinked = participation.PlayerId.HasValue;
 			var names = participants.ToDictionary(item => item.Id,
 				item => string.IsNullOrWhiteSpace(item.PlayerName) ? Text.AnonymousOpponent : item.PlayerName);
@@ -113,36 +105,15 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 					item.FirstParticipationId == participationId || item.SecondParticipationId == participationId);
 				var results = await roundResultsWithoutOpponentService.GetAllAsync(tournamentId, round.Id);
 				var result = results.SingleOrDefault(item => item.ParticipationId == participationId);
-				string? description = null;
 				if (game is not null)
-				{
-					var opponentId = game.FirstParticipationId == participationId
-						? game.SecondParticipationId : game.FirstParticipationId;
-					var points = game.FirstParticipationId == participationId ? game.FirstPoints : game.SecondPoints;
-					description = string.Format(CultureInfo.CurrentUICulture, Text.PersonalGameFormat,
-						names[opponentId], points?.ToString(CultureInfo.CurrentUICulture) ?? Text.GamePending);
-					if (points.HasValue)
-					{
-						var first = game.FirstParticipationId == participationId;
-						var fide = first ? game.FirstFideRatingChange : game.SecondFideRatingChange;
-						var fada = first ? game.FirstFadaRatingChange : game.SecondFadaRatingChange;
-						if (tournament.IsFide && !fide.HasValue)
-							description += Text.PersonalFideNotCalculated;
-						if (tournament.NationalFederationId == FederationModel.FadaId && !fada.HasValue)
-							description += Text.PersonalFadaNotCalculated;
-					}
-				}
+					items.Add(CreateGameRow(round, game, names, tournament));
 				else if (result is not null)
 				{
 					var types = new List<string> { Text.SoloAssigned, Text.SoloRequested, Text.SoloRest, Text.SoloNoPoints, Text.SoloForfeit };
-					description = string.Format(CultureInfo.CurrentUICulture, Text.SoloFormat,
+					var description = string.Format(CultureInfo.CurrentUICulture, Text.SoloFormat,
 						participation.PlayerName, types[(int)result.Type - 1], result.Points);
-				}
-				if (description is not null)
-				{
-					var title = string.Format(CultureInfo.CurrentUICulture, Text.PersonalRoundFormat,
-						round.Number, description);
-					items.Add(new RoundUIModel(round.Id, title, OpenRoundCommand));
+					var title = string.Format(CultureInfo.CurrentUICulture, Text.PersonalRoundFormat, round.Number);
+					items.Add(new RoundUIModel(round.Id, description, OpenRoundCommand, title));
 				}
 			}
 			Rounds = items;
@@ -155,6 +126,45 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationLoadError);
 		}
+	}
+
+	private RoundUIModel CreateGameRow(RoundModel round, GameModel game,
+		Dictionary<uint, string> participantNames, TournamentModel tournament)
+	{
+		var culture = CultureInfo.CurrentUICulture;
+		var playerIsFirst = game.FirstParticipationId == participationId;
+		var opponentId = playerIsFirst ? game.SecondParticipationId : game.FirstParticipationId;
+		var points = playerIsFirst ? game.FirstPoints : game.SecondPoints;
+		var title = string.Format(culture, Text.PersonalGameResultFormat,
+			round.Number, points?.ToString(culture) ?? Text.GamePending);
+		var description = string.Format(culture, Text.PersonalGameFormat, participantNames[opponentId]);
+		var estimates = points.HasValue ? FormatGameEstimates(game, playerIsFirst, tournament) : null;
+		return new RoundUIModel(round.Id, description, OpenRoundCommand, title, estimates);
+	}
+
+	private string? FormatGameEstimates(GameModel game, bool playerIsFirst, TournamentModel tournament)
+	{
+		var estimates = new List<string>();
+		if (tournament.IsFide)
+		{
+			var change = playerIsFirst ? game.FirstFideRatingChange : game.SecondFideRatingChange;
+			estimates.Add(FormatGameEstimate(change, Text.PersonalGameFideChangeFormat, Text.PersonalFideNotCalculated));
+		}
+		if (tournament.NationalFederationId == FederationModel.FadaId)
+		{
+			var change = playerIsFirst ? game.FirstFadaRatingChange : game.SecondFadaRatingChange;
+			estimates.Add(FormatGameEstimate(change, Text.PersonalGameFadaChangeFormat, Text.PersonalFadaNotCalculated));
+		}
+		return estimates.Count > 0 ? string.Join('\n', estimates) : null;
+	}
+
+	private string FormatGameEstimate(decimal? change, string format, string notCalculated)
+	{
+		if (!change.HasValue)
+			return notCalculated;
+
+		var culture = CultureInfo.CurrentUICulture;
+		return string.Format(culture, format, change.Value.ToString("+0.##;-0.##;0", culture));
 	}
 
 	private async Task AddRoundAsync()
@@ -253,6 +263,21 @@ public partial class ParticipationDetailViewModel : BaseViewModel
 			analyticsService.SendError(exception);
 			await alertService.ShowToastAsync(Text.ParticipationNavigationError);
 		}
+	}
+
+	private string FormatDetails(ParticipationModel participation, bool isFide)
+	{
+		var club = participation.Club ?? Text.Unavailable;
+		var fadaRating = Format(participation.FadaRating);
+		var fadaKFactor = Format(participation.FadaKFactor);
+		var fadaChange = Format(participation.FadaRatingChange);
+		if (!isFide)
+			return string.Format(CultureInfo.CurrentUICulture, Text.ParticipationFadaDetailsFormat,
+				Name, club, fadaRating, fadaKFactor, fadaChange);
+
+		return string.Format(CultureInfo.CurrentUICulture, Text.ParticipationDetailsFormat, Name, club,
+			Format(participation.FideRating), Format(participation.FideKFactor), Format(participation.FideRatingChange),
+			fadaRating, fadaKFactor, fadaChange);
 	}
 
 	private string Format(int? value)

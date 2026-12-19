@@ -44,7 +44,11 @@ namespace Notelo.App.Features.Tournaments.Strings {
 
         internal static string PersonalGameFormat { get { return ResourceManager.GetString("PersonalGameFormat", resourceCulture); } }
         internal static string PersonalRoundFormat { get { return ResourceManager.GetString("PersonalRoundFormat", resourceCulture); } }
+        internal static string PersonalGameResultFormat { get { return ResourceManager.GetString("PersonalGameResultFormat", resourceCulture); } }
+        internal static string PersonalGameFideChangeFormat { get { return ResourceManager.GetString("PersonalGameFideChangeFormat", resourceCulture); } }
+        internal static string PersonalGameFadaChangeFormat { get { return ResourceManager.GetString("PersonalGameFadaChangeFormat", resourceCulture); } }
         internal static string PersonalEstimateFormat { get { return ResourceManager.GetString("PersonalEstimateFormat", resourceCulture); } }
+        internal static string PersonalFadaEstimateFormat { get { return ResourceManager.GetString("PersonalFadaEstimateFormat", resourceCulture); } }
         internal static string PersonalFideNotCalculated { get { return ResourceManager.GetString("PersonalFideNotCalculated", resourceCulture); } }
         internal static string PersonalFadaNotCalculated { get { return ResourceManager.GetString("PersonalFadaNotCalculated", resourceCulture); } }
         internal static string SoloTitle { get { return ResourceManager.GetString("SoloTitle", resourceCulture); } }
@@ -74,6 +78,7 @@ namespace Notelo.App.Features.Tournaments.Strings {
         internal static string NoGames { get { return ResourceManager.GetString("NoGames", resourceCulture); } }
         internal static string AnonymousOpponent { get { return ResourceManager.GetString("AnonymousOpponent", resourceCulture); } }
         internal static string GameParticipantFormat { get { return ResourceManager.GetString("GameParticipantFormat", resourceCulture); } }
+        internal static string GameParticipantWithoutFideFormat { get { return ResourceManager.GetString("GameParticipantWithoutFideFormat", resourceCulture); } }
         internal static string GameDuplicateNameFormat { get { return ResourceManager.GetString("GameDuplicateNameFormat", resourceCulture); } }
         internal static string GamePairFormat { get { return ResourceManager.GetString("GamePairFormat", resourceCulture); } }
         internal static string GameFirst { get { return ResourceManager.GetString("GameFirst", resourceCulture); } }
@@ -442,6 +447,7 @@ namespace Notelo.App.Features.Tournaments.Strings {
         internal static string NoParticipants { get { return ResourceManager.GetString("NoParticipants", resourceCulture); } }
         internal static string AddAnonymousParticipant { get { return ResourceManager.GetString("AddAnonymousParticipant", resourceCulture); } }
         internal static string ParticipantFormat { get { return ResourceManager.GetString("ParticipantFormat", resourceCulture); } }
+        internal static string ParticipantFadaFormat { get { return ResourceManager.GetString("ParticipantFadaFormat", resourceCulture); } }
         internal static string NoCalculatedChange { get { return ResourceManager.GetString("NoCalculatedChange", resourceCulture); } }
         internal static string SelectParticipantFirst { get { return ResourceManager.GetString("SelectParticipantFirst", resourceCulture); } }
         internal static string ParticipationLoadError { get { return ResourceManager.GetString("ParticipationLoadError", resourceCulture); } }
@@ -459,6 +465,7 @@ namespace Notelo.App.Features.Tournaments.Strings {
         internal static string MakeAnonymousConfirm { get { return ResourceManager.GetString("MakeAnonymousConfirm", resourceCulture); } }
         internal static string AnonymousParticipant { get { return ResourceManager.GetString("AnonymousParticipant", resourceCulture); } }
         internal static string ParticipationDetailsFormat { get { return ResourceManager.GetString("ParticipationDetailsFormat", resourceCulture); } }
+        internal static string ParticipationFadaDetailsFormat { get { return ResourceManager.GetString("ParticipationFadaDetailsFormat", resourceCulture); } }
         internal static string NoRating { get { return ResourceManager.GetString("NoRating", resourceCulture); } }
         internal static string InvalidParticipation { get { return ResourceManager.GetString("InvalidParticipation", resourceCulture); } }
         internal static string CreateParticipationTitle { get { return ResourceManager.GetString("CreateParticipationTitle", resourceCulture); } }
